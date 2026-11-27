@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.ScreenManager;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVidMode;
 import org.spongepowered.asm.mixin.Final;
@@ -43,6 +44,58 @@ public abstract class WindowMixin {
 	@Unique
 	private boolean freedomclient$borderless;
 
+	/** Si la ventana sin bordes lleva el píxel de más (ver BorderlessFullscreenModule.extraPixel). */
+	@Unique
+	private boolean freedomclient$padded;
+
+	/**
+	 * Agranda x/y/width/height (que ya son los del monitor) un píxel por un borde que no toque otro monitor, para que
+	 * ese píxel quede fuera de todas las pantallas. Devuelve el borde elegido, para el log.
+	 */
+	@Unique
+	private String freedomclient$padOffScreen(long monitorHandle) {
+		int left = x, top = y, right = x + width, bottom = y + height;
+		boolean below = false, above = false, toRight = false, toLeft = false;
+		PointerBuffer monitors = GLFW.glfwGetMonitors();
+		if (monitors != null) {
+			for (int i = 0; i < monitors.limit(); i++) {
+				long other = monitors.get(i);
+				GLFWVidMode mode = other == monitorHandle ? null : GLFW.glfwGetVideoMode(other);
+				if (mode == null) continue;
+				int[] ox = new int[1];
+				int[] oy = new int[1];
+				GLFW.glfwGetMonitorPos(other, ox, oy);
+				int oLeft = ox[0], oTop = oy[0], oRight = oLeft + mode.width(), oBottom = oTop + mode.height();
+				boolean overlapX = oLeft < right && oRight > left;
+				boolean overlapY = oTop < bottom && oBottom > top;
+				below |= overlapX && oTop == bottom;
+				above |= overlapX && oBottom == top;
+				toRight |= overlapY && oLeft == right;
+				toLeft |= overlapY && oRight == left;
+			}
+		}
+		if (!below) {
+			height++;
+			return "bottom";
+		}
+		if (!toRight) {
+			width++;
+			return "right";
+		}
+		if (!above) {
+			y--;
+			height++;
+			return "top";
+		}
+		if (!toLeft) {
+			x--;
+			width++;
+			return "left";
+		}
+		height++;
+		return "bottom (shared with another monitor)";
+	}
+
 	@Inject(method = "setMode", at = @At("HEAD"), cancellable = true)
 	private void freedomclient$borderlessFullscreen(CallbackInfo ci) {
 		boolean wasBorderless = freedomclient$borderless;
@@ -77,11 +130,14 @@ public abstract class WindowMixin {
 				y = monitorY[0];
 				width = current != null ? current.width() : cached.getWidth();
 				height = current != null ? current.height() : cached.getHeight();
+				boolean padded = BorderlessFullscreenModule.extraPixel();
+				String edge = padded ? freedomclient$padOffScreen(monitorHandle) : "none";
 				GLFW.glfwSetWindowMonitor(handle, 0L, x, y, width, height, GLFW.GLFW_DONT_CARE);
-				if (!wasBorderless) {
-					FreedomClient.LOGGER.info("Borderless fullscreen: {}x{} at {},{}", width, height, x, y);
+				if (!wasBorderless || padded != freedomclient$padded) {
+					FreedomClient.LOGGER.info("Borderless fullscreen: {}x{} at {},{} (extra pixel: {})", width, height, x, y, edge);
 				}
 				freedomclient$borderless = true;
+				freedomclient$padded = padded;
 				ci.cancel();
 				return;
 			}
@@ -105,7 +161,10 @@ public abstract class WindowMixin {
 	 */
 	@Inject(method = "updateDisplay", at = @At("HEAD"))
 	private void freedomclient$followBorderlessSetting(CallbackInfo ci) {
-		if (fullscreen && actuallyFullscreen && freedomclient$borderless != BorderlessFullscreenModule.active()) {
+		boolean wanted = BorderlessFullscreenModule.active();
+		boolean stale = freedomclient$borderless != wanted
+				|| (freedomclient$borderless && freedomclient$padded != BorderlessFullscreenModule.extraPixel());
+		if (fullscreen && actuallyFullscreen && stale) {
 			((WindowAccessor) (Object) this).freedomclient$setMode();
 			eventHandler.resizeDisplay();
 		}
