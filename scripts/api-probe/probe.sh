@@ -26,7 +26,20 @@ while IFS= read -r lib; do classpath="$classpath:$lib"; done < <(find "$HOME/.gr
 grep -v '^\s*\(#\|$\)' "$CLASSES_FILE" | while IFS= read -r line; do
 	echo
 	echo "==================== $line"
-	if [[ "$line" == %* ]]; then
+	if [[ "$line" == \&* ]]; then
+		# "&regex": qué clases de los mods de dependencias (ya remapeados con nombres de Mojang) contienen el texto.
+		pattern="${line#&}"
+		find .gradle "$HOME/.gradle/caches/modules-2" -name '*.jar' 2>/dev/null | grep -E 'remapped|modrinth' | grep -v -- '-sources' | sort -u | while IFS= read -r dep; do
+			dir=$(mktemp -d)
+			unzip -q -o "$dep" -d "$dir" 2>/dev/null || true
+			hits=$(cd "$dir" && grep -r -a -o -E -- "$pattern" . 2>/dev/null | sort -u | head -60 || true)
+			if [ -n "$hits" ]; then
+				echo "-- $dep"
+				echo "$hits"
+			fi
+			rm -rf "$dir"
+		done || true
+	elif [[ "$line" == %* ]]; then
 		# "%nombre:texto": clases que contienen "texto" en los jars de dependencias cuyo nombre contiene "nombre".
 		spec="${line#%}"
 		name="${spec%%:*}"
