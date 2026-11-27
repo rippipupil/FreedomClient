@@ -1,20 +1,11 @@
 # Clases a inspeccionar (ver probe.sh). "%jar:texto" busca clases en jars de dependencias.
-# NeoLyrics: decodificadores y SQLite.
-%concentus:Decoder
-%jcodec:aac/
-%jcodec:jaad
-%jcodec:mp4/demuxer
-io.github.jaredmdobson.concentus.OpusDecoder
-org.jcodec.containers.mp4.demuxer.MP4Demuxer
-org.jcodec.common.DemuxerTrack
-org.jcodec.common.model.Packet
-org.jcodec.common.DemuxerTrackMeta
-org.jcodec.common.AudioCodecMeta
-org.jcodec.codecs.aac.AACDecoder
-org.jcodec.common.io.NIOUtils
-org.jcodec.common.io.SeekableByteChannel
-org.jcodec.common.model.AudioBuffer
-org.jcodec.common.AudioFormat
-# Cámara y FOV para proyectar la letra en el cielo.
-net.minecraft.client.Camera
-net.minecraft.client.renderer.GameRenderer
+# Pantalla completa sin bordes: ventana, monitores y modos de vídeo.
+com.mojang.blaze3d.platform.Window
+com.mojang.blaze3d.platform.Window#setMode
+com.mojang.blaze3d.platform.Window#toggleFullScreen
+com.mojang.blaze3d.platform.Window#changeFullscreenVideoMode
+com.mojang.blaze3d.platform.Window#updateFullscreen
+com.mojang.blaze3d.platform.Monitor
+com.mojang.blaze3d.platform.VideoMode
+com.mojang.blaze3d.platform.ScreenManager
+?platform/Window
