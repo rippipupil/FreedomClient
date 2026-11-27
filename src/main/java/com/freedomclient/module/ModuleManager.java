@@ -164,6 +164,7 @@ public class ModuleManager {
 		add(new SoundTweaksModule());
 		add(new QuickPackModule());
 		add(new FastWorldJoinModule());
+		add(new com.freedomclient.module.utility.BorderlessFullscreenModule());
 		add(new LogCleanerModule());
 		add(new CrashGuardModule());
 		add(new DiscordPresenceModule());

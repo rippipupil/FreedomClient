@@ -46,10 +46,12 @@
 		"ScreenEffectRendererMixin",
 		"SoundManagerMixin",
 		"TransferableSelectionListMixin",
+		"WindowMixin",
 		"WingsLayerMixin",
 		"accessor.AbstractContainerScreenAccessor",
 		"accessor.OverlayTextureAccessor",
-		"accessor.ParticleEngineAccessor"
+		"accessor.ParticleEngineAccessor",
+		"accessor.WindowAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -64,6 +64,7 @@ Abre el menú de módulos (ClickGUI) con **Shift derecho**.
 | Fullbright | Render | G | Ilumina todo |
 | Zoom | Render | C (mantener) | Zoom con cámara suave |
 | ToggleSprint | Movimiento | V | Corre sin mantener la tecla |
+| Borderless Fullscreen | Utility | — | En Windows, la pantalla completa (F11) es una ventana sin bordes: los programas de clips (Spectre, OBS, Game Bar) graban el juego, el ratón se ve en los menús y Alt+Tab es instantáneo |
 
 Todas las teclas se pueden cambiar en *Opciones → Controles → Asignación de teclas → FreedomClient*.
 Los módulos activados se guardan en `config/freedomclient.json`.
