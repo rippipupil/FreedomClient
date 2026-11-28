@@ -34,7 +34,11 @@ public class CullLeavesModule extends Module {
 
 	private static void reloadChunks(Minecraft client) {
 		if (client.level != null) {
+			//#if MC >= 26.2
+			//$$ client.levelRenderer.invalidateCompiledGeometry(client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
+			//#else
 			client.levelRenderer.allChanged();
+			//#endif
 		}
 	}
 }

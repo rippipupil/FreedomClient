@@ -17,10 +17,12 @@
 \.renderOutline\( => .outline(
 \.renderTooltip\( => .tooltip(
 \.renderDeferredElements\( => .extractDeferredElements(
+\.submitEntityRenderState\( => .entity(
+\bInventoryScreen\.renderEntityInInventoryFollowsMouse\( => InventoryScreen.extractEntityInInventoryFollowsMouse(
 
 # Pantallas: render/renderBackground pasaron a extractRenderState/extractBackground (solo los métodos de Screen,
 # que son los que llevan estos cuatro parámetros; los render propios del cliente no cambian).
-\bvoid render\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+)\) => void extractRenderState(GuiGraphicsExtractor $1, int $2, int $3, float $4)
+(?<!static )\bvoid render\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+)\) => void extractRenderState(GuiGraphicsExtractor $1, int $2, int $3, float $4)
 \bvoid renderBackground\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+)\) => void extractBackground(GuiGraphicsExtractor $1, int $2, int $3, float $4)
 \bsuper\.render\((\w+), (\w+), (\w+), (\w+)\) => super.extractRenderState($1, $2, $3, $4)
 \bsuper\.renderBackground\((\w+), (\w+), (\w+), (\w+)\) => super.extractBackground($1, $2, $3, $4)
