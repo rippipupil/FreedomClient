@@ -47,6 +47,7 @@ PotionEffectsHud.java | \bGui\.getMobEffectSprite\( => Hud.getMobEffectSprite(
 # --- Cámara, estados de render y otros cambios de nombre.
 \.getMainCamera\(\) => .mainCamera()
 net\.minecraft\.client\.renderer\.state\.(CameraRenderState|LevelRenderState|BlockOutlineRenderState)\b => net.minecraft.client.renderer.state.level.$1
+net/minecraft/client/renderer/state/(CameraRenderState|LevelRenderState|BlockOutlineRenderState); => net/minecraft/client/renderer/state/level/$1;
 \.nonEmptyStream\(\) => .nonEmptyItemCopyStream()
 ChunkPos\.asLong\( => ChunkPos.pack(
 net\.minecraft\.client\.renderer\.LightTexture\b => net.minecraft.util.LightCoordsUtil
