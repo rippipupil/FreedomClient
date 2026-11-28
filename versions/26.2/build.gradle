@@ -87,6 +87,36 @@ dependencies {
 	include(implementation("com.google.zxing:core:3.5.3"))
 }
 
+// Prueba de humo en el juego (versions/26.2/src/gametest, ver .github/workflows/test-26.2.yml): abre Minecraft 26.2 con
+// el .jar real, aplica todos los mixins y hace capturas.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "freedomclient-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	productionRuntimeMods fabricApi.module("fabric-client-gametest-api-v1", project.fabric_api_version)
+}
+
+def gametestJar = tasks.register("gametestJar", Jar) {
+	from sourceSets.gametest.output
+	archiveClassifier = "gametest"
+}
+
+tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	mods.from(gametestJar)
+	jvmArgs.add("-Dfabric.client.gametest")
+	jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+	// Que un mixin que no encuentra su método no pare el juego: se apunta en el log y se ven todos de una vez.
+	jvmArgs.add("-Dmixin.ignoreRequired=true")
+	useXVFB = true
+}
+
 def buildCommit = System.getenv("GITHUB_SHA") ?: providers.exec {
 	commandLine "git", "rev-parse", "HEAD"
 	ignoreExitValue = true

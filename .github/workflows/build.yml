@@ -6,6 +6,7 @@ on:
       - ci-screenshots
       - ci-probe
       - ci-launcher
+      - ci-screenshots-26.2
   pull_request:
   workflow_dispatch:
 

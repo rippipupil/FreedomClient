@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "freedomclient-test",
+	"version": "1.0.0",
+	"name": "FreedomClient tests (26.2)",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.freedomclient.test.Smoke262Test"
+		]
+	},
+	"depends": {
+		"freedomclient": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}
