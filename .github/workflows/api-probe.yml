@@ -31,3 +31,20 @@ jobs:
           echo "Probe from ${GITHUB_SHA}" > README.md
           git add -A && git commit -q -m "Probe from ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-probe
+
+  # Lo mismo con Minecraft 26.2 (versions/26.2); la salida sale en el log del trabajo.
+  probe-26-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew -p versions/26.2 compileJava --stacktrace > /tmp/compile.txt 2>&1 || tail -5 /tmp/compile.txt
+      - name: Probe
+        run: |
+          cd versions/26.2
+          PROBE_JAR_FILTER=26.2 ../../scripts/api-probe/probe.sh ../../scripts/api-probe/classes-26.2.txt > /tmp/probe.txt 2>&1 || true
+          cat /tmp/probe.txt

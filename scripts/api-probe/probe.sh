@@ -11,7 +11,7 @@ while IFS= read -r candidate; do
 		jar="$candidate"
 		break
 	fi
-done < <(find "$HOME/.gradle" .gradle build -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -v -- '-sources' | sort)
+done < <(find "$HOME/.gradle" .gradle build -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -v -- '-sources' | grep -- "${PROBE_JAR_FILTER:-}" | sort)
 
 if [ -z "$jar" ]; then
 	echo "No se encontró el jar de Minecraft mapeado" >&2
@@ -55,6 +55,11 @@ grep -v '^\s*\(#\|$\)' "$CLASSES_FILE" | while IFS= read -r line; do
 		unzip -l "$jar" | grep -i -- "${line#?}" | head -20 || true
 	elif [[ "$line" == @* ]]; then
 		unzip -p "$jar" "${line#@}" 2>&1 | head -40
+	elif [[ "$line" == *" ~ "* ]]; then
+		# "Clase ~ regex": solo las firmas de la clase que encajan con la expresión.
+		class="${line%% ~ *}"
+		pattern="${line#* ~ }"
+		javap -p -cp "$classpath" "$class" 2>&1 | grep -E -- "$pattern|^Compiled|class |interface |Error" | grep -v -E 'lambda\$|access\$|\$\$' || true
 	elif [[ "$line" == *"#"* ]]; then
 		class="${line%%#*}"
 		method="${line##*#}"
