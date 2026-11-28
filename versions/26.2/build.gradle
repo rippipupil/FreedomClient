@@ -1,0 +1,110 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = project.archives_base_name
+}
+
+// Código compartido con la versión de 1.21.11 y ficheros propios de 26.2 (estos ganan si están en los dos sitios).
+def shared = file("../../src/main")
+def own = file("src/main")
+
+/** true si el fichero es del código compartido y esta versión tiene el suyo propio en la misma ruta. */
+def overridden = { FileTreeElement element, String kind ->
+	if (element.directory) return false
+	def sharedRoot = new File(shared, kind).toPath()
+	return element.file.toPath().startsWith(sharedRoot) && new File(new File(own, kind), element.relativePath.pathString).exists()
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs = [new File(own, "java"), new File(shared, "java")]
+			exclude { overridden(it, "java") }
+		}
+		resources {
+			srcDirs = [new File(own, "resources"), new File(shared, "resources")]
+			exclude { overridden(it, "resources") }
+		}
+	}
+}
+
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	include(implementation("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"))
+
+	// Los mismos mods integrados que en 1.21.11, en su versión para 26.2.
+	include(implementation("maven.modrinth:sodium:${project.sodium_version}"))
+	include(implementation("maven.modrinth:lithium:${project.lithium_version}"))
+	include(implementation("maven.modrinth:ferrite-core:${project.ferritecore_version}"))
+	include(implementation("maven.modrinth:immediatelyfast:${project.immediatelyfast_version}"))
+	include(implementation("maven.modrinth:moreculling:${project.moreculling_version}"))
+	include(implementation("maven.modrinth:cloth-config:${project.clothconfig_version}"))
+	include(implementation("maven.modrinth:c2me-fabric:${project.c2me_version}"))
+	include(implementation("maven.modrinth:krypton:${project.krypton_version}"))
+	include(implementation("maven.modrinth:sodium-extra:${project.sodiumextra_version}"))
+	include(implementation("maven.modrinth:continuity:${project.continuity_version}"))
+	include(implementation("maven.modrinth:debugify:${project.debugify_version}"))
+	include(implementation("maven.modrinth:yacl:${project.yacl_version}"))
+	include(implementation("maven.modrinth:mouse-tweaks:${project.mousetweaks_version}"))
+	include(implementation("maven.modrinth:fast-ip-ping:${project.fastipping_version}"))
+
+	include(implementation("javazoom:jlayer:1.0.1"))
+	include(implementation("org.xerial:sqlite-jdbc:3.46.1.3"))
+	include(implementation("io.github.jaredmdobson:concentus:1.0.2"))
+	include(implementation("org.jcodec:jcodec:0.2.5"))
+	include(implementation("com.google.zxing:core:3.5.3"))
+}
+
+def buildCommit = System.getenv("GITHUB_SHA") ?: providers.exec {
+	commandLine "git", "rev-parse", "HEAD"
+	ignoreExitValue = true
+}.standardOutput.asText.getOrElse("").trim()
+
+processResources {
+	def props = [
+			"version"             : project.version,
+			"commit"              : buildCommit,
+			"minecraft_version"   : project.minecraft_version,
+			"minecraft_dependency": "~" + project.minecraft_version,
+			"java_version"        : "25",
+	]
+	inputs.properties props
+	filesMatching("fabric.mod.json") {
+		expand props
+	}
+}
+
+// Minecraft 26.2 necesita Java 25 para jugar, pero el mod se compila para Java 21 como el de 1.21.11: así valen los
+// mismos ficheros de mixins (compatibilityLevel JAVA_21) y Java 25 los ejecuta sin problema.
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	// Todos los errores de una vez (el puerto se arregla en tandas desde CI).
+	it.options.compilerArgs += ["-Xmaxerrs", "10000"]
+}
+
+jar {
+	from("../../THIRD_PARTY_NOTICES.md")
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

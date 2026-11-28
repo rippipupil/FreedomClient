@@ -1,0 +1,16 @@
+// Compilación de FreedomClient para Minecraft 26.2. Es una compilación aparte de la de 1.21.11 (la de la raíz) porque
+// desde 26.1 Minecraft no está ofuscado y se usa otro plugin de Loom. Usa el mismo código (../../src/main) y solo
+// tiene aquí, en src/main, los ficheros que son distintos en 26.2: si un fichero existe en los dos sitios, gana este.
+// Compilar: ./gradlew -p versions/26.2 build   (el .jar sale en versions/26.2/build/libs)
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'freedomclient-26.2'

@@ -3,7 +3,7 @@
 	"id": "freedomclient",
 	"version": "${version}",
 	"name": "FreedomClient",
-	"description": "Cliente de Minecraft 1.21.11 con HUD, ClickGUI y módulos de utilidad.",
+	"description": "Cliente de Minecraft ${minecraft_version} con HUD, ClickGUI y módulos de utilidad.",
 	"authors": [
 		"rippipupil"
 	],
@@ -27,8 +27,8 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.18.0",
-		"minecraft": "~1.21.11",
-		"java": ">=21",
+		"minecraft": "${minecraft_dependency}",
+		"java": ">=${java_version}",
 		"fabric-api": "*"
 	}
 }

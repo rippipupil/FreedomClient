@@ -100,12 +100,18 @@ def buildCommit = System.getenv("GITHUB_SHA") ?: providers.exec {
 }.standardOutput.asText.getOrElse("").trim()
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
-	inputs.property "commit", buildCommit
+	// fabric.mod.json se comparte con la compilación de 26.2 (versions/26.2), que le pasa sus propios valores.
+	def props = [
+			"version"             : project.version,
+			"commit"              : buildCommit,
+			"minecraft_version"   : project.minecraft_version,
+			"minecraft_dependency": "~" + project.minecraft_version,
+			"java_version"        : "21",
+	]
+	inputs.properties props
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version, "commit": buildCommit
+		expand props
 	}
 }
 

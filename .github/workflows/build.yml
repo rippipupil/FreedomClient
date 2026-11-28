@@ -54,3 +54,34 @@ jobs:
             gh release create latest --title "FreedomClient (última versión)" --notes "$notes" --prerelease --verify-tag
           fi
           gh release upload latest /tmp/FreedomClient-1.21.11.jar --clobber
+
+  # La misma versión del cliente para Minecraft 26.2 (versions/26.2 usa el código de src/main y sus propios ficheros).
+  build-26-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Java that Minecraft 26.2 needs
+        run: |
+          url=$(curl -fsS https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[] | select(.id == "26.2") | .url')
+          curl -fsS "$url" | jq -c '.javaVersion'
+      - name: Build
+        run: ./gradlew -p versions/26.2 build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedomclient-26.2
+          path: versions/26.2/build/libs/*.jar
+      - name: Publish the jar to the latest release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jar=$(ls versions/26.2/build/libs/*.jar | grep -v -- '-sources' | head -1)
+          cp "$jar" /tmp/FreedomClient-26.2.jar
+          # La release la crea (o la mueve a este commit) el trabajo de 1.21.11; se espera a que exista.
+          for i in $(seq 1 30); do gh release view latest > /dev/null 2>&1 && break; sleep 10; done
+          gh release upload latest /tmp/FreedomClient-26.2.jar --clobber
