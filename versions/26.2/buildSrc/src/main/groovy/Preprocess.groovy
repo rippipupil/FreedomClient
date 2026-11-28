@@ -80,7 +80,7 @@ abstract class Preprocess extends DefaultTask {
 		}
 	}
 
-	private static List<Map> parseRules(List<String> lines) {
+	static List<Map> parseRules(List<String> lines) {
 		def result = []
 		lines.eachWithIndex { String line, int i ->
 			def trimmed = line.trim()
@@ -101,7 +101,7 @@ abstract class Preprocess extends DefaultTask {
 		return result
 	}
 
-	private String conditionals(String text, String name) {
+	String conditionals(String text, String name) {
 		def lines = text.split('\n', -1)
 		// Pila de estados: 'on' (rama que vale), 'off' (rama que no), 'done' (ya valió una rama anterior).
 		def stack = []
@@ -146,12 +146,12 @@ abstract class Preprocess extends DefaultTask {
 		return lines.join('\n')
 	}
 
-	private static void check(List stack, String name, int i) {
+	static void check(List stack, String name, int i) {
 		if (stack.isEmpty()) throw new IllegalStateException("${name}:${i + 1}: directiva sin //#if")
 	}
 
 	/** "MC >= 26.2", "MC < 26.2", etc. */
-	private boolean evaluate(String cond, String name, int i) {
+	boolean evaluate(String cond, String name, int i) {
 		def m = cond =~ /^MC\s*(>=|<=|>|<|==|!=)\s*([0-9.]+)$/
 		if (!m.matches()) throw new IllegalArgumentException("${name}:${i + 1}: condición no válida: ${cond}")
 		int cmp = compare(minecraftVersion, m.group(2))
@@ -165,7 +165,7 @@ abstract class Preprocess extends DefaultTask {
 		}
 	}
 
-	private static int compare(String a, String b) {
+	static int compare(String a, String b) {
 		def pa = a.tokenize('.').collect { it as int }
 		def pb = b.tokenize('.').collect { it as int }
 		for (int i = 0; i < Math.max(pa.size(), pb.size()); i++) {
