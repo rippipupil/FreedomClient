@@ -9,6 +9,8 @@ base {
 // Código compartido con la versión de 1.21.11 y ficheros propios de 26.2 (estos ganan si están en los dos sitios).
 def shared = file("../../src/main")
 def own = file("src/main")
+def preprocessed = layout.buildDirectory.dir("preprocessed/java")
+def rulesFile = file("renames.txt")
 
 /** true si el fichero es del código compartido y esta versión tiene el suyo propio en la misma ruta. */
 def overridden = { FileTreeElement element, String kind ->
@@ -17,11 +19,20 @@ def overridden = { FileTreeElement element, String kind ->
 	return element.file.toPath().startsWith(sharedRoot) && new File(new File(own, kind), element.relativePath.pathString).exists()
 }
 
+// El código compartido se adapta a 26.2 antes de compilarlo (ver Preprocessor.groovy en buildSrc):
+// los bloques //#if MC >= 26.2 ... //#else ... //#endif y los cambios de nombre de renames.txt.
+def preprocessSources = tasks.register("preprocessSources", Preprocess) {
+	source = new File(shared, "java")
+	overrides = new File(own, "java")
+	rules = rulesFile
+	minecraftVersion = project.minecraft_version
+	output = preprocessed
+}
+
 sourceSets {
 	main {
 		java {
-			srcDirs = [new File(own, "java"), new File(shared, "java")]
-			exclude { overridden(it, "java") }
+			srcDirs = [new File(own, "java"), preprocessed]
 		}
 		resources {
 			srcDirs = [new File(own, "resources"), new File(shared, "resources")]
@@ -29,6 +40,9 @@ sourceSets {
 		}
 	}
 }
+
+tasks.named("compileJava") { dependsOn preprocessSources }
+tasks.matching { it.name == "sourcesJar" }.configureEach { dependsOn preprocessSources }
 
 repositories {
 	exclusiveContent {

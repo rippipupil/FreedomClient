@@ -1,0 +1,56 @@
+# Cambios de nombre que se aplican al código compartido (src/main/java) para compilarlo con Minecraft 26.2.
+# Formato: "expresión => sustitución" (expresiones regulares de Java, $1 para los grupos), o
+# "Fichero.java | expresión => sustitución" para aplicarla solo a ese fichero. Se aplican en orden.
+# Lo que no se puede expresar así va en el propio código con //#if MC >= 26.2 ... //#else ... //#endif.
+
+# --- Interfaz: GuiGraphics pasó a ser GuiGraphicsExtractor (26.1) y sus métodos cambiaron de nombre.
+\bGuiGraphics\b => GuiGraphicsExtractor
+\.drawString\( => .text(
+\.drawCenteredString\( => .centeredText(
+\.drawWordWrap\( => .textWithWordWrap(
+\.drawStringWithBackdrop\( => .textWithBackdrop(
+\.renderItem\( => .item(
+\.renderFakeItem\( => .fakeItem(
+\.renderItemDecorations\( => .itemDecorations(
+(?<!NeonStyle)\.hLine\( => .horizontalLine(
+(?<!NeonStyle)\.vLine\( => .verticalLine(
+\.renderOutline\( => .outline(
+\.renderTooltip\( => .tooltip(
+\.renderDeferredElements\( => .extractDeferredElements(
+
+# Pantallas: render/renderBackground pasaron a extractRenderState/extractBackground (solo los métodos de Screen,
+# que son los que llevan estos cuatro parámetros; los render propios del cliente no cambian).
+\bvoid render\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+)\) => void extractRenderState(GuiGraphicsExtractor $1, int $2, int $3, float $4)
+\bvoid renderBackground\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+)\) => void extractBackground(GuiGraphicsExtractor $1, int $2, int $3, float $4)
+\bsuper\.render\((\w+), (\w+), (\w+), (\w+)\) => super.extractRenderState($1, $2, $3, $4)
+\bsuper\.renderBackground\((\w+), (\w+), (\w+), (\w+)\) => super.extractBackground($1, $2, $3, $4)
+
+# --- La pantalla abierta la lleva ahora Minecraft.gui (Gui), y el HUD de siempre es Minecraft.gui.hud (Hud).
+\b(client|minecraft|mc)\.screen\b => $1.gui.screen()
+Minecraft\.getInstance\(\)\.screen\b => Minecraft.getInstance().gui.screen()
+\b(client|minecraft|mc)\.setScreen\( => $1.gui.setScreen(
+Minecraft\.getInstance\(\)\.setScreen\( => Minecraft.getInstance().gui.setScreen(
+\b(client|minecraft|mc)\.getOverlay\(\) => $1.gui.overlay()
+\b(client|minecraft|mc)\.gui\.getDebugOverlay\(\) => $1.getDebugOverlay()
+
+# --- Mensajes encima de la barra (true) y en el chat (false).
+\.displayClientMessage\((.*), true\); => .sendOverlayMessage($1);
+\.displayClientMessage\((.*), false\); => .sendSystemMessage($1);
+
+# --- Cámara, estados de render y otros cambios de nombre.
+\.getMainCamera\(\) => .mainCamera()
+net\.minecraft\.client\.renderer\.state\.(CameraRenderState|LevelRenderState|BlockOutlineRenderState)\b => net.minecraft.client.renderer.state.level.$1
+\.nonEmptyStream\(\) => .nonEmptyItemCopyStream()
+ChunkPos\.asLong\( => ChunkPos.pack(
+
+# --- Fabric API.
+net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper => net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+\bKeyBindingHelper\.registerKeyBinding\( => KeyMappingHelper.registerKeyMapping(
+\bTooltipComponentCallback\b => ClientTooltipComponentCallback
+\bLivingEntityFeatureRendererRegistrationCallback\b => LivingEntityRenderLayerRegistrationCallback
+VanillaHudElements\.STATUS_EFFECTS => VanillaHudElements.MOB_EFFECTS
+\bvanilla\.render\((\w+), (\w+)\) => vanilla.extractRenderState($1, $2)
+
+# --- Por fichero.
+ShulkerPreviewModule.java | \bvoid renderImage\( => void extractImage(
+FreedomTitleScreen.java | new OptionsScreen\(this, minecraft\.options\) => new OptionsScreen(this, minecraft.options, false)

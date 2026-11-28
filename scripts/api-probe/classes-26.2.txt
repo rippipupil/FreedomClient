@@ -1,91 +1,35 @@
 # Clases de Minecraft 26.2 para el puerto (ver probe.sh). Salida en el log del trabajo probe-26-2.
-net.minecraft.client.gui.GuiGraphicsExtractor
-net.minecraft.client.gui.screens.Screen
-net.minecraft.client.Minecraft ~ [Ss]creen|Overlay|Singleplayer| gui;| options;| player;|gameRenderer|levelRenderer|debugEntries|emergencySave|getWindow|getInstance
-net.minecraft.client.Options ~ [Hh]ide|Gui|gui|hud|Hud
-net.minecraft.client.player.LocalPlayer ~ [Mm]essage
-net.minecraft.client.renderer.GameRenderer
-!RenderTypes
-!LightTexture
-!Lightmap
-!LightCoords
-net.minecraft.world.level.ChunkPos
-com.mojang.blaze3d.platform.Window
-com.mojang.blaze3d.platform.Monitor
-com.mojang.blaze3d.platform.WindowEventHandler
-!MultiBufferSource
-!PlayerFace
-!CameraRenderState
-!LevelRenderState
-!BlockOutlineRenderState
-!ScreenManager
-!platform/Monitor
-net.minecraft.client.renderer.LevelRenderer
-net.minecraft.client.gui.Gui
+net.minecraft.client.gui.Hud
+net.minecraft.client.Minecraft ~ [Ss]ingle|[Ll]ocal|[Ss]erver|DebugOverlay|isPaused|getConnection|getFps|getDeltaTracker|getCameraEntity|getMusicManager|getUser|reloadResourcePacks|getResourcePack|disconnect\(|getSoundManager|fillReport
+net.minecraft.client.Camera
+net.minecraft.client.particle.Particle
+net.minecraft.util.LightCoordsUtil ~ FULL|BRIGHT|static
+net.minecraft.client.renderer.rendertype.RenderTypes ~ entity|Entity
+net.minecraft.client.gui.components.PlayerFaceExtractor
+%fabric-key-mapping:keymapping
+net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback
+net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback
+net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback$RegistrationHelper
+net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+com.mojang.blaze3d.platform.MonitorManager
+com.mojang.blaze3d.platform.Window ~ int [a-zA-Z]*;|boolean [a-zA-Z]*;|Optional|Monitor
+com.mojang.blaze3d.platform.Window#setMode
+com.mojang.blaze3d.platform.Window#updateFullscreenIfChanged
+com.mojang.blaze3d.platform.Window#changeFullscreenVideoMode
+net.minecraft.world.level.Level ~ [Dd]ay|[Cc]lock|getGameTime|getLevelData
+net.minecraft.client.multiplayer.ClientLevel ~ [Dd]ay|[Cc]lock|[Tt]ime\(
+net.minecraft.world.scores.PlayerTeam ~ [Cc]olor
 net.minecraft.world.scores.DisplaySlot
-net.minecraft.world.item.component.ItemContainerContents
-net.minecraft.client.multiplayer.ClientLevel$ClientLevelData
-net.minecraft.client.particle.SingleQuadParticle ~ [Ll]ight|render|extract|Layer|layer
-net.minecraft.client.gui.screens.options.OptionsScreen ~ OptionsScreen\(
+net.minecraft.client.KeyMapping ~ public
 net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
-net.minecraft.client.gui.components.AbstractWidget ~ render|extract|Widget
-%fabric-key:inding|apping
-%fabric-rendering-v1:rendering/v1/
-%fabric-item-api:client
-net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
-net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
-%sodium:SodiumOptions|SodiumClientMod|AdvancedSettings|gui/options
-%sodium-extra:SodiumExtraGameOptions|SodiumExtraClientMod
-%mouse-tweaks:MouseButton|Main
-net.minecraft.client.gui.components.AbstractButton ~ extract|render|renderDefaultSprite|submit
-net.minecraft.client.gui.components.AbstractSelectionList ~ extract|render|renderListBackground|renderListSeparators|submit
-net.minecraft.client.gui.components.AbstractSliderButton ~ extract|render|renderWidget|submit
-net.minecraft.client.renderer.entity.player.AvatarRenderer ~ extract|extractRenderState|render|setupRotations|submit
-net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher ~ extract|render|submit|tryExtractRenderState
-net.minecraft.client.Camera ~ extract|render|setup|submit
-net.minecraft.client.renderer.entity.layers.CapeLayer ~ extract|render|submit
-net.minecraft.client.gui.components.ChatComponent ~ addMessage|extract|render|submit
-net.minecraft.client.multiplayer.ClientLevel$ClientLevelData ~ extract|getDayTime|render|submit
-net.minecraft.client.multiplayer.ClientLevel ~ addBreakingBlockEffect|addDestroyBlockEffect|extract|render|submit
-net.minecraft.client.gui.screens.inventory.InventoryScreen ~ extract|render|renderBg|submit
-net.minecraft.client.gui.screens.inventory.ContainerScreen ~ extract|render|renderBg|submit
-net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen ~ extract|render|renderBg|submit
-net.minecraft.client.gui.screens.inventory.AbstractContainerScreen ~ extract|render|renderLabels|submit
-net.minecraft.client.gui.screens.inventory.InventoryScreen ~ extract|render|renderLabels|submit
-net.minecraft.client.gui.components.DebugScreenOverlay ~ extract|render|submit
-net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer ~ extract|render|showHitboxes|submit
-net.minecraft.world.entity.Entity ~ extract|render|submit|turn
-net.minecraft.client.renderer.entity.EntityRenderDispatcher ~ extract|render|shouldRender|submit
-net.minecraft.client.renderer.entity.EntityRenderer ~ extract|getNameTag|render|submit
-net.minecraft.world.attribute.EnvironmentAttributeProbe ~ extract|getValue|render|submit
-com.mojang.blaze3d.platform.FramerateLimitTracker ~ extract|getFramerateLimit|render|submit
-net.minecraft.client.renderer.GameRenderer ~ extract|getFov|render|renderItemInHand|submit
-net.minecraft.client.gui.GuiGraphics ~ extract|render|renderItemCount|submit
-net.minecraft.client.gui.Gui ~ extract|render|renderSlot|submit
-net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer ~ extract|render|renderArmorPiece|submit
-net.minecraft.client.renderer.entity.ItemEntityRenderer ~ extract|render|submit
-net.minecraft.client.renderer.ItemInHandRenderer ~ extract|render|renderArmWithItem|submit|tick
-net.minecraft.world.item.ItemStack ~ extract|getTooltipImage|render|submit
-net.minecraft.client.player.KeyboardInput ~ extract|render|submit|tick
-net.minecraft.world.level.block.LeavesBlock ~ extract|render|skipRendering|submit
-net.minecraft.world.level.Level ~ extract|getRainLevel|getThunderLevel|render|submit
-net.minecraft.client.renderer.LevelRenderer ~ extract|render|renderBlockOutline|renderHitOutline|submit
-net.minecraft.world.entity.LivingEntity ~ extract|getCurrentSwingDuration|render|submit
-net.minecraft.client.renderer.entity.LivingEntityRenderer ~ extract|render|shouldShowName|submit
-net.minecraft.client.gui.screens.LoadingOverlay ~ extract|render|submit
-net.minecraft.client.Minecraft ~ emergencySaveAndCrash|extract|render|setScreen|submit
-net.minecraft.client.MouseHandler ~ extract|onButton|onScroll|render|submit
-net.minecraft.server.packs.repository.PackRepository ~ <init>|extract|render|submit
-net.minecraft.client.particle.ParticleEngine ~ add|createParticle|createTrackingEmitter|extract|render|submit
-net.minecraft.client.model.player.PlayerModel ~ extract|render|setupAnim|submit
-net.minecraft.client.gui.components.PlayerTabOverlay ~ extract|getNameForDisplay|render|submit
-net.minecraft.client.renderer.ScreenEffectRenderer ~ extract|render|renderItemActivationAnimation|submit
-net.minecraft.client.gui.screens.Screen ~ extract|render|renderBackground|renderMenuBackground|submit
-net.minecraft.client.sounds.SoundManager ~ extract|play|render|submit
-net.minecraft.client.gui.screens.packs.TransferableSelectionList ~ extract|render|submit|updateList
-com.mojang.blaze3d.platform.Window ~ extract|render|setMode|submit|updateDisplay
-net.minecraft.client.renderer.entity.layers.WingsLayer ~ extract|render|submit
-net.minecraft.client.gui.screens.inventory.AbstractContainerScreen ~ extract|imageHeight|imageWidth|leftPos|render|submit|topPos
-net.minecraft.client.renderer.texture.OverlayTexture ~ extract|render|submit|texture
-net.minecraft.client.particle.ParticleEngine ~ extract|particles|render|submit
-com.mojang.blaze3d.platform.Window ~ extract|render|setMode|submit
+net.minecraft.client.renderer.entity.state.AvatarRenderState ~ public
+net.minecraft.client.renderer.SubmitNodeCollector
+net.minecraft.client.renderer.LevelRenderer#submitBlockOutline
+net.minecraft.client.renderer.state.level.BlockOutlineRenderState
+net.minecraft.client.renderer.state.level.LevelRenderState ~ public
+net.minecraft.client.multiplayer.chat.GuiMessageSource
+net.minecraft.client.gui.components.DebugScreenOverlay ~ public
+net.minecraft.client.renderer.entity.ItemEntityRenderer#submit
+net.minecraft.client.gui.render.state.GuiRenderState ~ public
+net.minecraft.client.renderer.state.gui.GuiRenderState ~ public
