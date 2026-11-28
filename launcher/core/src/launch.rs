@@ -149,7 +149,7 @@ pub fn build_command(paths: &Paths, prepared: &Prepared, options: &LaunchOptions
     };
     let vars: HashMap<&str, String> = HashMap::from([
         ("auth_player_name", name),
-        ("version_name", crate::MINECRAFT_VERSION.to_string()),
+        ("version_name", prepared.minecraft_version.to_string()),
         ("game_directory", prepared.game_dir.to_string_lossy().into_owned()),
         ("assets_root", paths.assets().to_string_lossy().into_owned()),
         ("assets_index_name", prepared.asset_index.clone()),
@@ -174,6 +174,8 @@ pub fn build_command(paths: &Paths, prepared: &Prepared, options: &LaunchOptions
     let mut args = jvm_tuning(options.memory_mb, options.gc);
     // El mod no se autoactualiza cuando lo gestiona el launcher.
     args.push("-Dfreedomclient.launcher=true".into());
+    // Cada versión de Minecraft tiene su carpeta de mods dentro de la del perfil (ver mods::mods_dir).
+    args.push(format!("-Dfabric.modsFolder={}", prepared.mods_dir.to_string_lossy()));
     if !options.discord_app_id.trim().is_empty() {
         args.push(format!("-Dfreedomclient.discordAppId={}", options.discord_app_id.trim()));
     }

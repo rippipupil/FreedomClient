@@ -2,6 +2,7 @@
 //! Termina bien cuando el log del juego dice que FreedomClient ha cargado y la pantalla de título está lista.
 //!
 //! Uso: FC_LAUNCHER_HOME=/tmp/fc fc-ci [segundos máximos]
+//! FC_CI_MINECRAFT=26.2 prueba otra versión de Minecraft con el mismo perfil (la misma carpeta y configuración).
 
 use anyhow::{Result, bail};
 use fc_core::launch::{LaunchOptions, build_command, spawn};
@@ -16,7 +17,9 @@ async fn main() -> Result<()> {
     let paths = Paths::new(Paths::default_root());
     let http = fc_core::http::client();
     let settings = Settings::default();
-    let profile = Profile { id: "ci".into(), ..Default::default() };
+    let minecraft_version = std::env::var("FC_CI_MINECRAFT").unwrap_or_else(|_| fc_core::MINECRAFT_VERSION.into());
+    let profile = Profile { id: "ci".into(), minecraft_version, ..Default::default() };
+    println!("Minecraft {}", fc_core::minecraft_version(&profile));
     let last = Arc::new(std::sync::Mutex::new(String::new()));
     let progress: fc_core::Progress = {
         let last = last.clone();

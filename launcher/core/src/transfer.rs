@@ -8,7 +8,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 
-use crate::client::JAR_NAME;
+use crate::client::is_client_jar;
 use crate::paths::Paths;
 use crate::settings::{Profile, new_profile_id, now};
 
@@ -51,12 +51,19 @@ pub fn sizes(paths: &Paths, profile: &Profile) -> Sizes {
     }
 }
 
-/// Mods externos (sin FreedomClient, que el launcher pone siempre actualizado).
+/// Mods externos de todas las versiones (sin FreedomClient, que el launcher pone siempre actualizado).
 fn mod_files(game: &Path) -> Vec<PathBuf> {
-    let dir = game.join("mods");
-    walk(&dir)
-        .into_iter()
-        .filter(|f| f.parent() == Some(dir.as_path()) && f.file_name().map(|n| n != JAR_NAME).unwrap_or(false))
+    crate::MINECRAFT_VERSIONS
+        .iter()
+        .flat_map(|version| {
+            let dir = crate::mods::mods_dir(game, version);
+            walk(&dir)
+                .into_iter()
+                .filter(move |f| {
+                    f.parent() == Some(dir.as_path()) && f.file_name().map(|n| !is_client_jar(&n.to_string_lossy())).unwrap_or(false)
+                })
+                .collect::<Vec<_>>()
+        })
         .collect()
 }
 
@@ -90,7 +97,7 @@ pub fn export(paths: &Paths, profile: &Profile, target: &Path, options: ExportOp
     let mut exported = profile.clone();
     exported.id = String::new();
     exported.last_played = 0;
-    let manifest = Manifest { format: FORMAT, minecraft: crate::MINECRAFT_VERSION.into(), profile: exported };
+    let manifest = Manifest { format: FORMAT, minecraft: crate::minecraft_version(profile).into(), profile: exported };
     zip.start_file("profile.json", deflated)?;
     zip.write_all(&serde_json::to_vec_pretty(&manifest)?)?;
 
@@ -136,8 +143,8 @@ pub fn export(paths: &Paths, profile: &Profile, target: &Path, options: ExportOp
     }
     if options.mods {
         for file in mod_files(&game) {
-            let name = file.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            add(&mut zip, &file, format!("game/mods/{name}"))?;
+            // Con su carpeta ("mods" o "mods-<versión>"), para que cada mod vuelva a la versión que era.
+            add(&mut zip, &file, format!("game/{}", relative(&game, &file)))?;
         }
     }
     zip.finish()?;
@@ -233,7 +240,7 @@ mod tests {
         std::fs::write(game.join("config/freedomclient-state.json"), "{}").unwrap();
         std::fs::write(game.join("config/sodium/options.json"), "{}").unwrap();
         std::fs::write(game.join("mods/extra.jar"), [0u8; 10]).unwrap();
-        std::fs::write(game.join("mods").join(JAR_NAME), [0u8; 10]).unwrap();
+        std::fs::write(game.join("mods").join(crate::client::jar_name(crate::MINECRAFT_VERSION)), [0u8; 10]).unwrap();
         std::fs::write(game.join("saves/World/level.dat"), [0u8; 10]).unwrap();
         std::fs::create_dir_all(game.join("freedomclient/music")).unwrap();
         std::fs::write(game.join("freedomclient/music/song.mp3"), [0u8; 10]).unwrap();
@@ -252,7 +259,7 @@ mod tests {
         assert!(target.join("mods/extra.jar").is_file());
         assert!(target.join("freedomclient/music/song.mp3").is_file());
         assert!(!target.join("config/freedomclient-state.json").exists());
-        assert!(!target.join("mods").join(JAR_NAME).exists());
+        assert!(!target.join("mods").join(crate::client::jar_name(crate::MINECRAFT_VERSION)).exists());
         assert!(!target.join("saves").exists());
         let _ = std::fs::remove_dir_all(root);
     }

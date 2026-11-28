@@ -73,7 +73,7 @@
   function render() {
     window.fcTheme.apply(state.settings.theme);
     $("launcher-version").textContent = "v" + state.launcher_version + (state.launcher_commit ? " · " + state.launcher_commit.slice(0, 7) : "");
-    $("mc-version").textContent = state.minecraft_version;
+    $("mc-version").textContent = versionOf(selectedProfile());
     const account = selectedAccount();
     $("account-name").textContent = account ? account.name : "Add account";
     $("account-head").src = head(account);
@@ -82,12 +82,19 @@
     const profile = selectedProfile();
     $("picker-name").textContent = profile.name;
     $("picker-swatch").style.background = profile.color;
-    const commit = state.client_commit ? state.client_commit.slice(0, 7) : "not installed yet";
+    const installed = (state.client_commits || {})[versionOf(profile)];
+    const commit = installed ? installed.slice(0, 7) : "not installed yet";
     $("client-version").textContent = "FreedomClient " + commit;
     $("memory-info").textContent = "RAM: " + mb(memoryFor(profile)) + (state.total_memory_mb ? " of " + mb(Math.round(state.total_memory_mb / 1024) * 1024) : "");
     renderLaunch();
     renderSettings();
     renderProfiles();
+  }
+
+  /** Versión de Minecraft del perfil (la de siempre si no tiene). */
+  function versionOf(profile) {
+    const versions = state.minecraft_versions || [state.minecraft_version];
+    return profile && versions.includes(profile.minecraft_version) ? profile.minecraft_version : state.minecraft_version;
   }
 
   function officialMode() {
@@ -172,7 +179,7 @@
     state.profiles.forEach((p) => {
       const item = document.createElement("button");
       item.className = p.id === selectedProfile().id ? "selected" : "";
-      item.innerHTML = `<i class="swatch" style="background:${escapeHtml(p.color)}"></i><span>${escapeHtml(p.name)}</span>`;
+      item.innerHTML = `<i class="swatch" style="background:${escapeHtml(p.color)}"></i><span>${escapeHtml(p.name)} <small>${escapeHtml(versionOf(p))}</small></span>`;
       item.addEventListener("click", async () => {
         state.settings.selected_profile = p.id;
         menu.classList.add("hidden");
@@ -201,7 +208,7 @@
     state.profiles.forEach((p) => {
       const card = document.createElement("button");
       card.className = "profile-card" + (editing && editing.id === p.id ? " selected" : "");
-      card.innerHTML = `<i class="swatch" style="background:${escapeHtml(p.color)}"></i><div><span>${escapeHtml(p.name)}</span><small>${ago(p.last_played)}</small></div>`;
+      card.innerHTML = `<i class="swatch" style="background:${escapeHtml(p.color)}"></i><div><span>${escapeHtml(p.name)}</span><small>${escapeHtml(versionOf(p))} · ${ago(p.last_played)}</small></div>`;
       card.addEventListener("click", () => openProfile(p.id));
       list.appendChild(card);
     });
@@ -229,9 +236,31 @@
       });
       colors.appendChild(b);
     });
+    renderVersionChips();
     $("delete-profile").disabled = state.profiles.length <= 1;
     renderProfiles();
     loadMods();
+  }
+
+  // Versión de Minecraft del perfil: cambia al momento (la carpeta y la configuración son las mismas).
+  function renderVersionChips() {
+    const versions = state.minecraft_versions || [state.minecraft_version];
+    const box = $("p-version");
+    box.dataset.options = versions.map((v) => v + ":" + v).join("|");
+    const current = versionOf(editing);
+    renderChips("p-version", current, async (version) => {
+      if (!editing || version === versionOf(editing)) return;
+      clearTimeout(profileTimer);
+      editing.minecraft_version = version;
+      const saved = await call("save_profile", { profile: editing });
+      const index = state.profiles.findIndex((p) => p.id === saved.id);
+      if (index >= 0) state.profiles[index] = saved;
+      editing = { ...saved };
+      renderVersionChips();
+      render();
+      loadMods();
+    });
+    $("mods-version").textContent = "Fabric " + current + " · FreedomClient is always included";
   }
 
   function updateProfileMemoryLabel() {
@@ -264,7 +293,17 @@
   $("new-profile").addEventListener("click", async () => {
     const color = COLORS[state.profiles.length % COLORS.length];
     const saved = await call("save_profile", {
-      profile: { id: "", name: "Profile " + (state.profiles.length + 1), color, memory_mb: 0, extra_jvm_args: "", server: "", created: 0, last_played: 0 },
+      profile: {
+        id: "",
+        name: "Profile " + (state.profiles.length + 1),
+        color,
+        memory_mb: 0,
+        extra_jvm_args: "",
+        server: "",
+        minecraft_version: versionOf(selectedProfile()),
+        created: 0,
+        last_played: 0,
+      },
     });
     state.profiles.push(saved);
     openProfile(saved.id);

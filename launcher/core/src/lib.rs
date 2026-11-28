@@ -1,4 +1,4 @@
-//! Lógica del launcher de FreedomClient: instalar Minecraft 1.21.11 con Fabric y FreedomClient, y lanzarlo.
+//! Lógica del launcher de FreedomClient: instalar Minecraft (1.21.11 o 26.2) con Fabric y FreedomClient, y lanzarlo.
 
 pub mod auth;
 pub mod client;
@@ -31,9 +31,20 @@ use crate::paths::{Paths, library_key};
 use crate::rules::Features;
 use crate::settings::{Profile, Settings};
 
+/// Versión de los perfiles que no dicen otra (la de siempre).
 pub const MINECRAFT_VERSION: &str = "1.21.11";
-/// Java que se usa si la versión no dice cuál (1.21.x usa Java 21).
-const DEFAULT_JAVA_COMPONENT: &str = "java-runtime-delta";
+/// Versiones de Minecraft para las que hay FreedomClient (el .jar FreedomClient-<versión>.jar de la release "latest").
+pub const MINECRAFT_VERSIONS: &[&str] = &["1.21.11", "26.2"];
+
+/// La versión de Minecraft del perfil; si es una que este launcher no conoce, la de siempre.
+pub fn minecraft_version(profile: &Profile) -> &'static str {
+    MINECRAFT_VERSIONS.iter().copied().find(|v| *v == profile.minecraft_version.trim()).unwrap_or(MINECRAFT_VERSION)
+}
+
+/// Java que se usa si la versión no dice cuál (1.21.x usa Java 21, 26.x Java 25).
+fn default_java_component(version: &str) -> &'static str {
+    if version.starts_with("1.") { "java-runtime-delta" } else { "java-runtime-epsilon" }
+}
 
 /// Aviso de progreso: fase, hecho y total (en bytes; total 0 = sin barra).
 pub type Progress = Arc<dyn Fn(&str, u64, u64) + Send + Sync>;
@@ -48,6 +59,9 @@ pub struct Prepared {
     pub log_argument: Option<String>,
     pub game_dir: PathBuf,
     pub natives_dir: PathBuf,
+    /// Carpeta de mods de esta versión (cada versión tiene la suya dentro de la misma carpeta del perfil).
+    pub mods_dir: PathBuf,
+    pub minecraft_version: &'static str,
     pub client_updated: bool,
 }
 
@@ -59,11 +73,12 @@ pub async fn prepare(
     profile: &Profile,
     progress: &Progress,
 ) -> Result<Prepared> {
+    let version = minecraft_version(profile);
     progress("Checking Minecraft", 0, 0);
-    let vanilla = minecraft::version_json(http, paths, MINECRAFT_VERSION).await?;
+    let vanilla = minecraft::version_json(http, paths, version).await?;
     progress("Checking Fabric", 0, 0);
-    let loader = fabric::latest_loader(http, paths, MINECRAFT_VERSION).await;
-    let fabric = fabric::profile(http, paths, MINECRAFT_VERSION, &loader).await?;
+    let loader = fabric::latest_loader(http, paths, version).await;
+    let fabric = fabric::profile(http, paths, version, &loader).await?;
 
     // Librerías de Fabric primero: si una está en las dos, gana la versión de Fabric.
     let features = Features::default();
@@ -95,16 +110,16 @@ pub async fn prepare(
         PathBuf::from(settings.java_path.trim())
     } else {
         progress("Checking Java", 0, 0);
-        let component = vanilla.java_version.as_ref().map(|j| j.component.as_str()).unwrap_or(DEFAULT_JAVA_COMPONENT);
+        let component = vanilla.java_version.as_ref().map(|j| j.component.as_str()).unwrap_or(default_java_component(version));
         java::ensure_runtime(http, paths, component, progress).await?
     };
 
     progress("Updating FreedomClient", 0, 0);
-    let (client, client_updated) = client::ensure_latest(http, paths, settings.auto_update_client).await?;
+    let (client, client_updated) = client::ensure_latest(http, paths, version, settings.auto_update_client).await?;
     let game_dir = paths.instance(&profile.id);
-    mods::install_client(&game_dir, &client)?;
+    mods::install_client(&game_dir, version, &client)?;
     options::write_defaults(&game_dir, minecraft::data_version(&client_jar.path))?;
-    let natives_dir = paths.versions().join(MINECRAFT_VERSION).join("natives");
+    let natives_dir = paths.versions().join(version).join("natives");
     std::fs::create_dir_all(&natives_dir)?;
 
     Ok(Prepared {
@@ -114,8 +129,10 @@ pub async fn prepare(
         fabric,
         classpath,
         log_argument: log.map(|(arg, _)| arg),
+        mods_dir: mods::mods_dir(&game_dir, version),
         game_dir,
         natives_dir,
+        minecraft_version: version,
         client_updated,
     })
 }

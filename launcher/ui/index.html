@@ -89,10 +89,16 @@
               <input type="range" id="p-memory" min="0" max="16384" step="512">
             </label>
           </div>
+          <div class="field-row">
+            <div class="field">Minecraft version
+              <div class="chips start" id="p-version"></div>
+            </div>
+            <small class="field grow version-note">Both versions use the same folder: your FreedomClient settings, keys, options, servers and packs are shared. Only the mods are kept apart.</small>
+          </div>
           <label class="field">Extra Java arguments <small>(advanced)</small><input id="p-jvm" placeholder="-Dexample=true"></label>
 
           <div class="mods-head">
-            <h3>Mods <small>Fabric 1.21.11 · FreedomClient is always included</small></h3>
+            <h3>Mods <small id="mods-version">Fabric 1.21.11 · FreedomClient is always included</small></h3>
             <div class="row">
               <button class="btn" id="add-mods">+ Add mods</button>
               <button class="btn" data-open="mods"><i class="icon icon-folder"></i>Folder</button>

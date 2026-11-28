@@ -1049,6 +1049,17 @@ input[type="range"]:disabled {
   background: var(--card-2);
 }
 
+.chips.start {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.version-note {
+  align-self: flex-end;
+  opacity: 0.75;
+  line-height: 1.35;
+}
+
 .chips button.selected {
   background: var(--accent);
   color: var(--on-accent);

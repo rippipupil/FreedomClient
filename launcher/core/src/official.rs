@@ -14,7 +14,7 @@ use crate::settings::{Profile, Settings, now};
 use crate::{Progress, client, fabric, minecraft, mods, options};
 
 /// Versión de datos de 1.21.11 (la que va en options.txt) por si todavía no hay .jar del juego para leerla.
-const DATA_VERSION: i64 = 4671;
+const DATA_VERSION_1_21_11: i64 = 4671;
 const ICON: &[u8] = include_bytes!("../../app/icons/128x128.png");
 
 /// Carpeta .minecraft del launcher oficial (FC_OFFICIAL_MINECRAFT la sustituye en los tests).
@@ -47,10 +47,11 @@ pub async fn install(
     let minecraft = minecraft_dir();
     std::fs::create_dir_all(&minecraft)?;
 
+    let version = crate::minecraft_version(profile);
     progress("Checking Fabric", 0, 0);
-    let loader = fabric::latest_loader(http, paths, crate::MINECRAFT_VERSION).await;
-    let version_id = format!("fabric-loader-{loader}-{}", crate::MINECRAFT_VERSION);
-    fabric::profile(http, paths, crate::MINECRAFT_VERSION, &loader).await?;
+    let loader = fabric::latest_loader(http, paths, version).await;
+    let version_id = format!("fabric-loader-{loader}-{version}");
+    fabric::profile(http, paths, version, &loader).await?;
     // El JSON de Fabric va a versions/ del launcher oficial, igual que hace el instalador de Fabric.
     let source = paths.versions().join(&version_id).join(format!("{version_id}.json"));
     let target_dir = minecraft.join("versions").join(&version_id);
@@ -62,17 +63,28 @@ pub async fn install(
     }
 
     progress("Updating FreedomClient", 0, 0);
-    let (jar, _) = client::ensure_latest(http, paths, settings.auto_update_client).await?;
+    let (jar, _) = client::ensure_latest(http, paths, version, settings.auto_update_client).await?;
     let game_dir = paths.instance(&profile.id);
-    mods::install_client(&game_dir, &jar)?;
-    let data_version = minecraft::data_version(&paths.versions().join("1.21.11").join("1.21.11.jar")).unwrap_or(DATA_VERSION);
-    options::write_defaults(&game_dir, Some(data_version))?;
+    mods::install_client(&game_dir, version, &jar)?;
+    // La versión de datos sale del .jar del juego (el nuestro o el del launcher oficial) si ya está descargado.
+    let jar_of = |dir: PathBuf| dir.join(version).join(format!("{version}.jar"));
+    let data_version = minecraft::data_version(&jar_of(paths.versions()))
+        .or_else(|| minecraft::data_version(&jar_of(minecraft.join("versions"))))
+        .or((version == crate::MINECRAFT_VERSION).then_some(DATA_VERSION_1_21_11));
+    options::write_defaults(&game_dir, data_version)?;
 
     progress("Setting up the official launcher", 0, 0);
-    write_profile(&minecraft, settings, profile, &version_id, &game_dir)
+    write_profile(&minecraft, settings, profile, &version_id, &game_dir, &mods::mods_dir(&game_dir, version))
 }
 
-fn write_profile(minecraft: &Path, settings: &Settings, profile: &Profile, version_id: &str, game_dir: &Path) -> Result<()> {
+fn write_profile(
+    minecraft: &Path,
+    settings: &Settings,
+    profile: &Profile,
+    version_id: &str,
+    game_dir: &Path,
+    mods_dir: &Path,
+) -> Result<()> {
     let path = minecraft.join("launcher_profiles.json");
     let mut root: Value = match std::fs::read(&path) {
         Ok(bytes) => serde_json::from_slice(&bytes).context("launcher_profiles.json is not valid")?,
@@ -96,6 +108,8 @@ fn write_profile(minecraft: &Path, settings: &Settings, profile: &Profile, versi
     }
 
     let mut java_args = jvm_tuning(crate::memory_for(settings, profile), settings.gc);
+    // La carpeta de mods de la versión del perfil (ver mods::mods_dir).
+    java_args.push(format!("-Dfabric.modsFolder={}", mods_dir.to_string_lossy()));
     if settings.discord_rpc && !settings.discord_app_id.trim().is_empty() {
         java_args.push(format!("-Dfreedomclient.discordAppId={}", settings.discord_app_id.trim()));
     }
@@ -333,7 +347,7 @@ mod tests {
         .unwrap();
         let settings = Settings { memory_mb: 3072, ..Default::default() };
         let profile = Profile { id: "default".into(), ..Default::default() };
-        write_profile(&dir, &settings, &profile, "fabric-loader-0.19.3-1.21.11", Path::new("/games/fc")).unwrap();
+        write_profile(&dir, &settings, &profile, "fabric-loader-0.19.3-1.21.11", Path::new("/games/fc"), Path::new("/games/fc/mods")).unwrap();
         let root: Value = serde_json::from_slice(&std::fs::read(dir.join("launcher_profiles.json")).unwrap()).unwrap();
         assert_eq!(root["profiles"]["abc"]["name"], "Other");
         assert_eq!(root["settings"]["x"], 1);

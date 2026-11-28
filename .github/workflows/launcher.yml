@@ -60,6 +60,28 @@ jobs:
             sleep 2
           done
           wait $CI_PID
+          cp /tmp/fc/instances/ci/logs/latest.log /tmp/shots/latest-1.21.11.log 2>/dev/null || true
+      - name: Launch Minecraft 26.2 with the same profile
+        working-directory: launcher
+        env:
+          FC_LAUNCHER_HOME: /tmp/fc
+          FC_CI_READY_FILE: /tmp/fc-ready-26.2
+          FC_OFFICIAL_MINECRAFT: /tmp/official-minecraft
+          FC_CI_MINECRAFT: "26.2"
+        run: |
+          set -o pipefail
+          export DISPLAY=:99
+          ./target/debug/fc-ci 900 2>&1 | tee /tmp/shots/fc-ci-26.2.txt &
+          CI_PID=$!
+          for i in $(seq 1 450); do
+            if [ -f /tmp/fc-ready-26.2 ]; then import -window root /tmp/shots/game-26.2.png; break; fi
+            if ! kill -0 $CI_PID 2>/dev/null; then break; fi
+            sleep 2
+          done
+          wait $CI_PID
+          # Las dos versiones usan la misma carpeta: la configuración de FreedomClient es la misma.
+          ls /tmp/fc/instances/ci /tmp/fc/instances/ci/mods /tmp/fc/instances/ci/mods-26.2
+          test -f /tmp/fc/instances/ci/config/freedomclient.json
       - name: Collect logs
         if: always()
         run: |

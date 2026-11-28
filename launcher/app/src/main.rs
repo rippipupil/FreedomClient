@@ -58,13 +58,17 @@ struct StateView {
     owns_game: bool,
     total_memory_mb: u64,
     auto_memory_mb: u32,
-    client_commit: Option<String>,
+    /// Commit del FreedomClient instalado para cada versión de Minecraft.
+    client_commits: std::collections::HashMap<&'static str, Option<String>>,
     launcher_version: &'static str,
     /// Commit con el que se compiló esta versión del launcher (vacío en compilaciones locales).
     launcher_commit: &'static str,
     /// Solo para las capturas de CI: deja la pantalla de carga a la vista.
     splash_hold: bool,
+    /// Versión de los perfiles que no dicen otra.
     minecraft_version: &'static str,
+    /// Versiones de Minecraft que se pueden elegir en un perfil.
+    minecraft_versions: &'static [&'static str],
     running: Option<String>,
     data_dir: String,
 }
@@ -89,8 +93,9 @@ impl AppState {
     fn profile(&self, id: &str) -> CmdResult<Profile> {
         self.profiles.lock().unwrap().iter().find(|p| p.id == id).cloned().ok_or_else(|| "Profile not found".to_string())
     }
-    fn game_dir(&self, id: &str) -> CmdResult<PathBuf> {
-        self.profile(id).map(|p| self.paths.instance(&p.id))
+    /// Carpeta del perfil y su versión de Minecraft (los mods van en la carpeta de esa versión).
+    fn game_dir_and_version(&self, id: &str) -> CmdResult<(PathBuf, &'static str)> {
+        self.profile(id).map(|p| (self.paths.instance(&p.id), fc_core::minecraft_version(&p)))
     }
 
     /// Estado de Discord: se reinicia si cambia el ID o se desactiva.
@@ -120,11 +125,12 @@ fn load_state(state: State<'_, AppState>) -> StateView {
         owns_game: accounts.owns_game,
         total_memory_mb: total,
         auto_memory_mb: settings::auto_memory_mb(total),
-        client_commit: client::installed_commit(&state.paths),
+        client_commits: fc_core::MINECRAFT_VERSIONS.iter().map(|v| (*v, client::installed_commit(&state.paths, v))).collect(),
         launcher_version: env!("CARGO_PKG_VERSION"),
         launcher_commit: BUILD_COMMIT,
         splash_hold: std::env::var_os("FC_SPLASH_HOLD").is_some(),
         minecraft_version: fc_core::MINECRAFT_VERSION,
+        minecraft_versions: fc_core::MINECRAFT_VERSIONS,
         running: state.running.lock().unwrap().clone(),
         data_dir: state.paths.root.to_string_lossy().into_owned(),
     }
@@ -163,6 +169,7 @@ fn select_profile(state: State<'_, AppState>, id: String) -> CmdResult<()> {
 #[tauri::command]
 fn save_profile(state: State<'_, AppState>, mut profile: Profile) -> CmdResult<Profile> {
     profile.name = profile.name.trim().chars().take(32).collect();
+    profile.minecraft_version = fc_core::minecraft_version(&profile).to_string();
     if profile.name.is_empty() {
         return Err("The profile needs a name".into());
     }
@@ -180,7 +187,8 @@ fn save_profile(state: State<'_, AppState>, mut profile: Profile) -> CmdResult<P
             return Err("Profile not found".into());
         }
     }
-    std::fs::create_dir_all(mods::mods_dir(&state.paths.instance(&profile.id))).map_err(err)?;
+    let version = fc_core::minecraft_version(&profile);
+    std::fs::create_dir_all(mods::mods_dir(&state.paths.instance(&profile.id), version)).map_err(err)?;
     state.save_profiles()?;
     Ok(profile)
 }
@@ -209,23 +217,27 @@ fn delete_profile(state: State<'_, AppState>, id: String, delete_files: bool) ->
 
 #[tauri::command]
 fn list_mods(state: State<'_, AppState>, id: String) -> CmdResult<Vec<mods::ModInfo>> {
-    Ok(mods::list(&state.game_dir(&id)?))
+    let (dir, version) = state.game_dir_and_version(&id)?;
+    Ok(mods::list(&dir, version))
 }
 
 #[tauri::command]
 fn add_mods(state: State<'_, AppState>, id: String, files: Vec<String>) -> CmdResult<usize> {
     let files: Vec<PathBuf> = files.into_iter().map(PathBuf::from).collect();
-    mods::add(&state.game_dir(&id)?, &files).map_err(|e| format!("{e:#}"))
+    let (dir, version) = state.game_dir_and_version(&id)?;
+    mods::add(&dir, version, &files).map_err(|e| format!("{e:#}"))
 }
 
 #[tauri::command]
 fn toggle_mod(state: State<'_, AppState>, id: String, file: String, enabled: bool) -> CmdResult<()> {
-    mods::set_enabled(&state.game_dir(&id)?, &file, enabled).map_err(err)
+    let (dir, version) = state.game_dir_and_version(&id)?;
+    mods::set_enabled(&dir, version, &file, enabled).map_err(err)
 }
 
 #[tauri::command]
 fn remove_mod(state: State<'_, AppState>, id: String, file: String) -> CmdResult<()> {
-    mods::remove(&state.game_dir(&id)?, &file).map_err(err)
+    let (dir, version) = state.game_dir_and_version(&id)?;
+    mods::remove(&dir, version, &file).map_err(err)
 }
 
 /// Abre carpetas o el log con la aplicación del sistema.
@@ -234,9 +246,9 @@ fn open_path(app: AppHandle, state: State<'_, AppState>, id: String, target: Str
     let path = match target.as_str() {
         "launcher" => state.paths.root.clone(),
         other => {
-            let dir = state.game_dir(&id)?;
+            let (dir, version) = state.game_dir_and_version(&id)?;
             match other {
-                "mods" => mods::mods_dir(&dir),
+                "mods" => mods::mods_dir(&dir, version),
                 "screenshots" => dir.join("screenshots"),
                 "resourcepacks" => dir.join("resourcepacks"),
                 "log" => {
@@ -541,7 +553,7 @@ async fn launch_inner(app: &AppHandle, state: &AppState, id: &str) -> CmdResult<
         p.last_played = now();
     }
     let _ = state.save_profiles();
-    state.set_presence("Playing Minecraft 1.21.11", &profile.name);
+    state.set_presence(&format!("Playing Minecraft {}", prepared.minecraft_version), &profile.name);
     let _ = app.emit("launched", profile.id.clone());
 
     if after_launch(app, &settings) {

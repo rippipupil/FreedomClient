@@ -30,7 +30,10 @@ public final class UpdateChecker {
 
 	private static final String REPO = "rippipupil/FreedomClient";
 	private static final String TAG_API = "https://api.github.com/repos/" + REPO + "/git/ref/tags/latest";
-	private static final String JAR_URL = "https://github.com/" + REPO + "/releases/download/latest/FreedomClient-1.21.11.jar";
+	/** El .jar de la misma versión de Minecraft que se está jugando (FreedomClient-1.21.11.jar, FreedomClient-26.2.jar...). */
+	private static final String JAR_URL = "https://github.com/" + REPO + "/releases/download/latest/FreedomClient-"
+			+ FabricLoader.getInstance().getModContainer("minecraft").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("1.21.11")
+			+ ".jar";
 	private static final String RELEASE_PAGE = "https://github.com/" + REPO + "/releases/tag/latest";
 
 	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))

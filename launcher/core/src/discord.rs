@@ -128,7 +128,7 @@ fn set_activity(transport: &mut Box<dyn Transport>, activity: Option<&Activity>)
         let mut value = json!({
             "details": a.details,
             "timestamps": {"start": a.start},
-            "assets": {"large_image": "logo", "large_text": "FreedomClient for Minecraft 1.21.11"},
+            "assets": {"large_image": "logo", "large_text": "FreedomClient for Minecraft"},
         });
         if !a.state.is_empty() {
             value["state"] = Value::String(a.state.clone());

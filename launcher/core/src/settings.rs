@@ -122,6 +122,9 @@ pub struct Profile {
     pub extra_jvm_args: String,
     /// Servidor al que entrar directamente al lanzar (vacío = menú principal).
     pub server: String,
+    /// Versión de Minecraft del perfil (una de crate::MINECRAFT_VERSIONS). Las dos versiones usan la misma carpeta,
+    /// así que las opciones, las teclas y la configuración de FreedomClient y de los mods son las mismas en las dos.
+    pub minecraft_version: String,
     pub created: u64,
     pub last_played: u64,
 }
@@ -135,6 +138,7 @@ impl Default for Profile {
             memory_mb: 0,
             extra_jvm_args: String::new(),
             server: String::new(),
+            minecraft_version: crate::MINECRAFT_VERSION.to_string(),
             created: now(),
             last_played: 0,
         }
