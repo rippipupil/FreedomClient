@@ -32,6 +32,11 @@ Minecraft\.getInstance\(\)\.screen\b => Minecraft.getInstance().gui.screen()
 Minecraft\.getInstance\(\)\.setScreen\( => Minecraft.getInstance().gui.setScreen(
 \b(client|minecraft|mc)\.getOverlay\(\) => $1.gui.overlay()
 \b(client|minecraft|mc)\.gui\.getDebugOverlay\(\) => $1.getDebugOverlay()
+\b(client|minecraft|mc)\.gui\.(setOverlayMessage|getChat|getTabList|getBossOverlay|getSpectatorGui|getGuiTicks)\( => $1.gui.hud.$2(
+\b(client|minecraft|mc)\.options\.hideGui\b => $1.gui.hud.isHidden()
+\.isSingleplayer\(\) => .isLocalServer()
+PotionEffectsHud.java | import net\.minecraft\.client\.gui\.Gui; => import net.minecraft.client.gui.Hud;
+PotionEffectsHud.java | \bGui\.getMobEffectSprite\( => Hud.getMobEffectSprite(
 
 # --- Mensajes encima de la barra (true) y en el chat (false).
 \.displayClientMessage\((.*), true\); => .sendOverlayMessage($1);
@@ -42,6 +47,13 @@ Minecraft\.getInstance\(\)\.setScreen\( => Minecraft.getInstance().gui.setScreen
 net\.minecraft\.client\.renderer\.state\.(CameraRenderState|LevelRenderState|BlockOutlineRenderState)\b => net.minecraft.client.renderer.state.level.$1
 \.nonEmptyStream\(\) => .nonEmptyItemCopyStream()
 ChunkPos\.asLong\( => ChunkPos.pack(
+net\.minecraft\.client\.renderer\.LightTexture\b => net.minecraft.util.LightCoordsUtil
+\bLightTexture\b => LightCoordsUtil
+\bRenderTypes\.entityCutoutNoCull\( => RenderTypes.entityCutout(
+\bint getLightColor\(float (\w+)\) => int getLightCoords(float $1)
+net\.minecraft\.client\.gui\.components\.PlayerFaceRenderer\b => net.minecraft.client.gui.components.PlayerFaceExtractor
+\bPlayerFaceRenderer\.draw\( => PlayerFaceExtractor.extractRenderState(
+\.getLevelData\(\)\.getDayTime\(\) => .getDefaultClockTime()
 
 # --- Fabric API.
 net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper => net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
@@ -54,3 +66,16 @@ VanillaHudElements\.STATUS_EFFECTS => VanillaHudElements.MOB_EFFECTS
 # --- Por fichero.
 ShulkerPreviewModule.java | \bvoid renderImage\( => void extractImage(
 FreedomTitleScreen.java | new OptionsScreen\(this, minecraft\.options\) => new OptionsScreen(this, minecraft.options, false)
+
+# Ventana: ScreenManager pasó a MonitorManager, Monitor es un record y la comprobación de cada frame se llama distinto.
+WindowMixin.java | \bScreenManager\b => MonitorManager
+WindowMixin.java | \bscreenManager\b => monitorManager
+WindowMixin.java | monitor\.getMonitor\(\) => monitor.monitor()
+WindowMixin.java | monitor\.getX\(\) => monitor.x()
+WindowMixin.java | monitor\.getY\(\) => monitor.y()
+WindowMixin.java | monitor\.getCurrentMode\(\) => monitor.currentMode()
+WindowMixin.java | eventHandler\.resizeDisplay\(\) => eventHandler.framebufferSizeChanged()
+WindowMixin.java | method = "updateDisplay" => method = "updateFullscreenIfChanged"
+
+# ChunkPos es un record (x() y z()).
+ChunkPreloaderModule.java | \b(playerChunk|center|from)\.(x|z)\b => $1.$2()

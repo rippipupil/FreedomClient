@@ -47,7 +47,11 @@ public class ScoreboardHud extends HudModule {
 		Scoreboard scoreboard = client.level.getScoreboard();
 		PlayerTeam team = scoreboard.getPlayersTeam(client.player.getScoreboardName());
 		if (team != null) {
+			//#if MC >= 26.2
+			//$$ DisplaySlot slot = team.getColor().map(color -> DisplaySlot.valueOf("TEAM_" + color.name())).orElse(null);
+			//#else
 			DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
+			//#endif
 			if (slot != null && scoreboard.getDisplayObjective(slot) != null) return scoreboard.getDisplayObjective(slot);
 		}
 		return scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);

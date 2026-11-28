@@ -20,8 +20,10 @@ final class SodiumTuning {
 			options.performance.useFogOcclusion = true;
 			options.performance.useBlockFaceCulling = true;
 			options.performance.useNoErrorGLContext = true;
+			//#if MC < 26.2
 			options.advanced.useAdvancedStagingBuffers = true;
 			options.advanced.cpuRenderAheadLimit = 3;
+			//#endif
 			options.quality.hiddenFluidCulling = true;
 			SodiumOptions.writeToDisk(options);
 		} catch (Throwable e) {
