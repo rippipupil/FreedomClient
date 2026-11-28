@@ -33,7 +33,7 @@ public class Smoke262Test implements FabricClientGameTest {
 		context.runOnClient(client -> client.gui.setScreen(null));
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getClientLevel().waitForChunksRender();
+			world.getClientWorld().waitForChunksRender();
 			context.waitTicks(60);
 			context.takeScreenshot("262_world");
 
