@@ -13,3 +13,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./scripts/mod-versions.sh
+      - run: MC_VERSION=26.2 ./scripts/mod-versions.sh
