@@ -1,21 +1,3 @@
 # Clases de Minecraft 26.2 para el puerto (ver probe.sh). Salida en el log del trabajo probe-26-2.
-net.minecraft.client.Camera#update
-net.minecraft.client.Camera#alignWithEntity
-net.minecraft.client.Camera#calculateFov
-net.minecraft.client.Camera#getFov
-net.minecraft.client.Camera#tickFov
-net.minecraft.client.renderer.GameRenderer#extractCamera
-net.minecraft.client.renderer.entity.ItemEntityRenderer#submit
-net.minecraft.client.gui.components.AbstractSliderButton#extractWidgetRenderState
-net.minecraft.client.gui.screens.inventory.ContainerScreen#extractBackground
-net.minecraft.client.gui.screens.inventory.InventoryScreen#extractBackground
-net.minecraft.client.gui.screens.inventory.AbstractContainerScreen#extractLabels
-net.minecraft.client.gui.screens.inventory.InventoryScreen#extractLabels
-net.minecraft.client.gui.screens.LoadingOverlay ~ fade|Progress|progress|Start
-net.minecraft.server.packs.repository.PackRepository ~ PackRepository\(|sources
-net.minecraft.client.gui.Gui#setScreen
-net.minecraft.world.level.Level#getClockTimeTicks
-net.minecraft.world.level.Level#getDefaultClockTime
-net.minecraft.client.renderer.ItemInHandRenderer ~ HandItem|HandHeight|submitArmWithItem
-net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
-net.fabricmc.fabric.api.client.gametest.v1.world.TestClientLevelContext
+net.minecraft.SharedConstants ~ getCurrentVersion|VERSION
+net.minecraft.WorldVersion ~ name|id

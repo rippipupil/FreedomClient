@@ -48,3 +48,8 @@ jobs:
           cd versions/26.2
           PROBE_JAR_FILTER=26.2 ../../scripts/api-probe/probe.sh ../../scripts/api-probe/classes-26.2.txt > /tmp/probe.txt 2>&1 || true
           cat /tmp/probe.txt
+      - name: Fabric Loader system properties
+        run: |
+          jar=$(find ~/.gradle/caches/modules-2 -name 'fabric-loader-*.jar' | grep -v sources | sort | tail -1)
+          echo "$jar"
+          unzip -p "$jar" net/fabricmc/loader/impl/util/SystemProperties.class | strings | grep -E '^fabric\.' || true
