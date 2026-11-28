@@ -1,35 +1,21 @@
 # Clases de Minecraft 26.2 para el puerto (ver probe.sh). Salida en el log del trabajo probe-26-2.
-net.minecraft.client.gui.Hud
-net.minecraft.client.Minecraft ~ [Ss]ingle|[Ll]ocal|[Ss]erver|DebugOverlay|isPaused|getConnection|getFps|getDeltaTracker|getCameraEntity|getMusicManager|getUser|reloadResourcePacks|getResourcePack|disconnect\(|getSoundManager|fillReport
-net.minecraft.client.Camera
-net.minecraft.client.particle.Particle
-net.minecraft.util.LightCoordsUtil ~ FULL|BRIGHT|static
-net.minecraft.client.renderer.rendertype.RenderTypes ~ entity|Entity
-net.minecraft.client.gui.components.PlayerFaceExtractor
-%fabric-key-mapping:keymapping
-net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
-net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback
-net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback
-net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback$RegistrationHelper
-net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-com.mojang.blaze3d.platform.MonitorManager
-com.mojang.blaze3d.platform.Window ~ int [a-zA-Z]*;|boolean [a-zA-Z]*;|Optional|Monitor
-com.mojang.blaze3d.platform.Window#setMode
-com.mojang.blaze3d.platform.Window#updateFullscreenIfChanged
-com.mojang.blaze3d.platform.Window#changeFullscreenVideoMode
-net.minecraft.world.level.Level ~ [Dd]ay|[Cc]lock|getGameTime|getLevelData
-net.minecraft.client.multiplayer.ClientLevel ~ [Dd]ay|[Cc]lock|[Tt]ime\(
-net.minecraft.world.scores.PlayerTeam ~ [Cc]olor
-net.minecraft.world.scores.DisplaySlot
-net.minecraft.client.KeyMapping ~ public
-net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
-net.minecraft.client.renderer.entity.state.AvatarRenderState ~ public
-net.minecraft.client.renderer.SubmitNodeCollector
-net.minecraft.client.renderer.LevelRenderer#submitBlockOutline
-net.minecraft.client.renderer.state.level.BlockOutlineRenderState
-net.minecraft.client.renderer.state.level.LevelRenderState ~ public
-net.minecraft.client.multiplayer.chat.GuiMessageSource
-net.minecraft.client.gui.components.DebugScreenOverlay ~ public
+net.minecraft.client.Camera#update
+net.minecraft.client.Camera#alignWithEntity
+net.minecraft.client.Camera#calculateFov
+net.minecraft.client.Camera#getFov
+net.minecraft.client.Camera#tickFov
+net.minecraft.client.renderer.GameRenderer#extractCamera
 net.minecraft.client.renderer.entity.ItemEntityRenderer#submit
-net.minecraft.client.gui.render.state.GuiRenderState ~ public
-net.minecraft.client.renderer.state.gui.GuiRenderState ~ public
+net.minecraft.client.gui.components.AbstractSliderButton#extractWidgetRenderState
+net.minecraft.client.gui.screens.inventory.ContainerScreen#extractBackground
+net.minecraft.client.gui.screens.inventory.InventoryScreen#extractBackground
+net.minecraft.client.gui.screens.inventory.AbstractContainerScreen#extractLabels
+net.minecraft.client.gui.screens.inventory.InventoryScreen#extractLabels
+net.minecraft.client.gui.screens.LoadingOverlay ~ fade|Progress|progress|Start
+net.minecraft.server.packs.repository.PackRepository ~ PackRepository\(|sources
+net.minecraft.client.gui.Gui#setScreen
+net.minecraft.world.level.Level#getClockTimeTicks
+net.minecraft.world.level.Level#getDefaultClockTime
+net.minecraft.client.renderer.ItemInHandRenderer ~ HandItem|HandHeight|submitArmWithItem
+net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
+net.fabricmc.fabric.api.client.gametest.v1.world.TestClientLevelContext
