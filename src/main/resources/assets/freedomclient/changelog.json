@@ -1,5 +1,13 @@
 [
 	{
+		"title": "Minecraft 26.2",
+		"items": [
+			"FreedomClient now also works on Minecraft 26.2, with the same mods, HUD, cosmetics and built-in performance mods.",
+			"In the launcher, pick each profile's version in Profiles → Minecraft version. Both versions use the same folder, so your settings, keys and options are shared; only the mods are kept apart.",
+			"New Borderless Fullscreen mod: fullscreen (F11) is a borderless window, so clip recorders capture the game, the mouse shows in menus and Alt+Tab is instant."
+		]
+	},
+	{
 		"title": "INV and a tidier pack list",
 		"items": [
 			"New mod INV: put your own picture behind the inventory and chests, and change the border, slot and text colors.",

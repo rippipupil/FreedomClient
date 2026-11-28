@@ -1,6 +1,6 @@
 # FreedomClient
 
-Cliente de Minecraft **1.21.11** hecho como mod de [Fabric](https://fabricmc.net/).
+Cliente de Minecraft **1.21.11** y **26.2** hecho como mod de [Fabric](https://fabricmc.net/).
 
 ## Rendimiento
 
@@ -71,7 +71,8 @@ Los módulos activados se guardan en `config/freedomclient.json`.
 
 ## Descarga
 
-**[⬇ Descargar FreedomClient-1.21.11.jar](https://github.com/rippipupil/FreedomClient/releases/download/latest/FreedomClient-1.21.11.jar)**
+**[⬇ Descargar FreedomClient-1.21.11.jar](https://github.com/rippipupil/FreedomClient/releases/download/latest/FreedomClient-1.21.11.jar)** ·
+**[⬇ Descargar FreedomClient-26.2.jar](https://github.com/rippipupil/FreedomClient/releases/download/latest/FreedomClient-26.2.jar)**
 (siempre es la última versión compilada)
 
 ## Launcher
@@ -79,7 +80,10 @@ Los módulos activados se guardan en `config/freedomclient.json`.
 **[⬇ Descargar FreedomClient Launcher para Windows](https://github.com/rippipupil/FreedomClient/releases/download/launcher/FreedomClient-Launcher-Setup.exe)**
 ([versión portable](https://github.com/rippipupil/FreedomClient/releases/download/launcher/FreedomClient-Launcher-Portable.exe))
 
-El launcher instala Minecraft 1.21.11, Fabric, Java 21 y FreedomClient él solo y los mantiene actualizados.
+El launcher instala Minecraft (1.21.11 o 26.2), Fabric, Java (21 o 25) y FreedomClient él solo y los mantiene actualizados.
+Cada perfil elige su versión de Minecraft en Perfiles → Minecraft version. Las dos versiones usan la misma carpeta del
+perfil, así que la configuración de FreedomClient y de los mods, las opciones, las teclas, los servidores y los packs
+son los mismos en las dos; solo los mods externos van aparte (`mods` para 1.21.11 y `mods-26.2` para 26.2).
 Tiene perfiles (cada uno con su carpeta `.minecraft`, sus mods externos y su servidor para entrar directo),
 botones para abrir la carpeta del juego y el log, Discord Rich Presence y ajustes de RAM y Java.
 Por defecto, **Launch** prepara FreedomClient en el launcher oficial de Minecraft (Fabric, un perfil "FreedomClient"
@@ -100,20 +104,26 @@ Código en [`launcher/`](launcher): `core` (Rust: descargas, instalación y lanz
 
 ## Instalación manual
 
-1. Instala [Fabric Loader](https://fabricmc.net/use/installer/) para Minecraft 1.21.11.
-2. Pon `FreedomClient-1.21.11.jar` en `.minecraft/mods`. Fabric API y los mods de rendimiento ya van dentro.
+1. Instala [Fabric Loader](https://fabricmc.net/use/installer/) para Minecraft 1.21.11 o 26.2.
+2. Pon `FreedomClient-1.21.11.jar` (o `FreedomClient-26.2.jar`) en `.minecraft/mods`. Fabric API y los mods de rendimiento ya van dentro.
 3. Si ya tenías Sodium, Lithium, etc. en la carpeta `mods`, puedes borrarlos: Fabric usará la versión más nueva de cada uno.
 
 Consejo: dale 4 GB de RAM al juego (`-Xmx4G` en los argumentos de Java del launcher). Más memoria no da más FPS.
 
 ## Compilar
 
-Requiere Java 21.
+Requiere Java 21 (y Java 25 para la versión de 26.2).
 
 ```sh
-./gradlew build          # el .jar queda en build/libs/
-./gradlew runClient      # abre Minecraft con el cliente para probarlo
+./gradlew build                      # 1.21.11: el .jar queda en build/libs/
+./gradlew runClient                  # abre Minecraft 1.21.11 con el cliente para probarlo
+./gradlew -p versions/26.2 build     # 26.2: el .jar queda en versions/26.2/build/libs/
 ```
+
+El código es el mismo para las dos versiones (`src/main`). La de 26.2 (`versions/26.2`) lo adapta al compilar:
+los cambios de nombre de `versions/26.2/renames.txt`, los bloques `//#if MC >= 26.2 ... //#else ... //#endif` del
+propio código (en 1.21.11 son solo comentarios) y los pocos ficheros que tiene propios en `versions/26.2/src/main`.
+Los mixins que solo existen en una versión los elige `FreedomMixinPlugin`.
 
 Cada push también se compila en GitHub Actions y el `.jar` queda como artefacto de la ejecución.
 
