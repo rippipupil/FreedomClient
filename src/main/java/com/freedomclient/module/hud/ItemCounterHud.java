@@ -17,7 +17,31 @@ import java.util.Set;
 
 /** Cuenta los objetos importantes para PvP que llevas: tótems, manzanas, perlas, flechas y pociones arrojadizas. */
 public class ItemCounterHud extends HudModule {
-	private record Counter(BooleanSetting setting, ItemStack icon, Set<Item> items) {
+	/** El icono se crea al dibujarlo: en 26.2 no se puede crear un ItemStack mientras carga el mod. */
+	private static final class Counter {
+		private final BooleanSetting setting;
+		private final Item iconItem;
+		private final Set<Item> items;
+		private ItemStack icon;
+
+		Counter(BooleanSetting setting, Item iconItem, Set<Item> items) {
+			this.setting = setting;
+			this.iconItem = iconItem;
+			this.items = items;
+		}
+
+		BooleanSetting setting() {
+			return setting;
+		}
+
+		Set<Item> items() {
+			return items;
+		}
+
+		ItemStack icon() {
+			if (icon == null) icon = new ItemStack(iconItem);
+			return icon;
+		}
 	}
 
 	private static final int SLOT = 18;
@@ -39,7 +63,7 @@ public class ItemCounterHud extends HudModule {
 
 	private void counter(String name, Item icon, Set<Item> items) {
 		BooleanSetting setting = add(new BooleanSetting(name, "Count " + name.toLowerCase(java.util.Locale.ROOT) + ".", true));
-		counters.add(new Counter(setting, new ItemStack(icon), items));
+		counters.add(new Counter(setting, icon, items));
 	}
 
 	private record Entry(ItemStack icon, int count) {
