@@ -15,6 +15,9 @@ public class BlockEntityRenderDispatcherMixin {
 	/** Entity Culling: los cofres, carteles, etc. tapados no se preparan para dibujar (vanilla ya admite null aquí). */
 	@Inject(method = "tryExtractRenderState", at = @At("HEAD"), cancellable = true)
 	private void freedomclient$cull(BlockEntity blockEntity, float partialTick, ModelFeatureRenderer.CrumblingOverlay crumbling,
+			//#if MC >= 26.2
+			//$$ boolean extra,
+			//#endif
 			CallbackInfoReturnable<BlockEntityRenderState> cir) {
 		if (EntityCullingModule.isCulled(blockEntity)) {
 			cir.setReturnValue(null);
