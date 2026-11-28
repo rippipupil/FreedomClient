@@ -81,3 +81,22 @@ WindowMixin.java | method = "updateDisplay" => method = "updateFullscreenIfChang
 
 # ChunkPos es un record (x() y z()).
 ChunkPreloaderModule.java | \b(playerChunk|center|from)\.(x|z)\b => $1.$2()
+
+# --- Mixins: en 26.2 los métodos de la interfaz se llaman extract* en vez de render*.
+GuiGraphicsExtractor;drawString\( => GuiGraphicsExtractor;text(
+AbstractButtonMixin.java | "renderDefaultSprite" => "extractDefaultSprite"
+AbstractSelectionListMixin.java | "renderListBackground" => "extractListBackground"
+AbstractSelectionListMixin.java | "renderListSeparators" => "extractListSeparators"
+AbstractSliderButtonMixin.java | "renderWidget" => "extractWidgetRenderState"
+ScreenMixin.java | "renderBackground" => "extractBackground"
+ScreenMixin.java | "renderMenuBackground\( => "extractMenuBackground(
+ContainerLabelsMixin.java | "renderLabels" => "extractLabels"
+ContainerBackgroundMixin.java | method = "renderBg" => method = "extractBackground"
+DebugScreenOverlayMixin.java | method = "render" => method = "extractRenderState"
+LoadingOverlayMixin.java | method = "render" => method = "extractRenderState"
+GuiGraphicsItemCountMixin.java | "renderItemCount" => "itemCount"
+GuiHotbarMixin.java | @Mixin\(Gui\.class\) => @Mixin(Hud.class)
+GuiHotbarMixin.java | import net\.minecraft\.client\.gui\.Gui; => import net.minecraft.client.gui.Hud;
+GuiHotbarMixin.java | "renderSlot" => "extractSlot"
+ItemInHandRendererMixin.java | "renderArmWithItem" => "submitArmWithItem"
+ChatComponentMixin.java | Lnet/minecraft/client/GuiMessageTag; => Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;

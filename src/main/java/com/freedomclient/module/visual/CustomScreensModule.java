@@ -71,4 +71,13 @@ public class CustomScreensModule extends Module {
 		CustomScreensModule module = instance();
 		return module != null && module.isEnabled() && module.mainMenu.get();
 	}
+
+	/** El menú principal de FreedomClient en vez del de Minecraft (lo llaman los mixins que cambian de pantalla). */
+	public static net.minecraft.client.gui.screens.Screen replaceTitleScreen(net.minecraft.client.gui.screens.Screen screen) {
+		if (screen instanceof net.minecraft.client.gui.screens.TitleScreen
+				&& !(screen instanceof com.freedomclient.ui.scene.FreedomTitleScreen) && mainMenuEnabled()) {
+			return new com.freedomclient.ui.scene.FreedomTitleScreen();
+		}
+		return screen;
+	}
 }

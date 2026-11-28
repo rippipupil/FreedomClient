@@ -20,13 +20,13 @@ public class MinecraftMixin {
 	 * pantalla, porque vanilla crea su menú dentro del propio setScreen cuando se cierra una pantalla sin mundo
 	 * cargado; así tanto la pantalla guardada como la que se inicializa son la de FreedomClient.
 	 */
+	// En 26.2 la pantalla se cambia en Gui.setScreen: lo hace GuiSetScreenMixin (versions/26.2).
+	//#if MC < 26.2
 	@ModifyVariable(method = "setScreen", at = @At("LOAD"), argsOnly = true)
 	private Screen freedomclient$replaceTitleScreen(Screen screen) {
-		if (screen instanceof TitleScreen && !(screen instanceof FreedomTitleScreen) && CustomScreensModule.mainMenuEnabled()) {
-			return new FreedomTitleScreen();
-		}
-		return screen;
+		return CustomScreensModule.replaceTitleScreen(screen);
 	}
+	//#endif
 
 	/** Crash Guard: intenta volver al menú en vez de cerrar el juego. */
 	@Inject(method = "emergencySaveAndCrash", at = @At("HEAD"), cancellable = true)

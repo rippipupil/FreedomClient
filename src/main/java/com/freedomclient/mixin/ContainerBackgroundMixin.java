@@ -28,8 +28,13 @@ public abstract class ContainerBackgroundMixin {
 	@Unique
 	private boolean freedomclient$windowDrawn;
 
+	//#if MC >= 26.2
+	//$$ @Inject(method = "extractBackground", at = @At("HEAD"))
+	//$$ private void freedomclient$beginBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	//#else
 	@Inject(method = "renderBg", at = @At("HEAD"))
 	private void freedomclient$beginBackground(GuiGraphics graphics, float delta, int mouseX, int mouseY, CallbackInfo ci) {
+	//#endif
 		freedomclient$windowDrawn = false;
 	}
 

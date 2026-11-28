@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "com.freedomclient.mixin",
+	"plugin": "com.freedomclient.mixin.FreedomMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AbstractButtonMixin",
