@@ -1,3 +1,10 @@
-# Clases de Minecraft 26.2 para el puerto (ver probe.sh). Salida en el log del trabajo probe-26-2.
-net.minecraft.SharedConstants ~ getCurrentVersion|VERSION
-net.minecraft.WorldVersion ~ name|id
+# Clases de Minecraft 26.2 (ver probe.sh). Brillo de encantamiento y editor de texturas.
+!TextureTransform
+!exturing
+net.minecraft.client.renderer.rendertype.TextureTransform
+net.minecraft.client.renderer.rendertype.TextureTransform#setupGlintTexturing
+net.minecraft.client.renderer.rendertype.RenderTypes ~ [Gg]lint
+com.mojang.blaze3d.platform.NativeImage ~ Pixel|read\(|writeToFile|getWidth|getHeight|NativeImage\(|copyFrom|asByteArray
+net.minecraft.client.renderer.texture.DynamicTexture ~ public
+net.minecraft.server.packs.resources.ResourceManager ~ listResources|getResource
+net.minecraft.server.packs.resources.Resource ~ open|source

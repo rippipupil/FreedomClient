@@ -1,9 +1,13 @@
 # Clases a inspeccionar (ver probe.sh). "%jar:texto" busca clases en jars de dependencias.
-# Ratón invisible en pantalla completa: qué mods tocan la ventana, el cursor o la pantalla completa.
-&glfwSetInputMode|glfwSetCursor[A-Za-z]*|glfwSetWindowMonitor|glfwSetWindowAttrib|glfwCreate[A-Za-z]*Cursor|toggleFullScreen|changeFullscreenVideoMode|selectCursor|setAllowCursorChanges|grabOrReleaseMouse|updateFullscreen|com/mojang/blaze3d/platform/Window
-com.mojang.blaze3d.platform.Window#selectCursor
-com.mojang.blaze3d.platform.Window#setAllowCursorChanges
-com.mojang.blaze3d.platform.Window#onEnter
-com.mojang.blaze3d.platform.cursor.CursorType
-com.mojang.blaze3d.platform.InputConstants#grabOrReleaseMouse
-net.minecraft.client.MouseHandler#releaseMouse
+# Brillo de encantamiento y editor de texturas (1.21.11).
+!TextureTransform
+!exturing
+net.minecraft.client.renderer.rendertype.TextureTransform
+net.minecraft.client.renderer.rendertype.TextureTransform#setupGlintTexturing
+net.minecraft.client.renderer.rendertype.RenderTypes ~ [Gg]lint
+!enchanted_glint
+com.mojang.blaze3d.platform.NativeImage ~ Pixel|read\(|writeToFile|getWidth|getHeight|NativeImage\(|copyFrom|asByteArray
+net.minecraft.client.renderer.texture.DynamicTexture ~ public
+net.minecraft.server.packs.resources.ResourceManager ~ listResources|getResource
+net.minecraft.server.packs.resources.Resource ~ open|source
+net.minecraft.client.Minecraft ~ getVanillaPackResources|reloadResourcePacks|getResourceManager
