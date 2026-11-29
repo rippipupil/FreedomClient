@@ -16,10 +16,12 @@ import java.util.List;
  * - Hora y clima propios (el servidor no se entera; solo cambia lo que ves).
  * - Cielo de atardecer FC (la hora fija en el atardecer).
  * - Física de objetos: los objetos tirados quedan tumbados en el suelo sin girar ni flotar.
- * - Color del brillo de encantamiento (una parte del paquete de FreedomClient por color).
+ * - Color o efecto del brillo de encantamiento (una parte del paquete de FreedomClient por cada uno; los efectos como
+ *   Blossom o Night además se mueven a su manera, ver GlintStyles).
  */
 public class VisualsModule extends Module implements com.freedomclient.module.LivePreview {
-	private static final List<String> GLINTS = List.of("Red", "Gold", "Sky", "Pink", "White", "Purple", "Green");
+	private static final List<String> GLINTS = List.of("Red", "Gold", "Sky", "Pink", "White", "Purple", "Green",
+			"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm");
 	private static VisualsModule instance;
 
 	private final ModeSetting time = add(new ModeSetting("Time", "Time of day you see. FC Sunset is the client's red sunset sky.", "Server",
@@ -28,11 +30,13 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 			6000, 0, 23999, 250));
 	private final ModeSetting weather = add(new ModeSetting("Weather", "Weather you see.", "Server", "Server", "Clear", "Rain", "Thunder"));
 	private final BooleanSetting itemPhysics = add(new BooleanSetting("Item physics", "Dropped items lie flat on the ground instead of floating and spinning.", true));
-	private final ModeSetting glint = add(new ModeSetting("Glint color", "Color of the enchantment glint. Applied when you close the menu.", "Vanilla",
-			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green"));
+	private final ModeSetting glint = add(new ModeSetting("Glint color",
+			"Color or effect of the enchantment glint. Blossom: pink flowers growing up through the item. Night: a clean dark glint with stars. "
+					+ "Aurora, Frost, Ember and Storm move in their own way too. Applied when you close the menu.", "Vanilla",
+			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green", "Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"));
 
 	public VisualsModule() {
-		super("Visuals", "Your own time and weather, FC sunset sky, item physics and enchantment glint color.", Category.VISUAL, true);
+		super("Visuals", "Your own time and weather, FC sunset sky, item physics and enchantment glint colors and effects.", Category.VISUAL, true);
 		instance = this;
 		customTime.visibleWhen(() -> time.is("Custom"));
 	}

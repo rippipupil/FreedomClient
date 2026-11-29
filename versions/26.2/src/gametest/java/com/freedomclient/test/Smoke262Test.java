@@ -49,6 +49,26 @@ public class Smoke262Test implements FabricClientGameTest {
 			context.takeScreenshot("262_hud_editor");
 			context.runOnClient(client -> client.gui.setScreen(null));
 			context.waitTicks(5);
+
+			// Efectos de encantamiento de Visuals con una espada y un peto encantados.
+			world.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]");
+			world.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4}]");
+			for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"}) {
+				context.runOnClient(client -> {
+					var visuals = FreedomClient.getModuleManager().get(com.freedomclient.module.visual.VisualsModule.class);
+					for (var setting : visuals.getSettings()) {
+						if (setting instanceof com.freedomclient.setting.ModeSetting mode && mode.getName().equals("Glint color")) mode.set(style);
+					}
+				});
+				context.waitTicks(3);
+				context.waitFor(client -> client.gui.overlay() == null, 20 * 60);
+				context.waitTicks(20);
+				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_hand");
+				context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
+				context.waitTicks(10);
+				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_inventory");
+				context.runOnClient(client -> client.gui.setScreen(null));
+			}
 		}
 		FreedomClient.LOGGER.info("[smoke] done");
 	}

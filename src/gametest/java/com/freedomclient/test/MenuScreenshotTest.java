@@ -216,6 +216,31 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 				com.freedomclient.freedomplayer.FreedomPlayerHub.lrclib().synced("yt:test", "Yellow", "Coldplay", null, 269) != null));
 	}
 
+	/** Cada efecto de encantamiento de Visuals con una espada y un peto encantados, en primera persona y en el inventario. */
+	private static void glints(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		singleplayer.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]");
+		singleplayer.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4}]");
+		for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"}) {
+			context.runOnClient(client -> {
+				setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", style);
+				client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			});
+			context.waitTicks(3);
+			context.waitFor(client -> client.getOverlay() == null, 20 * 60);
+			context.waitTicks(20);
+			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_hand");
+			context.runOnClient(client -> client.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
+			context.waitTicks(10);
+			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_inventory");
+			context.runOnClient(client -> client.setScreen(null));
+		}
+		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));
+		context.waitTicks(3);
+		context.waitFor(client -> client.getOverlay() == null, 20 * 60);
+		singleplayer.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[damage=1500]");
+		singleplayer.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate[damage=500]");
+	}
+
 	private static void shoot(ClientGameTestContext context, String name, net.minecraft.client.CameraType camera, Class<?>... types) {
 		context.runOnClient(client -> {
 			for (Class<?> type : types) cosmetic(type).setEnabled(true);
@@ -342,6 +367,7 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 				}
 			});
 			context.waitTicks(40);
+			glints(context, singleplayer);
 			// Quita las notificaciones de logros para que no tapen las capturas.
 			context.runOnClient(client -> client.getToastManager().clear());
 			context.waitTicks(2);
