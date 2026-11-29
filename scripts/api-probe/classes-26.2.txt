@@ -1,10 +1,6 @@
-# Clases de Minecraft 26.2 (ver probe.sh). Brillo de encantamiento y editor de texturas.
-!TextureTransform
-!exturing
-net.minecraft.client.renderer.rendertype.TextureTransform
-net.minecraft.client.renderer.rendertype.TextureTransform#setupGlintTexturing
-net.minecraft.client.renderer.rendertype.RenderTypes ~ [Gg]lint
-com.mojang.blaze3d.platform.NativeImage ~ Pixel|read\(|writeToFile|getWidth|getHeight|NativeImage\(|copyFrom|asByteArray
-net.minecraft.client.renderer.texture.DynamicTexture ~ public
-net.minecraft.server.packs.resources.ResourceManager ~ listResources|getResource
-net.minecraft.server.packs.resources.Resource ~ open|source
+# Clases a inspeccionar (ver probe.sh). Formato de los paquetes para el editor de texturas (26.2).
+net.minecraft.SharedConstants ~ PACK|FORMAT|[Pp]ack|getCurrentVersion
+net.minecraft.WorldVersion ~ [Pp]ack
+!PackFormat
+@pack.mcmeta
+net.minecraft.server.packs.metadata.pack.PackFormat ~ public
