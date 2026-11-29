@@ -278,4 +278,71 @@ public final class PackFiles {
 			return Optional.empty();
 		}
 	}
+
+	// ------------------------------------------------------------------ Fusión: copiar de otro paquete al tuyo
+
+	/**
+	 * Resolución de un paquete abierto (de cualquier tipo: carpeta, .zip o el de Minecraft) comparando sus texturas de
+	 * bloques y objetos con las de Minecraft. 16 si no se puede saber.
+	 */
+	public static int resolution(net.minecraft.server.packs.PackResources resources) {
+		Map<Integer, Integer> votes = new HashMap<>();
+		int[] seen = {0};
+		for (String folder : new String[] {"block", "item"}) {
+			resources.listResources(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, "minecraft", "textures/" + folder, (id, supplier) -> {
+				if (seen[0] >= 60 || !id.getPath().endsWith(".png")) return;
+				seen[0]++;
+				int[] vanilla = vanillaSize(id);
+				if (vanilla == null || vanilla[0] == 0) return;
+				try (InputStream input = supplier.get()) {
+					int[] own = pngSize(input);
+					if (own != null) votes.merge(Math.round(16.0F * own[0] / vanilla[0]), 1, Integer::sum);
+				} catch (IOException ignored) {
+				}
+			});
+		}
+		return clampResolution(votes.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(16));
+	}
+
+	/**
+	 * Copia un archivo de otro paquete al tuyo (y su .mcmeta si lo tiene). Las texturas se escalan sin suavizar de
+	 * {@code fromRes} a {@code toRes} si se pide; los sonidos y lo demás se copian tal cual.
+	 */
+	public static void copy(net.minecraft.server.packs.PackResources from, Identifier id, Path pack, int fromRes, int toRes, boolean scale)
+			throws IOException {
+		var supplier = from.getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, id);
+		if (supplier == null) throw new IOException("not found: " + id);
+		Path file = textureFile(pack, id);
+		Files.createDirectories(file.getParent());
+		boolean image = id.getPath().endsWith(".png");
+		if (image && scale && fromRes != toRes) {
+			try (InputStream input = supplier.get(); NativeImage source = NativeImage.read(input)) {
+				int width = Math.max(1, source.getWidth() * toRes / fromRes);
+				int height = Math.max(1, source.getHeight() * toRes / fromRes);
+				try (NativeImage scaled = new NativeImage(width, height, true)) {
+					for (int y = 0; y < height; y++) {
+						for (int x = 0; x < width; x++) {
+							scaled.setPixel(x, y, source.getPixel(x * source.getWidth() / width, y * source.getHeight() / height));
+						}
+					}
+					scaled.writeToFile(file);
+				}
+			}
+		} else {
+			try (InputStream input = supplier.get()) {
+				Files.copy(input, file, StandardCopyOption.REPLACE_EXISTING);
+			}
+		}
+		var meta = from.getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+				Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + ".mcmeta"));
+		Path metaFile = file.resolveSibling(file.getFileName() + ".mcmeta");
+		if (meta != null) {
+			try (InputStream input = meta.get()) {
+				Files.copy(input, metaFile, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} else if (image) {
+			// Si la nueva no es animada, que no se quede la animación de la de antes.
+			Files.deleteIfExists(metaFile);
+		}
+	}
 }

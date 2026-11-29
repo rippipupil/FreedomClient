@@ -257,6 +257,47 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			}
 		});
 		context.setScreen(() -> null);
+		fusion(context, folder[0]);
+	}
+
+	/** Fusión: del paquete de Minecraft (16x) al "CI Pack" (32x), con la espada pintada a la vista y un pico pasado. */
+	private static void fusion(ClientGameTestContext context, java.nio.file.Path folder) {
+		FreedomMenuScreen[] menu = new FreedomMenuScreen[1];
+		com.freedomclient.ui.menu.PackFusionPage[] fusion = new com.freedomclient.ui.menu.PackFusionPage[1];
+		net.minecraft.resources.Identifier sword = net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png");
+		net.minecraft.resources.Identifier pickaxe = net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_pickaxe.png");
+		net.minecraft.resources.Identifier axe = net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_axe.png");
+		context.setScreen(() -> {
+			menu[0] = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			return menu[0];
+		});
+		context.waitTicks(3);
+		context.runOnClient(client -> fusion[0] = menu[0].packsPage().openFusion());
+		context.waitTicks(4);
+		context.takeScreenshot("fusion_pick_yours");
+		context.runOnClient(client -> fusion[0].useTarget(folder, "CI Pack"));
+		context.waitTicks(4);
+		context.takeScreenshot("fusion_pick_other");
+		context.runOnClient(client -> {
+			if (!fusion[0].chooseSource("vanilla")) throw new IllegalStateException("could not open the Minecraft pack in Fusion");
+			FreedomClient.LOGGER.info("[fusion] vanilla: {} files at {}x", fusion[0].entryCount(), fusion[0].sourceResolution());
+			fusion[0].show("diamond", sword);
+			fusion[0].select(axe);
+			if (fusion[0].add(pickaxe) != 1) throw new IllegalStateException("the diamond pickaxe is not in the Minecraft pack");
+		});
+		context.waitTicks(8);
+		context.takeScreenshot("fusion_browse");
+		context.runOnClient(client -> {
+			java.nio.file.Path file = folder.resolve("assets/minecraft/textures/item/diamond_pickaxe.png");
+			try (var input = java.nio.file.Files.newInputStream(file)) {
+				int[] size = com.freedomclient.pack.PackFiles.pngSize(input);
+				FreedomClient.LOGGER.info("[fusion] added {} {}x{}", file.getFileName(), size[0], size[1]);
+				if (size[0] != 32) throw new IllegalStateException("the pickaxe was added at " + size[0] + "px instead of 32");
+			} catch (java.io.IOException e) {
+				throw new RuntimeException("the pickaxe was not added to the pack", e);
+			}
+		});
+		context.setScreen(() -> null);
 	}
 
 	/** Cada efecto de encantamiento de Visuals con una espada y un peto encantados, en primera persona y en el inventario. */

@@ -49,6 +49,32 @@ public class Smoke262Test implements FabricClientGameTest {
 		context.takeScreenshot("262_texture_editor");
 		context.runOnClient(client -> client.gui.setScreen(null));
 
+		// Fusión: del paquete de Minecraft al "CI Pack" (32x), con la espada pintada a la vista y un pico pasado.
+		context.runOnClient(client -> {
+			FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			client.gui.setScreen(menu);
+			java.nio.file.Path folder = client.getResourcePackDirectory().resolve("CI Pack");
+			var fusion = menu.packsPage().openFusion();
+			fusion.useTarget(folder, "CI Pack");
+			if (!fusion.chooseSource("vanilla")) throw new IllegalStateException("could not open the Minecraft pack in Fusion");
+			FreedomClient.LOGGER.info("[fusion] vanilla: {} files at {}x", fusion.entryCount(), fusion.sourceResolution());
+			fusion.show("diamond", net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png"));
+			if (fusion.add(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_pickaxe.png")) != 1) {
+				throw new IllegalStateException("the diamond pickaxe is not in the Minecraft pack");
+			}
+			java.nio.file.Path file = folder.resolve("assets/minecraft/textures/item/diamond_pickaxe.png");
+			try (var input = java.nio.file.Files.newInputStream(file)) {
+				int[] size = com.freedomclient.pack.PackFiles.pngSize(input);
+				FreedomClient.LOGGER.info("[fusion] added {} {}x{}", file.getFileName(), size[0], size[1]);
+				if (size[0] != 32) throw new IllegalStateException("the pickaxe was added at " + size[0] + "px instead of 32");
+			} catch (java.io.IOException e) {
+				throw new RuntimeException("the pickaxe was not added to the pack", e);
+			}
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("262_fusion");
+		context.runOnClient(client -> client.gui.setScreen(null));
+
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			context.waitTicks(120);
 			context.takeScreenshot("262_world");

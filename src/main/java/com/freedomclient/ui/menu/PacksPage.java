@@ -48,6 +48,10 @@ public class PacksPage implements MenuPage {
 
 	// Editor de texturas (Edit en un paquete propio) y lo que se le pregunta antes de abrirlo.
 	private TextureEditorPage editor;
+	/** Fusión abierta (pasar cosas de otro paquete al tuyo). */
+	private PackFusionPage fusion;
+	/** Qué hacer con la carpeta al descomprimir el .zip de pendingZip (abrir el editor o seguir con la fusión). */
+	private java.util.function.Consumer<Path> afterUnzip;
 	/** Paquete .zip que hay que descomprimir para poder editarlo (se pregunta antes). */
 	private Path pendingZip;
 	private String pendingZipName;
@@ -94,6 +98,10 @@ public class PacksPage implements MenuPage {
 		if (!loaded) load();
 		if (pendingZip != null) {
 			renderUnzip(ui, x, y, w, h);
+			return;
+		}
+		if (fusion != null) {
+			fusion.render(ui, x, y, w, h);
 			return;
 		}
 		if (creating) {
@@ -170,6 +178,7 @@ public class PacksPage implements MenuPage {
 		});
 		right = button(ui, "Folder", right - 3, y, false, true,
 				() -> Util.getPlatform().openPath(ui.minecraft.getResourcePackDirectory()));
+		right = button(ui, "Fusion", right - 3, y, false, true, this::openFusion);
 		right = button(ui, "+ New pack", right - 3, y, false, true, () -> {
 			creating = true;
 			problem = "";
@@ -300,19 +309,45 @@ public class PacksPage implements MenuPage {
 	private void openEditor(Pack pack) {
 		Path location = PackFiles.location(pack.getId());
 		if (location == null) return;
+		String name = pack.getTitle().getString();
 		if (PackFiles.isZip(location)) {
-			pendingZip = location;
-			pendingZipName = pack.getTitle().getString();
-			problem = "";
+			askUnzip(location, name, folder -> editor = new TextureEditorPage(folder, name, () -> editor = null));
 			return;
 		}
-		editor = new TextureEditorPage(location, pack.getTitle().getString(), () -> editor = null);
+		editor = new TextureEditorPage(location, name, () -> editor = null);
+	}
+
+	/** Un .zip no se puede cambiar tal cual: se pregunta si se descomprime y luego se sigue con la carpeta. */
+	private void askUnzip(Path zip, String name, java.util.function.Consumer<Path> then) {
+		pendingZip = zip;
+		pendingZipName = name;
+		afterUnzip = then;
+		problem = "";
+	}
+
+	// ------------------------------------------------------------------ fusión
+
+	/** Abre la fusión: eliges tu paquete y otro, y pasas cosas sueltas del otro al tuyo (también lo usan las pruebas). */
+	public PackFusionPage openFusion() {
+		fusion = new PackFusionPage(() -> fusion = null, pack -> {
+			Path location = PackFiles.location(pack.getId());
+			String name = pack.getTitle().getString();
+			if (location != null) askUnzip(location, name, folder -> {
+				if (fusion != null) fusion.useTarget(folder, name);
+			});
+		});
+		return fusion;
 	}
 
 	@Override
 	public boolean keyPressed(int key, boolean control) {
 		if (editor != null) return editor.keyPressed(key, control);
-		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && (pendingZip != null || creating)) {
+		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && pendingZip != null) {
+			pendingZip = null;
+			return true;
+		}
+		if (fusion != null) return fusion.keyPressed(key, control);
+		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && creating) {
 			pendingZip = null;
 			creating = false;
 			return true;
@@ -323,11 +358,12 @@ public class PacksPage implements MenuPage {
 	@Override
 	public void closed() {
 		if (editor != null) editor.closed();
+		if (fusion != null) fusion.closed();
 	}
 
 	@Override
 	public boolean fullScreen() {
-		return editor != null;
+		return editor != null || fusion != null;
 	}
 
 	/** Un .zip no se puede editar tal cual: se pregunta si se descomprime en una carpeta (el .zip se queda). */
@@ -337,14 +373,14 @@ public class PacksPage implements MenuPage {
 		int px = x + (w - pw) / 2;
 		int py = y + (h - ph) / 2;
 		Draw.bevelPanel(ui.g, px, py, pw, ph, ThemeManager.card(), ThemeManager.accent());
-		ui.g.drawString(ui.font, "Edit " + ui.font.plainSubstrByWidth(pendingZipName, pw - 40), px + 10, py + 9, ThemeManager.accent(), false);
-		String[] lines = {"This pack is a .zip file. To draw on it, FreedomClient", "copies it to a folder next to it and uses that folder",
+		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth(pendingZipName, pw - 20), px + 10, py + 9, ThemeManager.accent(), false);
+		String[] lines = {"This pack is a .zip file. To change it, FreedomClient", "copies it to a folder next to it and uses that folder",
 				"from now on. The .zip stays as a backup."};
 		for (int i = 0; i < lines.length; i++) ui.g.drawString(ui.font, lines[i], px + 10, py + 26 + i * 11, ThemeManager.text(), false);
 		if (!problem.isEmpty()) ui.g.drawString(ui.font, problem, px + 10, py + 62, 0xFFFF6B6B, false);
 		int by = py + ph - 22;
 		int left = px + pw - 10;
-		left = button(ui, "Unpack and edit", left, by, true, true, () -> unzipAndEdit(ui.minecraft));
+		left = button(ui, "Unpack it", left, by, true, true, () -> unzipAndEdit(ui.minecraft));
 		button(ui, "Cancel", left - 4, by, false, true, () -> pendingZip = null);
 	}
 
@@ -359,7 +395,8 @@ public class PacksPage implements MenuPage {
 			pending.replaceAll(id -> id.equals(oldId) ? newId : id);
 			if (wasActive) apply(client);
 			pendingZip = null;
-			editor = new TextureEditorPage(folder, pendingZipName, () -> editor = null);
+			if (afterUnzip != null) afterUnzip.accept(folder);
+			afterUnzip = null;
 		} catch (Exception e) {
 			FreedomClient.LOGGER.warn("Could not unpack {}", zip, e);
 			problem = "Could not unpack it: " + e.getMessage();
