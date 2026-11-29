@@ -263,6 +263,9 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 	private static void glints(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
 		singleplayer.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]");
 		singleplayer.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4}]");
+		singleplayer.getServer().runCommand("item replace entity @a armor.head with netherite_helmet[enchantments={protection:4}]");
+		singleplayer.getServer().runCommand("item replace entity @a armor.legs with netherite_leggings[enchantments={protection:4}]");
+		singleplayer.getServer().runCommand("item replace entity @a armor.feet with netherite_boots[enchantments={protection:4}]");
 		for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"}) {
 			context.runOnClient(client -> {
 				setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", style);
@@ -272,16 +275,21 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.waitFor(client -> client.getOverlay() == null, 20 * 60);
 			context.waitTicks(20);
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_hand");
-			context.runOnClient(client -> client.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(10);
-			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_inventory");
-			context.runOnClient(client -> client.setScreen(null));
+			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor");
+			context.waitTicks(15);
+			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor_later");
 		}
 		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));
 		context.waitTicks(3);
 		context.waitFor(client -> client.getOverlay() == null, 20 * 60);
 		singleplayer.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[damage=1500]");
 		singleplayer.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate[damage=500]");
+		singleplayer.getServer().runCommand("item replace entity @a armor.head with diamond_helmet");
+		singleplayer.getServer().runCommand("item replace entity @a armor.legs with iron_leggings");
+		singleplayer.getServer().runCommand("item replace entity @a armor.feet with golden_boots");
+		context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 	}
 
 	private static void shoot(ClientGameTestContext context, String name, net.minecraft.client.CameraType camera, Class<?>... types) {

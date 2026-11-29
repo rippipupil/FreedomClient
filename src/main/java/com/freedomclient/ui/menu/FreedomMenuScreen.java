@@ -176,20 +176,23 @@ public class FreedomMenuScreen extends Screen {
 		ui.begin(graphics, mouseX, mouseY);
 		syncPreviewCamera();
 		boolean previewing = livePreview() != null;
+		// El editor de texturas usa toda la pantalla, sin la cabecera con las pestañas.
+		boolean full = currentPage().fullScreen();
 
-		int w = windowWidth();
-		int h = Math.min(MAX_HEIGHT, height - 16);
+		int w = full ? width - 8 : windowWidth();
+		int h = full ? height - 8 : Math.min(MAX_HEIGHT, height - 16);
 		float open = Math.min(1.0F, (System.currentTimeMillis() - openedAt) / (float) OPEN_ANIMATION_MS);
 		float eased = 1.0F - (1.0F - open) * (1.0F - open);
-		int x = previewing ? 8 : (width - w) / 2;
-		int y = (height - h) / 2 + Math.round((1.0F - eased) * 10);
+		int x = full ? 4 : previewing ? 8 : (width - w) / 2;
+		int y = full ? 4 : (height - h) / 2 + Math.round((1.0F - eased) * 10);
+		int header = full ? 0 : HEADER_HEIGHT;
 
 		// Sombra y ventana.
 		graphics.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x70000000);
 		Draw.panel(graphics, x, y, w, h, ThemeManager.background(), ThemeManager.border());
-		ThemeDecor.background(graphics, x, y, w, h, HEADER_HEIGHT);
+		ThemeDecor.background(graphics, x, y, w, h, header);
 
-		renderHeader(x, y, w);
+		if (!full) renderHeader(x, y, w);
 		if (NeonStyle.on()) {
 			// Marco con la energía de Neon dando la vuelta y chispas que lo recorren de vez en cuando.
 			NeonStyle.frame(graphics, x, y, w, h, NeonStyle.flow(), 2.0, 1.0F);
@@ -198,11 +201,11 @@ public class FreedomMenuScreen extends Screen {
 		}
 
 		int contentX = x + PADDING;
-		int contentY = y + HEADER_HEIGHT + PADDING;
+		int contentY = y + header + PADDING;
 		int contentW = w - PADDING * 2;
-		int contentH = h - HEADER_HEIGHT - PADDING * 2;
+		int contentH = h - header - PADDING * 2;
 		currentPage().render(ui, contentX, contentY, contentW, contentH);
-		ThemeDecor.foreground(graphics, x, y, w, h, HEADER_HEIGHT);
+		ThemeDecor.foreground(graphics, x, y, w, h, header);
 		if (previewing) renderPreviewLabel(graphics, x + w + 8, y);
 
 		ui.end();

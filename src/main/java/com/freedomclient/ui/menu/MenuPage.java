@@ -11,6 +11,11 @@ public interface MenuPage {
 		return false;
 	}
 
+	/** Si la página quiere toda la pantalla (sin la cabecera del menú), como el editor de texturas. */
+	default boolean fullScreen() {
+		return false;
+	}
+
 	/** El menú se cierra o se cambia de pestaña (para guardar lo que haya a medias). */
 	default void closed() {
 	}

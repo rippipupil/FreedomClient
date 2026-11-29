@@ -34,8 +34,7 @@ import java.util.Optional;
 public class TextureEditorPage implements MenuPage {
 	private static final int BAR = 14;
 	private static final int ROW = 18;
-	private static final int LIST_W = 150;
-	private static final int PANEL_W = 112;
+	private static final int PANEL_W = 166;
 	/** Pasos de deshacer: 60, o menos si la textura es muy grande (cada paso guarda una copia entera). */
 	private static final int MAX_UNDO_PIXELS = 4_000_000;
 
@@ -122,10 +121,11 @@ public class TextureEditorPage implements MenuPage {
 		renderBar(ui, x, y, w);
 		int top = y + BAR + 6;
 		int bodyH = h - BAR - 6;
-		renderList(ui, x, top, LIST_W, bodyH);
+		int listW = Math.max(110, Math.min(160, w * 22 / 100));
+		renderList(ui, x, top, listW, bodyH);
 		int panelX = x + w - PANEL_W;
 		renderPanel(ui, panelX, top, PANEL_W, bodyH);
-		int canvasX = x + LIST_W + 10;
+		int canvasX = x + listW + 10;
 		renderCanvas(ui, canvasX, top, panelX - 10 - canvasX, bodyH);
 	}
 
@@ -136,11 +136,7 @@ public class TextureEditorPage implements MenuPage {
 		int right = x + w;
 		right = rightButton(ui, dirty ? "Save" : "Saved", right, y, dirty, editing != null && (dirty || needsReload), this::saveAndReload);
 		right = rightButton(ui, "Revert", right - 3, y, false, editing != null, this::revert);
-		right = rightButton(ui, "Folder", right - 3, y, false, true, () -> Util.getPlatform().openPath(pack));
-		if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
-			int sw = ui.font.width(status);
-			ui.g.drawString(ui.font, status, right - 8 - sw, y + 3, ThemeManager.accent(), false);
-		}
+		rightButton(ui, "Folder", right - 3, y, false, true, () -> Util.getPlatform().openPath(pack));
 	}
 
 	/** Lista de objetos o bloques con su miniatura y buscador. */
@@ -205,6 +201,10 @@ public class TextureEditorPage implements MenuPage {
 				int lw = ui.font.width(lines[i]);
 				ui.g.drawString(ui.font, lines[i], x + (w - lw) / 2, y + h / 2 - 30 + i * 11, ThemeManager.textMuted(), false);
 			}
+			if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
+				int sw = ui.font.width(status);
+				ui.g.drawString(ui.font, status, x + (w - sw) / 2, y + h / 2 + 30, ThemeManager.accent(), false);
+			}
 			return;
 		}
 		int frameH = height / frames;
@@ -268,10 +268,14 @@ public class TextureEditorPage implements MenuPage {
 			return true;
 		});
 
-		// Debajo: coordenadas y, si es animada, el fotograma.
+		// Debajo: coordenadas, el aviso de guardado y, si es animada, el fotograma.
 		int infoY = dy + drawH + 5;
 		String info = width + "x" + frameH + (hoverX >= 0 ? "   " + hoverX + ", " + hoverY : "");
 		ui.g.drawString(ui.font, info, dx, infoY, ThemeManager.textMuted(), false);
+		if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
+			int sw = ui.font.width(status);
+			ui.g.drawString(ui.font, status, dx + drawW - sw, infoY, ThemeManager.accent(), false);
+		}
 		if (frames > 1) {
 			String label = "Frame " + (frame + 1) + "/" + frames;
 			int lw = ui.font.width(label);
@@ -306,11 +310,7 @@ public class TextureEditorPage implements MenuPage {
 		cursor += 20;
 
 		picker.render(ui, x, cursor);
-		cursor += ColorPicker.HEIGHT + 2;
-		ui.g.fill(x, cursor, x + 14, cursor + 10, ThemeManager.border());
-		ui.g.fill(x + 1, cursor + 1, x + 13, cursor + 9, color);
-		ui.g.drawString(ui.font, String.format("#%08X", color), x + 18, cursor + 1, ThemeManager.text(), false);
-		cursor += 14;
+		cursor += ColorPicker.HEIGHT + 6;
 
 		// Colores de la textura (los más usados) y los últimos que has usado.
 		cursor = swatches(ui, "In this texture", palette, x, cursor, w);

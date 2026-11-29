@@ -21,27 +21,31 @@ public final class GlintStyles {
 	}
 
 	/**
-	 * Cuánto más pequeño se dibuja que el brillo normal (que se ve muy grande y borroso): con esto se ven las flores,
-	 * las estrellas o los rayos enteros. Objetos (escala 8 de Minecraft), objetos 3D como escudos y tridentes (0.5) y
-	 * armaduras (0.16).
+	 * Cuánto más pequeño se dibuja que el brillo normal: así la banda de luz ocupa más o menos la mitad del arma o de la
+	 * pieza de armadura cuando pasa, como en los packs de PvP. Objetos (escala 8 de Minecraft), objetos 3D como escudos
+	 * y tridentes (0.5) y armaduras (0.16).
 	 */
-	private static final float ITEM_ZOOM = 10.0F;
-	private static final float ENTITY_ZOOM = 3.0F;
-	private static final float ARMOR_ZOOM = 10.0F;
+	private static final float ITEM_ZOOM = 4.0F;
+	private static final float ENTITY_ZOOM = 1.5F;
+	private static final float ARMOR_ZOOM = 3.0F;
 
+	/**
+	 * Las bandas de luz están dibujadas en horizontal; el giro las inclina y vy las hace pasar (positivo: hacia arriba).
+	 * vx solo mueve el dibujo de dentro de la banda (las ondas de Aurora).
+	 */
 	private static final Map<String, Motion> MOTIONS = Map.of(
-			// Flores rosas que brotan y suben a través del arma.
-			"Blossom", new Motion(0.0, 0.08, 0.0F),
-			// Noche limpia: estrellas que van a la deriva despacio.
-			"Night", new Motion(0.018, 0.026, 10.0F),
-			// Bandas de aurora que fluyen de lado.
-			"Aurora", new Motion(0.05, 0.0, 0.0F),
-			// Cristales de hielo que caen como nieve.
-			"Frost", new Motion(0.02, -0.035, 0.0F),
-			// Chispas que suben deprisa.
-			"Ember", new Motion(0.0, 0.16, 0.0F),
-			// Rayos que cruzan rápido.
-			"Storm", new Motion(0.3, 0.05, 0.0F));
+			// Barrido rosa claro que sube, con flores de cerezo que brotan al pasar la luz.
+			"Blossom", new Motion(0.0, 0.16, 0.0F),
+			// Barrido violeta oscuro y limpio, en diagonal y despacio.
+			"Night", new Motion(0.0, 0.10, 25.0F),
+			// Aurora que ondula de lado mientras sube despacio.
+			"Aurora", new Motion(0.06, 0.06, 0.0F),
+			// Escarcha que baja.
+			"Frost", new Motion(0.0, -0.12, -20.0F),
+			// Llamas que suben deprisa.
+			"Ember", new Motion(0.0, 0.25, 0.0F),
+			// Rayo que cruza en diagonal, rápido.
+			"Storm", new Motion(0.0, 0.32, 35.0F));
 
 	private GlintStyles() {
 	}

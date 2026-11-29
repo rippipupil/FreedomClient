@@ -2,266 +2,255 @@
 
 Uso: python3 tools/make_glint_styles.py [carpeta-de-vista-previa]   (requiere Pillow)
 
-Cada efecto es un paquete en src/main/resources/resourcepacks/glint_<nombre> que reemplaza
-enchanted_glint_item.png y enchanted_glint_armor.png. El brillo de Minecraft se SUMA a la imagen del objeto, así que el
-negro no se ve y los colores claros brillan: los fondos son casi negros y el dibujo va en colores vivos.
-Las texturas se repiten sin cortes (se dibuja todo "dando la vuelta" por los bordes) y se dibujan a 4x para que los
-bordes queden suaves. El movimiento de cada efecto (hacia dónde va y a qué velocidad) está en GlintStyles.java.
+Estilo "barrido brillante" de los packs de PvP: una banda de luz suave, de un solo color muy saturado, con un núcleo
+más claro, que pasa por la armadura y el arma dejando huecos oscuros entre pasada y pasada. Encima, en algunos efectos,
+un detalle propio (flores de cerezo, estrellas, escarcha, chispas, un rayo) que solo se ve donde pasa la luz.
+
+Cada efecto es un paquete en src/main/resources/resourcepacks/glint_<nombre> que reemplaza enchanted_glint_item.png y
+enchanted_glint_armor.png. El brillo de Minecraft se SUMA a la imagen del objeto: el negro no se ve y los colores
+claros brillan. Las texturas se repiten sin cortes. Hacia dónde se mueve cada una está en GlintStyles.java: las bandas
+se dibujan horizontales y el movimiento las hace subir, bajar o cruzar.
 """
 import json
 import math
 import random
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 BASE = Path(__file__).resolve().parent.parent / "src/main/resources/resourcepacks"
 SIZE = 128
-SS = 4  # supermuestreo
+SS = 4
 BIG = SIZE * SS
 
 
-def canvas():
-    return Image.new("RGB", (BIG, BIG), (0, 0, 0))
+def periodic_distance(a, b):
+    d = abs(a - b) % 1.0
+    return min(d, 1.0 - d)
+
+
+def sweep(color, core, bands, wave=0.0, wave_freq=1, hue_shift=None):
+    """Bandas de luz horizontales. bands = [(centro 0..1, ancho, fuerza)]. wave ondula la banda a lo ancho."""
+    img = Image.new("RGB", (SIZE, SIZE))
+    px = img.load()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            u, v = x / SIZE, y / SIZE
+            r = g = b = 0.0
+            for center, width, strength in bands:
+                c = center + wave * math.sin(2 * math.pi * (u * wave_freq + center))
+                d = periodic_distance(v, c)
+                body = math.exp(-(d / width) ** 2) * strength
+                peak = math.exp(-(d / (width * 0.28)) ** 2) * strength
+                base = color if hue_shift is None else hue_shift(u, (v - c) / width)
+                for i, (bc, cc) in enumerate(zip(base, core)):
+                    value = bc * body + (cc - bc) * peak * 0.85
+                    if i == 0:
+                        r += value
+                    elif i == 1:
+                        g += value
+                    else:
+                        b += value
+            px[x, y] = (min(255, int(r)), min(255, int(g)), min(255, int(b)))
+    return img
+
+
+def light_mask(bands, wave=0.0, wave_freq=1):
+    """0..1: cuánta luz de las bandas hay en cada punto (para que los detalles solo se vean al pasar la luz)."""
+    def at(u, v):
+        best = 0.0
+        for center, width, strength in bands:
+            c = center + wave * math.sin(2 * math.pi * (u * wave_freq + center))
+            d = periodic_distance(v, c)
+            best = max(best, math.exp(-(d / (width * 1.3)) ** 2) * min(1.0, strength))
+        return best
+    return at
 
 
 def wrapped(draw_fn, x, y, r):
-    """Dibuja en (x, y) y en las copias del otro lado de los bordes para que la textura se repita sin cortes."""
     for dx in (-BIG, 0, BIG):
         for dy in (-BIG, 0, BIG):
             if -r <= x + dx <= BIG + r and -r <= y + dy <= BIG + r:
                 draw_fn(x + dx, y + dy)
 
 
-def add(a, b):
-    """Suma de colores (como hace el brillo), sin pasarse de 255."""
-    from PIL import ImageChops
-    return ImageChops.add(a, b)
-
-
-def glow(layer, radius, strength=1.0):
-    blurred = layer.filter(ImageFilter.GaussianBlur(radius * SS))
-    if strength != 1.0:
-        blurred = blurred.point(lambda v: min(255, int(v * strength)))
-    return blurred
-
-
 def shrink(image):
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def field(fn):
-    """Imagen de BIG x BIG a partir de fn(u, v) -> (r, g, b) con u, v en 0..1 (fn debe ser periódica)."""
-    img = Image.new("RGB", (SIZE, SIZE))
-    px = img.load()
+def masked(details, mask_fn, floor=0.0):
+    """Atenúa los detalles fuera de la luz de las bandas."""
+    m = Image.new("L", (SIZE, SIZE))
+    mp = m.load()
     for y in range(SIZE):
         for x in range(SIZE):
-            r, g, b = fn(x / SIZE, y / SIZE)
-            px[x, y] = (max(0, min(255, int(r))), max(0, min(255, int(g))), max(0, min(255, int(b))))
-    return img.resize((BIG, BIG), Image.BICUBIC)
+            mp[x, y] = int(255 * (floor + (1 - floor) * mask_fn(x / SIZE, y / SIZE)))
+    m = m.resize(details.size, Image.BICUBIC)
+    black = Image.new("RGB", details.size)
+    return Image.composite(details, black, m)
 
 
-# ---------------------------------------------------------------- Blossom
-
-def petal_polygon(cx, cy, angle, length, width, notch=True, steps=24):
-    """Pétalo de flor de cerezo: un óvalo alargado hacia fuera con una muesca en la punta."""
-    points = []
-    for i in range(steps + 1):
-        t = math.pi * i / steps
-        # Del centro (t=0) a la punta y de vuelta: forma de gota.
-        r = length * math.sin(t / 2) ** 0.8
-        w = width * math.sin(t) * (0.6 + 0.4 * math.sin(t / 2))
-        along, across = r, (w if i <= steps // 2 else -w) * 0.5
-        points.append((along, across * (1 if i <= steps // 2 else 1)))
+def petal_polygon(cx, cy, angle, length, width, notch=True, steps=28):
+    """Pétalo de flor de cerezo: óvalo alargado hacia fuera con una muesca en la punta."""
     shape = []
+    ca, sa = math.cos(angle), math.sin(angle)
     for i in range(steps + 1):
         t = i / steps * 2 * math.pi
-        along = length * (0.5 - 0.5 * math.cos(t)) * 0.5 + length * 0.5 * (0.5 - 0.5 * math.cos(t))
+        along = length * (0.5 - 0.5 * math.cos(t))
         across = width * 0.5 * math.sin(t)
         if notch and abs(t - math.pi) < 0.35:
             along -= length * 0.16 * (1 - abs(t - math.pi) / 0.35)
-        ca, sa = math.cos(angle), math.sin(angle)
         shape.append((cx + along * ca - across * sa, cy + along * sa + across * ca))
     return shape
 
 
+# ---------------------------------------------------------------- Blossom
+
+BLOSSOM_BANDS = [(0.25, 0.13, 1.0), (0.75, 0.08, 0.55)]
+
+
 def blossom():
+    """Barrido rosa claro que sube y, donde pasa la luz, flores de cerezo que brotan."""
+    image = sweep((255, 120, 190), (255, 225, 240), BLOSSOM_BANDS, wave=0.03)
     rnd = random.Random(11)
-    # Brillo rosa claro que sube: bandas suaves que la animación mueve hacia arriba.
-    base = field(lambda u, v: [c * (0.09 + 0.07 * math.sin(2 * math.pi * (v * 2 + 0.3 * math.sin(2 * math.pi * u)))) for c in (255, 175, 220)])
-    flowers = canvas()
+    flowers = Image.new("RGB", (BIG, BIG))
     d = ImageDraw.Draw(flowers)
+    petal, inner, center = (255, 120, 190), (255, 185, 220), (255, 230, 170)
+    for k in range(9):
+        x = (k + 0.5) * BIG / 9 + rnd.uniform(-4, 4) * SS
+        # Las flores van dentro de las bandas: aparecen cuando pasa la luz.
+        band = BLOSSOM_BANDS[k % 2]
+        y = (band[0] + rnd.uniform(-0.6, 0.6) * band[1]) * BIG
+        size = rnd.uniform(7, 10) * SS if k % 2 == 0 else rnd.uniform(5, 7) * SS
+        rot = rnd.uniform(0, math.pi)
 
-    def flower(cx, cy, size, stage, rot):
-        petal = (240, 95, 165)
-        inner = (255, 150, 200)
-        center = (255, 214, 140)
-
-        def draw(x, y):
-            if stage == 0:  # capullo cerrado que brota, con su cáliz verde
-                d.polygon(petal_polygon(x, y + size * 0.35, -math.pi / 2, size * 0.9, size * 0.55, False), fill=petal)
-                d.polygon(petal_polygon(x, y + size * 0.35, -math.pi / 2, size * 0.55, size * 0.25, False), fill=inner)
-                for a in (-0.7, 0.7):
-                    d.polygon(petal_polygon(x, y + size * 0.4, -math.pi / 2 + a, size * 0.35, size * 0.2, False), fill=(90, 170, 90))
-                return
-            spread = 0.7 if stage == 1 else 1.0
+        def draw(px, py, size=size, rot=rot):
             for i in range(5):
-                a = rot + i * 2 * math.pi / 5
-                d.polygon(petal_polygon(x, y, a, size * spread, size * 0.62 * spread), fill=petal)
+                d.polygon(petal_polygon(px, py, rot + i * 2 * math.pi / 5, size, size * 0.62), fill=petal)
             for i in range(5):
-                a = rot + i * 2 * math.pi / 5
-                d.polygon(petal_polygon(x, y, a, size * 0.42 * spread, size * 0.3 * spread, False), fill=inner)
-            cr = size * 0.13
-            d.ellipse([x - cr, y - cr, x + cr, y + cr], fill=center)
-            for i in range(5):  # estambres
-                a = rot + math.pi / 5 + i * 2 * math.pi / 5
-                sx, sy = x + math.cos(a) * size * 0.24, y + math.sin(a) * size * 0.24
-                sr = size * 0.045
-                d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=center)
-        wrapped(draw, cx, cy, size)
-
-    # Columnas de flores que suben: capullos, flores a medio abrir y flores abiertas.
-    columns = 4
-    for c in range(columns):
-        x0 = (c + 0.5) * BIG / columns + rnd.uniform(-6, 6) * SS
-        for k in range(3):
-            y = BIG - (k + 0.5) * BIG / 3 + rnd.uniform(-5, 5) * SS + (c % 2) * BIG / 6
-            x = x0 + math.sin(k * 1.7 + c) * 5 * SS
-            stage = (k + c) % 3
-            size = (9 if stage == 0 else 11 if stage == 1 else 14) * SS
-            flower(x % BIG, y % BIG, size, stage, rnd.uniform(0, math.pi))
-    # Pétalos sueltos que suben.
-    for _ in range(20):
+                d.polygon(petal_polygon(px, py, rot + i * 2 * math.pi / 5, size * 0.42, size * 0.3, False), fill=inner)
+            cr = size * 0.14
+            d.ellipse([px - cr, py - cr, px + cr, py + cr], fill=center)
+        wrapped(draw, x, y % BIG, size)
+    for _ in range(14):
         x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        a = rnd.uniform(0, math.pi * 2)
-        length = rnd.uniform(3, 4.5) * SS
-        wrapped(lambda px, py: d.polygon(petal_polygon(px, py, a, length, length * 0.6), fill=(255, 150, 205)), x, y, length)
-    image = add(base, glow(flowers, 2.2, 0.32))
-    image = add(image, flowers.point(lambda v: int(v * 0.88)))
-    return shrink(image)
+        a = rnd.uniform(0, 2 * math.pi)
+        length = rnd.uniform(2.5, 4) * SS
+        wrapped(lambda px, py: d.polygon(petal_polygon(px, py, a, length, length * 0.6), fill=(255, 170, 215)), x, y, length)
+    flowers = masked(flowers, light_mask(BLOSSOM_BANDS, 0.03), floor=0.15)
+    return ImageChops.add(image, shrink(flowers))
 
 
 # ---------------------------------------------------------------- Night
 
+NIGHT_BANDS = [(0.3, 0.16, 0.95), (0.8, 0.07, 0.5)]
+
+
 def night():
+    """Barrido violeta oscuro y limpio, con el borde lila y alguna estrella pequeña."""
+    image = sweep((95, 55, 210), (190, 160, 255), NIGHT_BANDS)
     rnd = random.Random(23)
-    # Brillo oscuro y limpio: índigo y violeta muy suaves, en ondas diagonales.
-    def sky(u, v):
-        w = 0.5 + 0.5 * math.sin(2 * math.pi * (u + v) + 1.3 * math.sin(2 * math.pi * v))
-        w2 = 0.5 + 0.5 * math.sin(2 * math.pi * (2 * u - v))
-        k = 0.30 + 0.42 * w * w + 0.14 * w2
-        return (70 * k + 12, 42 * k + 6, 170 * k + 20)
-    base = field(sky)
-    stars = canvas()
+    stars = Image.new("RGB", (BIG, BIG))
     d = ImageDraw.Draw(stars)
-    for i in range(56):
+    for i in range(16):
         x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        big = i < 9
-        r = (rnd.uniform(0.7, 1.2) if not big else 1.5) * SS
-        color = (235, 225, 255) if rnd.random() < 0.7 else (190, 200, 255)
-        def star(px, py, r=r, big=big, color=color):
-            d.ellipse([px - r, py - r, px + r, py + r], fill=color)
-            if big:  # estrella de cuatro puntas
+        r = (1.2 if i < 5 else rnd.uniform(0.6, 0.9)) * SS
+        big = i < 5
+
+        def star(px, py, r=r, big=big):
+            d.ellipse([px - r, py - r, px + r, py + r], fill=(240, 235, 255))
+            if big:
                 for ax, ay in ((1, 0), (0, 1)):
-                    d.polygon([(px - ax * r * 5, py - ay * r * 5), (px + ay * r * 0.5, py + ax * r * 0.5),
-                               (px + ax * r * 5, py + ay * r * 5), (px - ay * r * 0.5, py - ax * r * 0.5)], fill=color)
-        wrapped(star, x, y, r * 6)
-    image = add(base, glow(stars, 1.8, 0.7))
-    image = add(image, stars)
-    return shrink(image)
+                    d.polygon([(px - ax * r * 4, py - ay * r * 4), (px + ay * r * 0.45, py + ax * r * 0.45),
+                               (px + ax * r * 4, py + ay * r * 4), (px - ay * r * 0.45, py - ax * r * 0.45)], fill=(240, 235, 255))
+        wrapped(star, x, y, r * 5)
+    stars = masked(stars, light_mask(NIGHT_BANDS), floor=0.35)
+    return ImageChops.add(image, shrink(stars))
 
 
 # ---------------------------------------------------------------- Aurora
 
 def aurora():
-    def bands(u, v):
-        col = (0, 0, 0)
-        out = [0.0, 0.0, 0.0]
-        for i, (c, off) in enumerate((((60, 255, 170), 0.0), ((70, 200, 255), 0.33), ((180, 110, 255), 0.66))):
-            center = (off + 0.06 * math.sin(2 * math.pi * (u * 2 + i * 0.4)) + 0.04 * math.sin(2 * math.pi * (u + 0.2 * i))) % 1.0
-            dv = min(abs(v - center), 1 - abs(v - center))
-            k = math.exp(-(dv / 0.07) ** 2) * (0.75 + 0.25 * math.sin(2 * math.pi * (u * 3 + i)))
-            for j in range(3):
-                out[j] += c[j] * k * 0.8
-        return out
-    return shrink(field(bands))
+    """Barrido que cambia de verde a cian y violeta a lo ancho de la banda, ondulado."""
+    def hue(u, t):
+        # t: posición dentro de la banda (-1..1): verde abajo, cian en medio, violeta arriba.
+        if t < 0:
+            k = min(1.0, -t)
+            return tuple(a * (1 - k) + b * k for a, b in zip((60, 210, 255), (60, 255, 160)))
+        k = min(1.0, t)
+        return tuple(a * (1 - k) + b * k for a, b in zip((60, 210, 255), (170, 100, 255)))
+    return sweep((60, 210, 255), (200, 255, 240), [(0.3, 0.17, 1.0), (0.78, 0.09, 0.55)], wave=0.05, wave_freq=2, hue_shift=hue)
 
 
 # ---------------------------------------------------------------- Frost
 
+FROST_BANDS = [(0.28, 0.12, 1.0), (0.72, 0.06, 0.6)]
+
+
 def frost():
+    """Barrido azul hielo con el borde casi blanco y destellos de escarcha."""
+    image = sweep((90, 190, 255), (230, 250, 255), FROST_BANDS)
     rnd = random.Random(5)
-    base = field(lambda u, v: [c * (0.06 + 0.06 * (0.5 + 0.5 * math.sin(2 * math.pi * (u - v) * 2))) for c in (170, 220, 255)])
-    ice = canvas()
+    ice = Image.new("RGB", (BIG, BIG))
     d = ImageDraw.Draw(ice)
-    for _ in range(14):
+    for _ in range(10):
         x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        size = rnd.uniform(5, 11) * SS
-        color = (200, 240, 255)
-        def crystal(px, py, size=size, color=color):
-            for k in range(3):
-                a = k * math.pi / 3
-                dx, dy = math.cos(a) * size, math.sin(a) * size
-                d.line([px - dx, py - dy, px + dx, py + dy], fill=color, width=max(1, int(0.7 * SS)))
-                for s in (-1, 1):
-                    bx, by = px + s * dx * 0.55, py + s * dy * 0.55
-                    for t in (-1, 1):
-                        b2 = a + t * math.pi / 4
-                        d.line([bx, by, bx + s * math.cos(b2) * size * 0.3, by + s * math.sin(b2) * size * 0.3], fill=color, width=max(1, int(0.5 * SS)))
-        wrapped(crystal, x, y, size)
-    for _ in range(26):
-        x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        r = 0.7 * SS
-        wrapped(lambda px, py: d.ellipse([px - r, py - r, px + r, py + r], fill=(235, 250, 255)), x, y, r)
-    image = add(base, glow(ice, 1.5, 0.6))
-    image = add(image, ice.point(lambda v: int(v * 0.8)))
-    return shrink(image)
+        size = rnd.uniform(3, 6) * SS
+
+        def sparkle(px, py, size=size):
+            for a in (0, math.pi / 2, math.pi / 4, -math.pi / 4):
+                k = 1.0 if a in (0, math.pi / 2) else 0.55
+                dx, dy = math.cos(a) * size * k, math.sin(a) * size * k
+                d.line([px - dx, py - dy, px + dx, py + dy], fill=(235, 250, 255), width=max(1, int(0.6 * SS)))
+        wrapped(sparkle, x, y, size)
+    ice = masked(ice, light_mask(FROST_BANDS), floor=0.2)
+    return ImageChops.add(image, shrink(ice))
 
 
 # ---------------------------------------------------------------- Ember
 
+EMBER_BANDS = [(0.3, 0.14, 1.0), (0.75, 0.07, 0.6)]
+
+
 def ember():
+    """Barrido naranja que sube con el borde ondulado como una llama, núcleo amarillo y chispas."""
+    image = sweep((255, 95, 25), (255, 225, 120), EMBER_BANDS, wave=0.05, wave_freq=3)
     rnd = random.Random(31)
-    base = field(lambda u, v: [c * (0.07 + 0.07 * (0.5 + 0.5 * math.sin(2 * math.pi * (v * 2 + 0.25 * math.sin(2 * math.pi * u * 2))))) for c in (255, 110, 40)])
-    sparks = canvas()
+    sparks = Image.new("RGB", (BIG, BIG))
     d = ImageDraw.Draw(sparks)
-    for _ in range(40):
+    for _ in range(22):
         x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        length = rnd.uniform(2.5, 6) * SS
-        width = rnd.uniform(0.7, 1.4) * SS
-        color = rnd.choice([(255, 200, 90), (255, 140, 50), (255, 90, 40), (255, 230, 150)])
-        def spark(px, py, length=length, width=width, color=color):
-            d.ellipse([px - width, py - length, px + width, py + length * 0.4], fill=color)
-        wrapped(spark, x, y, length)
-    image = add(base, glow(sparks, 2.0, 0.8))
-    image = add(image, sparks)
-    return shrink(image)
+        length, width = rnd.uniform(2, 4) * SS, rnd.uniform(0.6, 1.0) * SS
+        color = rnd.choice([(255, 210, 110), (255, 150, 60), (255, 240, 170)])
+        wrapped(lambda px, py: d.ellipse([px - width, py - length, px + width, py + length * 0.4], fill=color), x, y, length)
+    sparks = masked(sparks, light_mask(EMBER_BANDS, 0.05, 3), floor=0.25)
+    return ImageChops.add(image, shrink(sparks))
 
 
 # ---------------------------------------------------------------- Storm
 
+STORM_BANDS = [(0.3, 0.13, 1.0), (0.78, 0.06, 0.5)]
+
+
 def storm():
+    """Barrido cian eléctrico con un rayo fino dentro de la luz."""
+    image = sweep((40, 170, 255), (190, 240, 255), STORM_BANDS)
     rnd = random.Random(42)
-    base = field(lambda u, v: [c * (0.05 + 0.05 * (0.5 + 0.5 * math.sin(2 * math.pi * (u + v)))) for c in (80, 160, 255)])
-    bolts = canvas()
+    bolts = Image.new("RGB", (BIG, BIG))
     d = ImageDraw.Draw(bolts)
-    for b in range(5):
-        x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
+    for band in STORM_BANDS:
+        x = rnd.uniform(0, BIG)
+        y = band[0] * BIG
         points = [(x, y)]
-        for _ in range(7):
-            x += rnd.uniform(5, 10) * SS
-            y += rnd.uniform(-7, 7) * SS
+        for _ in range(12):
+            x += rnd.uniform(8, 13) * SS
+            y = band[0] * BIG + rnd.uniform(-1, 1) * band[1] * BIG * 0.8
             points.append((x, y))
         for dx in (-BIG, 0, BIG):
-            for dy in (-BIG, 0, BIG):
-                shifted = [(px + dx, py + dy) for px, py in points]
-                d.line(shifted, fill=(170, 235, 255), width=int(1.1 * SS), joint="curve")
-                # Rama corta.
-                mx, my = shifted[3]
-                d.line([(mx, my), (mx + 6 * SS, my + 7 * SS)], fill=(130, 200, 255), width=int(0.7 * SS))
-    image = add(base, glow(bolts, 2.2, 0.9))
-    image = add(image, bolts)
-    return shrink(image)
+            shifted = [(px + dx, py) for px, py in points]
+            d.line(shifted, fill=(210, 245, 255), width=int(0.9 * SS), joint="curve")
+    bolts = bolts.filter(ImageFilter.GaussianBlur(0.4 * SS))
+    return ImageChops.add(image, shrink(bolts))
 
 
 STYLES = {"blossom": blossom, "night": night, "aurora": aurora, "frost": frost, "ember": ember, "storm": storm}
@@ -275,17 +264,20 @@ def main():
         textures = root / "assets/minecraft/textures/misc"
         textures.mkdir(parents=True, exist_ok=True)
         image.save(textures / "enchanted_glint_item.png")
-        # En la armadura el brillo se ve muy grande: un poco más suave para que no tape la armadura.
-        image.point(lambda v: int(v * 0.85)).save(textures / "enchanted_glint_armor.png")
+        image.save(textures / "enchanted_glint_armor.png")
         meta = {"pack": {"description": f"FreedomClient enchantment effect: {name}", "pack_format": 75, "min_format": 75, "max_format": 75}}
         (root / "pack.mcmeta").write_text(json.dumps(meta, indent="\t") + "\n")
-        # Sin suavizar (el brillo de Minecraft sí se suaviza): las flores, estrellas y rayos se ven nítidos.
-        crisp = json.dumps({"texture": {"blur": False}}, indent="\t") + "\n"
-        (textures / "enchanted_glint_item.png.mcmeta").write_text(crisp)
-        (textures / "enchanted_glint_armor.png.mcmeta").write_text(crisp)
+        # Suavizado como el brillo de Minecraft: el barrido se ve liso sobre la armadura.
+        smooth = json.dumps({"texture": {"blur": True}}, indent="\t") + "\n"
+        (textures / "enchanted_glint_item.png.mcmeta").write_text(smooth)
+        (textures / "enchanted_glint_armor.png.mcmeta").write_text(smooth)
         if preview:
             preview.mkdir(parents=True, exist_ok=True)
-            image.resize((SIZE * 3, SIZE * 3), Image.NEAREST).save(preview / f"{name}.png")
+            tile = Image.new("RGB", (SIZE * 2, SIZE * 2))
+            for tx in range(2):
+                for ty in range(2):
+                    tile.paste(image.convert("RGB"), (tx * SIZE, ty * SIZE))
+            tile.save(preview / f"{name}.png")
     print(f"{len(STYLES)} glint styles written to {BASE}")
 
 

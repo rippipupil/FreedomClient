@@ -325,6 +325,11 @@ public class PacksPage implements MenuPage {
 		if (editor != null) editor.closed();
 	}
 
+	@Override
+	public boolean fullScreen() {
+		return editor != null;
+	}
+
 	/** Un .zip no se puede editar tal cual: se pregunta si se descomprime en una carpeta (el .zip se queda). */
 	private void renderUnzip(Ui ui, int x, int y, int w, int h) {
 		int pw = Math.min(320, w);
