@@ -216,6 +216,49 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 				com.freedomclient.freedomplayer.FreedomPlayerHub.lrclib().synced("yt:test", "Yellow", "Coldplay", null, 269) != null));
 	}
 
+	/** Editor de texturas: un paquete nuevo a 32x, la espada de diamante con unos píxeles pintados, guardada en el paquete. */
+	private static void textureEditor(ClientGameTestContext context) {
+		FreedomMenuScreen[] menu = new FreedomMenuScreen[1];
+		java.nio.file.Path[] folder = new java.nio.file.Path[1];
+		com.freedomclient.ui.menu.TextureEditorPage[] editors = new com.freedomclient.ui.menu.TextureEditorPage[1];
+		context.setScreen(() -> {
+			menu[0] = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			return menu[0];
+		});
+		context.waitTicks(4);
+		context.takeScreenshot("packs_tab");
+		context.runOnClient(client -> {
+			try {
+				folder[0] = com.freedomclient.pack.PackFiles.create("CI Pack", 32);
+			} catch (java.io.IOException e) {
+				throw new RuntimeException(e);
+			}
+			client.getResourcePackRepository().reload();
+			editors[0] = menu[0].packsPage().editPack(folder[0], "CI Pack");
+			editors[0].open(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png"));
+			for (int i = 0; i < 12; i++) editors[0].drawPixel(10 + i, 21 - i, 0xFFFF7EB6);
+		});
+		context.waitTicks(6);
+		context.takeScreenshot("texture_editor");
+		context.runOnClient(client -> {
+			editors[0].open(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/grass_block_side.png"));
+		});
+		context.waitTicks(6);
+		context.takeScreenshot("texture_editor_block");
+		context.runOnClient(client -> {
+			// Lo pintado en la espada se guardó al cambiar a otra textura: el archivo tiene que estar en el paquete a 32x.
+			java.nio.file.Path sword = folder[0].resolve("assets/minecraft/textures/item/diamond_sword.png");
+			try (var input = java.nio.file.Files.newInputStream(sword)) {
+				int[] size = com.freedomclient.pack.PackFiles.pngSize(input);
+				FreedomClient.LOGGER.info("[texture-editor] saved {} {}x{}", sword.getFileName(), size[0], size[1]);
+				if (size[0] != 32) throw new IllegalStateException("the sword was saved at " + size[0] + "px instead of 32");
+			} catch (java.io.IOException e) {
+				throw new RuntimeException("the edited sword was not saved in the pack", e);
+			}
+		});
+		context.setScreen(() -> null);
+	}
+
 	/** Cada efecto de encantamiento de Visuals con una espada y un peto encantados, en primera persona y en el inventario. */
 	private static void glints(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
 		singleplayer.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]");
@@ -1048,6 +1091,7 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("resource_packs");
 			context.setScreen(() -> null);
+			textureEditor(context);
 
 			// Ventanita para nombrar un waypoint nuevo.
 			context.setScreen(() -> new com.freedomclient.waypoint.WaypointNameScreen(com.freedomclient.waypoint.WaypointStore.current().get(0)));

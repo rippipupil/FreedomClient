@@ -30,6 +30,23 @@ public class Smoke262Test implements FabricClientGameTest {
 		context.runOnClient(client -> client.gui.setScreen(new FreedomMenuScreen()));
 		context.waitTicks(20);
 		context.takeScreenshot("262_menu");
+
+		// Editor de texturas: paquete nuevo a 32x con la espada de diamante pintada.
+		context.runOnClient(client -> {
+			FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			client.gui.setScreen(menu);
+			try {
+				java.nio.file.Path folder = com.freedomclient.pack.PackFiles.create("CI Pack", 32);
+				client.getResourcePackRepository().reload();
+				var editor = menu.packsPage().editPack(folder, "CI Pack");
+				editor.open(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png"));
+				for (int i = 0; i < 12; i++) editor.drawPixel(10 + i, 21 - i, 0xFFFF7EB6);
+			} catch (java.io.IOException e) {
+				throw new RuntimeException(e);
+			}
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("262_texture_editor");
 		context.runOnClient(client -> client.gui.setScreen(null));
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {

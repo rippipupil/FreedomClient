@@ -25,7 +25,7 @@ public final class GlintStyles {
 	 * las estrellas o los rayos enteros. Objetos (escala 8 de Minecraft), objetos 3D como escudos y tridentes (0.5) y
 	 * armaduras (0.16).
 	 */
-	private static final float ITEM_ZOOM = 8.0F;
+	private static final float ITEM_ZOOM = 10.0F;
 	private static final float ENTITY_ZOOM = 3.0F;
 	private static final float ARMOR_ZOOM = 10.0F;
 

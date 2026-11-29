@@ -432,7 +432,8 @@ public class TextureEditorPage implements MenuPage {
 		folder = name;
 	}
 
-	private void open(Identifier id) {
+	/** Abre una textura para dibujarla (lo hace la lista; público para las pruebas). */
+	public void open(Identifier id) {
 		if (id.equals(editing)) return;
 		saveIfDirty();
 		NativeImage image;
@@ -534,6 +535,17 @@ public class TextureEditorPage implements MenuPage {
 			int mx = width - 1 - x;
 			if (get(mx, y) != argb) fill(mx, y, argb);
 		}
+	}
+
+	/** Pinta un píxel del fotograma que se ve, como un toque del lápiz (para las pruebas). */
+	public void drawPixel(int x, int y, int argb) {
+		if (pixels == null) return;
+		set(x, y, argb);
+	}
+
+	/** Guarda ya en el paquete (Save). */
+	public void saveNow() {
+		saveAndReload();
 	}
 
 	private void pick(int x, int y) {

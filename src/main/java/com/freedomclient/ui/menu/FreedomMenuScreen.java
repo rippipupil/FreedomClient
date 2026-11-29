@@ -98,6 +98,11 @@ public class FreedomMenuScreen extends Screen {
 	}
 
 	/** Abre el menú directamente en una pestaña (por ejemplo, Packs con la tecla de Quick Pack). */
+	/** La pestaña Packs (para las pruebas). */
+	public PacksPage packsPage() {
+		return packsPage;
+	}
+
 	public static FreedomMenuScreen forTab(Tab tab) {
 		FreedomMenuScreen screen = new FreedomMenuScreen();
 		screen.setTab(tab);

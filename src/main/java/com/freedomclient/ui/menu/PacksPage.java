@@ -291,6 +291,12 @@ public class PacksPage implements MenuPage {
 
 	// ------------------------------------------------------------------ editor de texturas
 
+	/** Abre el editor de texturas con un paquete en carpeta (también lo usan las pruebas). */
+	public TextureEditorPage editPack(Path folder, String name) {
+		editor = new TextureEditorPage(folder, name, () -> editor = null);
+		return editor;
+	}
+
 	private void openEditor(Pack pack) {
 		Path location = PackFiles.location(pack.getId());
 		if (location == null) return;

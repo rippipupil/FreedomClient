@@ -149,15 +149,15 @@ def night():
     def sky(u, v):
         w = 0.5 + 0.5 * math.sin(2 * math.pi * (u + v) + 1.3 * math.sin(2 * math.pi * v))
         w2 = 0.5 + 0.5 * math.sin(2 * math.pi * (2 * u - v))
-        k = 0.12 + 0.16 * w * w + 0.06 * w2
-        return (60 * k + 10, 40 * k + 4, 150 * k + 14)
+        k = 0.30 + 0.42 * w * w + 0.14 * w2
+        return (70 * k + 12, 42 * k + 6, 170 * k + 20)
     base = field(sky)
     stars = canvas()
     d = ImageDraw.Draw(stars)
-    for i in range(34):
+    for i in range(56):
         x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        big = i < 6
-        r = (rnd.uniform(0.6, 1.0) if not big else 1.3) * SS
+        big = i < 9
+        r = (rnd.uniform(0.7, 1.2) if not big else 1.5) * SS
         color = (235, 225, 255) if rnd.random() < 0.7 else (190, 200, 255)
         def star(px, py, r=r, big=big, color=color):
             d.ellipse([px - r, py - r, px + r, py + r], fill=color)
@@ -279,6 +279,10 @@ def main():
         image.point(lambda v: int(v * 0.85)).save(textures / "enchanted_glint_armor.png")
         meta = {"pack": {"description": f"FreedomClient enchantment effect: {name}", "pack_format": 75, "min_format": 75, "max_format": 75}}
         (root / "pack.mcmeta").write_text(json.dumps(meta, indent="\t") + "\n")
+        # Sin suavizar (el brillo de Minecraft sí se suaviza): las flores, estrellas y rayos se ven nítidos.
+        crisp = json.dumps({"texture": {"blur": False}}, indent="\t") + "\n"
+        (textures / "enchanted_glint_item.png.mcmeta").write_text(crisp)
+        (textures / "enchanted_glint_armor.png.mcmeta").write_text(crisp)
         if preview:
             preview.mkdir(parents=True, exist_ok=True)
             image.resize((SIZE * 3, SIZE * 3), Image.NEAREST).save(preview / f"{name}.png")
