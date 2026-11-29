@@ -130,9 +130,13 @@ public class PackFusionPage implements MenuPage {
 			String id = pack.getId();
 			if (com.freedomclient.pack.FreedomPack.isInternal(id) || id.equals(com.freedomclient.pack.FreedomPack.ID)) continue;
 			if (mine ? PackFiles.location(id) == null : id.equals(targetId)) continue;
+			// Los de cada mod (fijos y ocultos en la lista de vanilla) no son paquetes de texturas de verdad.
+			if (!id.equals("vanilla") && (pack.isRequired() || pack.isFixedPosition())) continue;
 			packs.add(pack);
 		}
-		packs.sort((a, b) -> a.getTitle().getString().compareToIgnoreCase(b.getTitle().getString()));
+		// Primero los tuyos (carpetas y .zip), luego el de Minecraft y luego los demás que trae el juego.
+		packs.sort(java.util.Comparator.comparingInt(PackFusionPage::group)
+				.thenComparing(pack -> pack.getTitle().getString(), String.CASE_INSENSITIVE_ORDER));
 
 		int listY = y + BAR + 8;
 		int listH = h - BAR - 8;
@@ -166,6 +170,11 @@ public class PackFusionPage implements MenuPage {
 			ui.g.drawString(ui.font, empty, x + 4, listY + 4, ThemeManager.textMuted(), false);
 		}
 		packScroll.end(ui, x, listY, w, listH, packs.size() * (cardH + 3));
+	}
+
+	private static int group(Pack pack) {
+		if (PackFiles.location(pack.getId()) != null) return 0;
+		return pack.getId().equals("vanilla") ? 1 : 2;
 	}
 
 	private static String kind(Pack pack) {
@@ -233,7 +242,7 @@ public class PackFusionPage implements MenuPage {
 		if (!sound) {
 			Thumb mine = targetThumb(id);
 			if (mine != null) drawThumb(ui, mine, x + 45, y + 2, 16);
-			else ui.g.drawString(ui.font, "new", x + 44, y + 6, ThemeManager.textMuted(), false);
+			else emptySlot(ui, x + 45, y + 2, 16);
 		}
 		String name = displayName(id);
 		int nameX = x + 66;
@@ -277,7 +286,10 @@ public class PackFusionPage implements MenuPage {
 			drawThumb(ui, sourceThumb(focused), x, cursor, size);
 			Thumb mine = targetThumb(focused);
 			if (mine != null) drawThumb(ui, mine, x + size + 12, cursor, size);
-			else ui.g.drawString(ui.font, "(none)", x + size + 20, cursor + size / 2 - 4, ThemeManager.textMuted(), false);
+			else {
+				String none = "Not in yours";
+				ui.g.drawString(ui.font, none, x + size + 12 + (size - ui.font.width(none)) / 2, cursor + size / 2 - 4, ThemeManager.textMuted(), false);
+			}
 			cursor += size + 4;
 			Thumb theirs = sourceThumb(focused);
 			if (theirs != null) {
@@ -299,9 +311,11 @@ public class PackFusionPage implements MenuPage {
 		if (sourceRes != targetRes) {
 			chip(ui, "Match " + targetRes + "x: " + (scale ? "on" : "off"), x, cursor, w, scale, () -> scale = !scale);
 			cursor += 14;
-			ui.g.drawString(ui.font, ui.font.plainSubstrByWidth("Resizes " + sourceRes + "x textures to your " + targetRes + "x.", w), x, cursor,
-					ThemeManager.textMuted(), false);
-			cursor += 12;
+			for (String line : wrap(ui, "Resizes their " + sourceRes + "x textures to your " + targetRes + "x.", w)) {
+				ui.g.drawString(ui.font, line, x, cursor, ThemeManager.textMuted(), false);
+				cursor += 10;
+			}
+			cursor += 2;
 		}
 		if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
 			cursor += 4;
@@ -326,6 +340,20 @@ public class PackFusionPage implements MenuPage {
 		else if (regionH > tw) drawW = Math.max(1, size * tw / regionH);
 		ui.g.blit(RenderPipelines.GUI_TEXTURED, thumb.texture(), x + (size - drawW) / 2, y + (size - drawH) / 2, 0.0F, 0.0F, drawW, drawH,
 				tw, regionH, tw, th);
+	}
+
+	/** Hueco de "aún no está en tu paquete": un cuadro tenue con un +. */
+	private static void emptySlot(Ui ui, int x, int y, int size) {
+		int line = ThemeManager.withAlpha(ThemeManager.textMuted(), 0.45F);
+		for (int i = 0; i < size; i += 3) {
+			ui.g.fill(x + i, y, x + Math.min(size, i + 2), y + 1, line);
+			ui.g.fill(x + i, y + size - 1, x + Math.min(size, i + 2), y + size, line);
+			ui.g.fill(x, y + i, x + 1, y + Math.min(size, i + 2), line);
+			ui.g.fill(x + size - 1, y + i, x + size, y + Math.min(size, i + 2), line);
+		}
+		int c = size / 2;
+		ui.g.fill(x + c - 3, y + c - 1, x + c + 3, y + c, line);
+		ui.g.fill(x + c - 1, y + c - 3, x + c, y + c + 3, line);
 	}
 
 	private Thumb sourceThumb(Identifier id) {
