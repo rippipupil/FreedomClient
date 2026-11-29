@@ -1,6 +1,7 @@
 package com.freedomclient.ui.menu;
 
 import com.freedomclient.FreedomClient;
+import com.freedomclient.pack.PackFiles;
 import com.freedomclient.ui.Draw;
 import com.freedomclient.ui.NeonStyle;
 import com.freedomclient.ui.ScrollArea;
@@ -19,6 +20,7 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.util.Util;
 
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -43,6 +45,17 @@ public class PacksPage implements MenuPage {
 	private final List<String> pending = new ArrayList<>();
 	private final Map<String, Icon> icons = new HashMap<>();
 	private boolean loaded;
+
+	// Editor de texturas (Edit en un paquete propio) y lo que se le pregunta antes de abrirlo.
+	private TextureEditorPage editor;
+	/** Paquete .zip que hay que descomprimir para poder editarlo (se pregunta antes). */
+	private Path pendingZip;
+	private String pendingZipName;
+	/** Panel de "+ New pack" abierto. */
+	private boolean creating;
+	private final TextField newName = new TextField(40);
+	private int newResolution = 16;
+	private String problem = "";
 
 	private record Icon(Identifier id, int width, int height) {
 	}
@@ -74,7 +87,19 @@ public class PacksPage implements MenuPage {
 
 	@Override
 	public void render(Ui ui, int x, int y, int w, int h) {
+		if (editor != null) {
+			editor.render(ui, x, y, w, h);
+			return;
+		}
 		if (!loaded) load();
+		if (pendingZip != null) {
+			renderUnzip(ui, x, y, w, h);
+			return;
+		}
+		if (creating) {
+			renderCreate(ui, x, y, w, h);
+			return;
+		}
 		renderBar(ui, x, y, w);
 		int listY = y + BAR_HEIGHT + 6;
 		int listH = h - BAR_HEIGHT - 6;
@@ -145,6 +170,11 @@ public class PacksPage implements MenuPage {
 		});
 		right = button(ui, "Folder", right - 3, y, false, true,
 				() -> Util.getPlatform().openPath(ui.minecraft.getResourcePackDirectory()));
+		right = button(ui, "+ New pack", right - 3, y, false, true, () -> {
+			creating = true;
+			problem = "";
+			newName.setText("My Pack");
+		});
 		int searchW = Math.max(60, right - 4 - x);
 		search.render(ui, x, y + 1, Math.min(searchW, 140), BAR_HEIGHT - 2, "Search packs...");
 	}
@@ -206,7 +236,8 @@ public class PacksPage implements MenuPage {
 
 		int textX = x + 42;
 		int rightSpace = on ? 44 : 34;
-		int textW = w - (textX - x) - rightSpace;
+		boolean editable = PackFiles.location(id) != null;
+		int textW = w - (textX - x) - rightSpace - (editable ? 34 : 0);
 		String title = ui.font.plainSubstrByWidth(pack.getTitle().getString(), textW);
 		ui.g.drawString(ui.font, title, textX, y + 5, ThemeManager.text(), false);
 		// Descripción en dos líneas como mucho.
@@ -240,6 +271,137 @@ public class PacksPage implements MenuPage {
 			// Las flechas se registran después para tener prioridad sobre la tarjeta.
 			if (canUp) registerArrow(ui, rx + 26, y + 6, () -> move(id, 1));
 			if (canDown) registerArrow(ui, rx + 26, y + 24, () -> move(id, -1));
+		}
+		if (editable) {
+			// Editar sus texturas (también después de la tarjeta para que el clic sea del botón).
+			int ex = rx - 34;
+			int ey = y + CARD_HEIGHT - 17;
+			boolean over = ui.hovered(ex, ey, 30, 13);
+			Draw.panel(ui.g, ex, ey, 30, 13, over ? ThemeManager.highlight() : ThemeManager.mix(ThemeManager.card(), ThemeManager.accent(), 0.25F),
+					over ? ThemeManager.highlight() : ThemeManager.accent());
+			ui.g.drawString(ui.font, "Edit", ex + 4, ey + 3, over ? ThemeManager.onAccent() : ThemeManager.text(), false);
+			if (over) ui.tooltip("Draw this pack's item and block textures");
+			ui.click(ex, ey, 30, 13, (mx, my, b) -> {
+				openEditor(pack);
+				ui.playClick();
+				return true;
+			});
+		}
+	}
+
+	// ------------------------------------------------------------------ editor de texturas
+
+	private void openEditor(Pack pack) {
+		Path location = PackFiles.location(pack.getId());
+		if (location == null) return;
+		if (PackFiles.isZip(location)) {
+			pendingZip = location;
+			pendingZipName = pack.getTitle().getString();
+			problem = "";
+			return;
+		}
+		editor = new TextureEditorPage(location, pack.getTitle().getString(), () -> editor = null);
+	}
+
+	@Override
+	public boolean keyPressed(int key, boolean control) {
+		if (editor != null) return editor.keyPressed(key, control);
+		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && (pendingZip != null || creating)) {
+			pendingZip = null;
+			creating = false;
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	public void closed() {
+		if (editor != null) editor.closed();
+	}
+
+	/** Un .zip no se puede editar tal cual: se pregunta si se descomprime en una carpeta (el .zip se queda). */
+	private void renderUnzip(Ui ui, int x, int y, int w, int h) {
+		int pw = Math.min(320, w);
+		int ph = 104;
+		int px = x + (w - pw) / 2;
+		int py = y + (h - ph) / 2;
+		Draw.bevelPanel(ui.g, px, py, pw, ph, ThemeManager.card(), ThemeManager.accent());
+		ui.g.drawString(ui.font, "Edit " + ui.font.plainSubstrByWidth(pendingZipName, pw - 40), px + 10, py + 9, ThemeManager.accent(), false);
+		String[] lines = {"This pack is a .zip file. To draw on it, FreedomClient", "copies it to a folder next to it and uses that folder",
+				"from now on. The .zip stays as a backup."};
+		for (int i = 0; i < lines.length; i++) ui.g.drawString(ui.font, lines[i], px + 10, py + 26 + i * 11, ThemeManager.text(), false);
+		if (!problem.isEmpty()) ui.g.drawString(ui.font, problem, px + 10, py + 62, 0xFFFF6B6B, false);
+		int by = py + ph - 22;
+		int left = px + pw - 10;
+		left = button(ui, "Unpack and edit", left, by, true, true, () -> unzipAndEdit(ui.minecraft));
+		button(ui, "Cancel", left - 4, by, false, true, () -> pendingZip = null);
+	}
+
+	private void unzipAndEdit(Minecraft client) {
+		Path zip = pendingZip;
+		try {
+			Path folder = PackFiles.unzip(zip);
+			String oldId = PackFiles.packId(zip);
+			String newId = PackFiles.packId(folder);
+			repository().reload();
+			boolean wasActive = pending.contains(oldId);
+			pending.replaceAll(id -> id.equals(oldId) ? newId : id);
+			if (wasActive) apply(client);
+			pendingZip = null;
+			editor = new TextureEditorPage(folder, pendingZipName, () -> editor = null);
+		} catch (Exception e) {
+			FreedomClient.LOGGER.warn("Could not unpack {}", zip, e);
+			problem = "Could not unpack it: " + e.getMessage();
+		}
+	}
+
+	/** "+ New pack": nombre y resolución; se crea en la carpeta resourcepacks, se pone y se abre en el editor. */
+	private void renderCreate(Ui ui, int x, int y, int w, int h) {
+		int pw = Math.min(320, w);
+		int ph = 112;
+		int px = x + (w - pw) / 2;
+		int py = y + (h - ph) / 2;
+		Draw.bevelPanel(ui.g, px, py, pw, ph, ThemeManager.card(), ThemeManager.accent());
+		ui.g.drawString(ui.font, "New texture pack", px + 10, py + 9, ThemeManager.accent(), false);
+		ui.g.drawString(ui.font, "Name", px + 10, py + 28, ThemeManager.textMuted(), false);
+		newName.render(ui, px + 60, py + 25, pw - 70, 14, "My Pack");
+		ui.g.drawString(ui.font, "Resolution", px + 10, py + 50, ThemeManager.textMuted(), false);
+		int cx = px + 66;
+		for (int res : new int[] {16, 32, 64, 128}) {
+			String label = res + "x";
+			int cw = ui.font.width(label) + 10;
+			boolean selected = newResolution == res;
+			boolean over = ui.hovered(cx, py + 47, cw, 13);
+			Draw.panel(ui.g, cx, py + 47, cw, 13, selected ? ThemeManager.accent() : over ? ThemeManager.cardHover() : ThemeManager.card(),
+					selected ? ThemeManager.highlight() : ThemeManager.border());
+			ui.g.drawString(ui.font, label, cx + 5, py + 50, selected ? ThemeManager.onAccent() : ThemeManager.text(), false);
+			int value = res;
+			ui.click(cx, py + 47, cw, 13, (mx, my, b) -> {
+				newResolution = value;
+				return true;
+			});
+			cx += cw + 4;
+		}
+		ui.g.drawString(ui.font, "16x is like Minecraft; more is sharper detail.", px + 10, py + 68, ThemeManager.textMuted(), false);
+		if (!problem.isEmpty()) ui.g.drawString(ui.font, problem, px + 10, py + 80, 0xFFFF6B6B, false);
+		int by = py + ph - 22;
+		int left = px + pw - 10;
+		left = button(ui, "Create", left, by, true, true, () -> createPack(ui.minecraft));
+		button(ui, "Cancel", left - 4, by, false, true, () -> creating = false);
+	}
+
+	private void createPack(Minecraft client) {
+		try {
+			Path folder = PackFiles.create(newName.getText(), newResolution);
+			repository().reload();
+			String id = PackFiles.packId(folder);
+			if (!pending.contains(id)) pending.add(id);
+			apply(client);
+			creating = false;
+			editor = new TextureEditorPage(folder, folder.getFileName().toString(), () -> editor = null);
+		} catch (Exception e) {
+			FreedomClient.LOGGER.warn("Could not create a pack", e);
+			problem = "Could not create it: " + e.getMessage();
 		}
 	}
 

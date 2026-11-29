@@ -2,5 +2,5 @@
 net.minecraft.SharedConstants ~ PACK|FORMAT|[Pp]ack|getCurrentVersion
 net.minecraft.WorldVersion ~ [Pp]ack
 !PackFormat
-@pack.mcmeta
+
 net.minecraft.server.packs.metadata.pack.PackFormat ~ public

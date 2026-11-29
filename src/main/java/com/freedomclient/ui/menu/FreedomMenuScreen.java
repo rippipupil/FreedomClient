@@ -64,6 +64,7 @@ public class FreedomMenuScreen extends Screen {
 	}
 
 	public void setTab(Tab tab) {
+		if (this.tab != tab) currentPage().closed();
 		this.tab = tab;
 		lastTab = tab;
 		modulePage = null;
@@ -327,6 +328,7 @@ public class FreedomMenuScreen extends Screen {
 			onClose();
 			return true;
 		}
+		if (currentPage().keyPressed(event.key(), event.hasControlDown())) return true;
 		if (event.key() == GLFW.GLFW_KEY_ESCAPE && modulePage != null) {
 			closeModule();
 			return true;
@@ -341,6 +343,7 @@ public class FreedomMenuScreen extends Screen {
 
 	@Override
 	public void removed() {
+		currentPage().closed();
 		restoreCamera();
 		Config.save();
 	}
