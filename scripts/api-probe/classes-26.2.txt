@@ -1,6 +1,12 @@
-# Clases a inspeccionar (ver probe.sh). Formato de los paquetes para el editor de texturas (26.2).
-net.minecraft.SharedConstants ~ PACK|FORMAT|[Pp]ack|getCurrentVersion
-net.minecraft.WorldVersion ~ [Pp]ack
-!PackFormat
-
-net.minecraft.server.packs.metadata.pack.PackFormat ~ public
+# Clases a inspeccionar (ver probe.sh). Brillo de encantamiento: de dónde sale su textura, y estado del jugador (26.2).
+?rendertype/
+net.minecraft.client.renderer.texture.TextureManager ~ getTexture|register|release|public
+net.minecraft.client.renderer.entity.ItemRenderer ~ GLINT
+net.minecraft.client.renderer.rendertype.RenderSetup ~ public|exture
+net.minecraft.client.renderer.rendertype.RenderSetup#getTextures
+net.minecraft.client.renderer.entity.state.HumanoidRenderState ~ public
+net.minecraft.client.renderer.entity.state.ArmedEntityRenderState ~ public
+net.minecraft.client.renderer.entity.state.AvatarRenderState ~ public
+net.minecraft.client.renderer.item.ItemModelResolver ~ public
+net.minecraft.core.component.DataComponents ~ GLINT
+net.minecraft.client.renderer.texture.AbstractTexture ~ public
