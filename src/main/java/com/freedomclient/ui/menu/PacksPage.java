@@ -220,13 +220,13 @@ public class PacksPage implements MenuPage {
 		right = button(ui, "Folder", right - 3, y, false, true,
 				() -> Util.getPlatform().openPath(ui.minecraft.getResourcePackDirectory()));
 		right = button(ui, "Fusion", right - 3, y, false, true, this::openFusion);
-		right = button(ui, "+ New pack", right - 3, y, false, true, () -> {
+		right = button(ui, "+ New", right - 3, y, false, true, () -> {
 			creating = true;
 			problem = "";
 			newName.setText("My Pack");
 		});
 		int searchW = Math.max(60, right - 4 - x);
-		search.render(ui, x, y + 1, Math.min(searchW, 140), BAR_HEIGHT - 2, "Search packs...");
+		search.render(ui, x, y + 1, Math.min(searchW, 140), BAR_HEIGHT - 2, "Search...");
 	}
 
 	/** Botón alineado a la derecha que acaba en {@code right}; devuelve su borde izquierdo. */

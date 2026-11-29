@@ -373,14 +373,13 @@ public class TextureEditorPage implements MenuPage {
 
 		// Debajo: tamaño y coordenadas, el fotograma si es animada y el zoom; y en la segunda línea, el aviso.
 		int infoY = y + areaH + 4;
-		String info = width + "x" + frameH + (hoverX >= 0 ? "  " + hoverX + ", " + hoverY : "");
-		ui.g.drawString(ui.font, info, x, infoY + 2, ThemeManager.textMuted(), false);
 		int right = x + w;
 		right = smallButtonRight(ui, "+", right, infoY, () -> zoomAt(2.0F, x + w / 2, y + areaH / 2));
 		right = smallButtonRight(ui, "Fit", right - 2, infoY, () -> zoom = 1.0F);
 		right = smallButtonRight(ui, "-", right - 2, infoY, () -> zoom = Math.max(1.0F, zoom / 2.0F));
 		String percent = Math.round(cellReal / Math.max(1.0E-4F, realCell(1.0F, guiScale)) * 100.0F) + "%";
-		ui.g.drawString(ui.font, percent, right - 4 - ui.font.width(percent), infoY + 2, ThemeManager.textMuted(), false);
+		String info = width + "x" + frameH + "  " + percent + (hoverX >= 0 ? "  " + hoverX + ", " + hoverY : "");
+		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth(info, right - 4 - x), x, infoY + 2, ThemeManager.textMuted(), false);
 		if (frames > 1) {
 			String label = "Frame " + (frame + 1) + "/" + frames;
 			int lw = ui.font.width(label);

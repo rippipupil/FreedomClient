@@ -228,7 +228,7 @@ public class EnchantEffectsPage implements MenuPage {
 		int tw = cardW - 39;
 		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth(style.title + (style.id.equals("Vanilla") ? "" : ".zip"), tw), tx, cardY + 4, 0xFFFFFFFF, true);
 		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth("FreedomClient enchant effect", tw), tx, cardY + 14, style.accent, true);
-		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth(style.description, tw), tx, cardY + 24, 0xFFC8C8D0, false);
+		ui.g.drawString(ui.font, wrap(ui, style.description, tw, 1).get(0), tx, cardY + 24, 0xFFC8C8D0, false);
 
 		Component caption = Component.literal("\"" + style.title + "\"").withStyle(ChatFormatting.ITALIC, ChatFormatting.BOLD);
 		float captionScale = w >= 260 ? 2.0F : 1.5F;

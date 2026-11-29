@@ -166,7 +166,7 @@ public class PackFusionPage implements MenuPage {
 			}
 		}
 		if (packs.isEmpty()) {
-			String empty = mine ? "You have no packs of your own yet: create one with + New pack first." : "There are no other packs.";
+			String empty = mine ? "You have no packs of your own yet: create one with + New first." : "There are no other packs.";
 			ui.g.drawString(ui.font, empty, x + 4, listY + 4, ThemeManager.textMuted(), false);
 		}
 		packScroll.end(ui, x, listY, w, listH, packs.size() * (cardH + 3));
