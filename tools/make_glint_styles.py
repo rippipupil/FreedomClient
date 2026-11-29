@@ -29,14 +29,21 @@ def periodic_distance(a, b):
     return min(d, 1.0 - d)
 
 
-def sweep(color, core, bands, wave=0.0, wave_freq=1, hue_shift=None):
-    """Bandas de luz horizontales. bands = [(centro 0..1, ancho, fuerza)]. wave ondula la banda a lo ancho."""
+AMBIENT = 0.2
+
+
+def sweep(color, core, bands, wave=0.0, wave_freq=1, hue_shift=None, ambient=AMBIENT):
+    """Bandas de luz horizontales. bands = [(centro 0..1, ancho, fuerza)]. wave ondula la banda a lo ancho.
+
+    ambient: un tinte suave del color en toda la textura, para que entre pasada y pasada el objeto siga viéndose
+    encantado de su color (como en los packs de PvP).
+    """
     img = Image.new("RGB", (SIZE, SIZE))
     px = img.load()
     for y in range(SIZE):
         for x in range(SIZE):
             u, v = x / SIZE, y / SIZE
-            r = g = b = 0.0
+            r, g, b = (c * ambient for c in color)
             for center, width, strength in bands:
                 c = center + wave * math.sin(2 * math.pi * (u * wave_freq + center))
                 d = periodic_distance(v, c)
@@ -106,7 +113,7 @@ def petal_polygon(cx, cy, angle, length, width, notch=True, steps=28):
 
 # ---------------------------------------------------------------- Blossom
 
-BLOSSOM_BANDS = [(0.25, 0.13, 1.0), (0.75, 0.08, 0.55)]
+BLOSSOM_BANDS = [(0.25, 0.16, 1.0), (0.75, 0.11, 0.7)]
 
 
 def blossom():
@@ -143,12 +150,12 @@ def blossom():
 
 # ---------------------------------------------------------------- Night
 
-NIGHT_BANDS = [(0.3, 0.16, 0.95), (0.8, 0.07, 0.5)]
+NIGHT_BANDS = [(0.3, 0.18, 1.0), (0.8, 0.11, 0.7)]
 
 
 def night():
     """Barrido violeta oscuro y limpio, con el borde lila y alguna estrella pequeña."""
-    image = sweep((95, 55, 210), (190, 160, 255), NIGHT_BANDS)
+    image = sweep((115, 70, 240), (205, 180, 255), NIGHT_BANDS, ambient=0.3)
     rnd = random.Random(23)
     stars = Image.new("RGB", (BIG, BIG))
     d = ImageDraw.Draw(stars)
@@ -179,12 +186,12 @@ def aurora():
             return tuple(a * (1 - k) + b * k for a, b in zip((60, 210, 255), (60, 255, 160)))
         k = min(1.0, t)
         return tuple(a * (1 - k) + b * k for a, b in zip((60, 210, 255), (170, 100, 255)))
-    return sweep((60, 210, 255), (200, 255, 240), [(0.3, 0.17, 1.0), (0.78, 0.09, 0.55)], wave=0.05, wave_freq=2, hue_shift=hue)
+    return sweep((60, 210, 255), (200, 255, 240), [(0.3, 0.19, 1.0), (0.78, 0.12, 0.7)], wave=0.05, wave_freq=2, hue_shift=hue)
 
 
 # ---------------------------------------------------------------- Frost
 
-FROST_BANDS = [(0.28, 0.12, 1.0), (0.72, 0.06, 0.6)]
+FROST_BANDS = [(0.28, 0.15, 1.0), (0.72, 0.10, 0.7)]
 
 
 def frost():
@@ -209,7 +216,7 @@ def frost():
 
 # ---------------------------------------------------------------- Ember
 
-EMBER_BANDS = [(0.3, 0.14, 1.0), (0.75, 0.07, 0.6)]
+EMBER_BANDS = [(0.3, 0.16, 1.0), (0.75, 0.10, 0.7)]
 
 
 def ember():
@@ -229,7 +236,7 @@ def ember():
 
 # ---------------------------------------------------------------- Storm
 
-STORM_BANDS = [(0.3, 0.13, 1.0), (0.78, 0.06, 0.5)]
+STORM_BANDS = [(0.3, 0.15, 1.0), (0.78, 0.09, 0.65)]
 
 
 def storm():
