@@ -1,15 +1,15 @@
-"""Genera los paquetes integrados de color del brillo de encantamiento (mod Visuals).
+"""Genera los colores del brillo de encantamiento (mod Visuals).
 
 Uso: python3 tools/make_glints.py   (requiere Pillow)
-Cada paquete reemplaza enchanted_glint_item.png y enchanted_glint_armor.png por un brillo propio del color elegido.
+Cada color va en assets/freedomclient/textures/glint/<color>/item.png y armor.png; el cliente los pone en lugar de
+enchanted_glint_item.png y enchanted_glint_armor.png al dibujar (ver GlintStyles y TextureManagerMixin).
 """
-import json
 import math
 import random
 from pathlib import Path
 from PIL import Image
 
-BASE = Path(__file__).resolve().parent.parent / "src/main/resources/resourcepacks"
+BASE = Path(__file__).resolve().parent.parent / "src/main/resources/assets/freedomclient/textures/glint"
 COLORS = {
     "red": (255, 70, 90),
     "gold": (255, 200, 70),
@@ -35,19 +35,16 @@ def main():
     random.seed(7)
     noise = [[random.random() for _ in range(SIZE)] for _ in range(SIZE)]
     for name, (r, g, b) in COLORS.items():
-        root = BASE / f"glint_{name}"
-        textures = root / "assets/minecraft/textures/misc"
+        textures = BASE / name
         textures.mkdir(parents=True, exist_ok=True)
         image = Image.new("RGBA", (SIZE, SIZE))
         for y in range(SIZE):
             for x in range(SIZE):
                 v = brightness(x, y, noise)
                 image.putpixel((x, y), (int(r * v), int(g * v), int(b * v), 255))
-        image.save(textures / "enchanted_glint_item.png")
-        image.save(textures / "enchanted_glint_armor.png")
-        meta = {"pack": {"description": f"FreedomClient glint color: {name}", "pack_format": 75, "min_format": 75, "max_format": 75}}
-        (root / "pack.mcmeta").write_text(json.dumps(meta, indent="\t") + "\n")
-    print(f"{len(COLORS)} glint packs written to {BASE}")
+        image.save(textures / "item.png")
+        image.save(textures / "armor.png")
+    print(f"{len(COLORS)} glint colors written to {BASE}")
 
 
 if __name__ == "__main__":

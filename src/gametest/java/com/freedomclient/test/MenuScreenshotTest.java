@@ -245,6 +245,30 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 		});
 		context.waitTicks(6);
 		context.takeScreenshot("texture_editor_block");
+		// Una textura mucho más grande que el lienzo (512x512) tiene que caber entera, y luego con zoom.
+		context.runOnClient(client -> {
+			java.nio.file.Path big = folder[0].resolve("assets/minecraft/textures/item/iron_sword.png");
+			try (com.mojang.blaze3d.platform.NativeImage image = new com.mojang.blaze3d.platform.NativeImage(512, 512, true)) {
+				for (int py = 0; py < 512; py++) {
+					for (int px = 0; px < 512; px++) {
+						boolean blade = Math.abs((px - py)) < 40 && px > 60 && px < 470;
+						boolean ring = Math.abs(Math.hypot(px - 256, py - 256) - 180) < 6;
+						int argb = blade ? 0xFF000000 | ((px * 255 / 512) << 16) | 0x60B0 : ring ? 0xFFFF7EB6 : 0;
+						image.setPixel(px, py, argb);
+					}
+				}
+				java.nio.file.Files.createDirectories(big.getParent());
+				image.writeToFile(big);
+			} catch (java.io.IOException e) {
+				throw new RuntimeException(e);
+			}
+			editors[0].open(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/iron_sword.png"));
+		});
+		context.waitTicks(6);
+		context.takeScreenshot("texture_editor_big");
+		context.runOnClient(client -> editors[0].zoomIn(3));
+		context.waitTicks(6);
+		context.takeScreenshot("texture_editor_big_zoom");
 		context.runOnClient(client -> {
 			// Lo pintado en la espada se guardó al cambiar a otra textura: el archivo tiene que estar en el paquete a 32x.
 			java.nio.file.Path sword = folder[0].resolve("assets/minecraft/textures/item/diamond_sword.png");
@@ -322,6 +346,7 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(15);
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor_later");
 		}
+		enchantEffects(context);
 		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));
 		context.waitTicks(3);
 		context.waitFor(client -> client.getOverlay() == null, 20 * 60);
@@ -331,6 +356,43 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 		singleplayer.getServer().runCommand("item replace entity @a armor.legs with iron_leggings");
 		singleplayer.getServer().runCommand("item replace entity @a armor.feet with golden_boots");
 		context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+	}
+
+	/** Packs → Enchant effects: la entrada de la lista, el elegido, probar otros al pasar el ratón y elegir otro. */
+	private static void enchantEffects(ClientGameTestContext context) {
+		FreedomMenuScreen[] menu = new FreedomMenuScreen[1];
+		com.freedomclient.ui.menu.EnchantEffectsPage[] page = new com.freedomclient.ui.menu.EnchantEffectsPage[1];
+		context.runOnClient(client -> {
+			client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			VisualsModule.selectGlint("Blossom");
+		});
+		context.setScreen(() -> {
+			menu[0] = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			return menu[0];
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("packs_effects_entry");
+		context.runOnClient(client -> page[0] = menu[0].packsPage().openEffects());
+		context.waitTicks(12);
+		context.takeScreenshot("effects_blossom");
+		for (String style : new String[] {"Night", "Ember", "Frost"}) {
+			context.runOnClient(client -> page[0].tryStyle(style));
+			context.waitTicks(12);
+			context.takeScreenshot("effects_try_" + style.toLowerCase(Locale.ROOT));
+		}
+		context.runOnClient(client -> {
+			page[0].tryStyle(null);
+			VisualsModule.selectGlint("Storm");
+		});
+		context.waitTicks(12);
+		context.takeScreenshot("effects_storm");
+		context.setScreen(() -> null);
+		context.runOnClient(client -> {
+			// Al salir ya no se prueba nada: se queda el elegido.
+			String current = com.freedomclient.module.visual.GlintStyles.current();
+			FreedomClient.LOGGER.info("[effects] after closing: {}", current);
+			if (!current.equals("Storm")) throw new IllegalStateException("the glint should be Storm after closing, not " + current);
+		});
 	}
 
 	private static void shoot(ClientGameTestContext context, String name, net.minecraft.client.CameraType camera, Class<?>... types) {

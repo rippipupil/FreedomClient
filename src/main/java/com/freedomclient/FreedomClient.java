@@ -118,10 +118,7 @@ public class FreedomClient implements ClientModInitializer {
 		com.freedomclient.pack.FreedomPack.layer("better_grass", MOD_ID, "resourcepacks/bettergrass",
 				() -> moduleManager.get(BetterGrassModule.class).isEnabled());
 		com.freedomclient.pack.FreedomPack.layer("glass", "continuity", "resourcepacks/default", com.freedomclient.module.qol.GlassModule::active);
-		for (String color : VisualsModule.glintColors()) {
-			com.freedomclient.pack.FreedomPack.layer("glint_" + color, MOD_ID, "resourcepacks/glint_" + color.toLowerCase(java.util.Locale.ROOT),
-					() -> VisualsModule.glintColor().equals(color));
-		}
+		// El brillo de encantamiento ya no es una parte del paquete: su textura se cambia al dibujar (ver GlintStyles).
 		for (String pack : com.freedomclient.module.pvp.GapCounterModule.packs()) {
 			com.freedomclient.pack.FreedomPack.layer(pack, MOD_ID, "resourcepacks/" + pack,
 					() -> pack.equals(com.freedomclient.module.pvp.GapCounterModule.activePack()));

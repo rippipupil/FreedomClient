@@ -96,6 +96,21 @@ public class TextureEditorPage implements MenuPage {
 	private int hoverX = -1;
 	private int hoverY = -1;
 
+	// Vista del lienzo: zoom (1 = cabe entera) y el píxel de la textura que queda en el centro; y lo del último
+	// fotograma, para el zoom con la rueda.
+	private float zoom = 1.0F;
+	private float viewX;
+	private float viewY;
+	private float fitCell = 1.0F;
+	private int canvasX;
+	private int canvasY;
+	private int canvasW;
+	private int canvasH;
+	private float canvasOx;
+	private float canvasOy;
+	private float canvasCell;
+	private float canvasGuiScale = 1.0F;
+
 	public TextureEditorPage(Path pack, String packName, Runnable onClose) {
 		this.pack = pack;
 		this.packId = PackFiles.packId(pack);
@@ -125,8 +140,8 @@ public class TextureEditorPage implements MenuPage {
 		renderList(ui, x, top, listW, bodyH);
 		int panelX = x + w - PANEL_W;
 		renderPanel(ui, panelX, top, PANEL_W, bodyH);
-		int canvasX = x + listW + 10;
-		renderCanvas(ui, canvasX, top, panelX - 10 - canvasX, bodyH);
+		int middleX = x + listW + 10;
+		renderCanvas(ui, middleX, top, panelX - 10 - middleX, bodyH);
 	}
 
 	private void renderBar(Ui ui, int x, int y, int w) {
@@ -208,46 +223,134 @@ public class TextureEditorPage implements MenuPage {
 			return;
 		}
 		int frameH = height / frames;
-		int footer = frames > 1 ? 30 : 16;
-		int cell = Math.max(1, Math.min(w / width, (h - footer) / frameH));
-		int drawW = cell * width;
-		int drawH = cell * frameH;
-		int dx = x + (w - drawW) / 2;
-		int dy = y + (h - footer - drawH) / 2;
+		int footer = 28;
+		int areaH = Math.max(16, h - footer);
+		float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+		// Tamaño de cada píxel de la textura: lo que hace que quepa entera (aunque sea menos de un píxel de la pantalla
+		// en las texturas muy grandes) por el zoom, redondeado a píxeles enteros de la pantalla para que se vea nítido.
+		fitCell = Math.min((float) w / width, (float) areaH / frameH);
+		float cellReal = realCell(zoom, guiScale);
+		float cell = cellReal / guiScale;
+		float fullW = cell * width;
+		float fullH = cell * frameH;
+		// Si cabe, centrada; si no (con zoom), alrededor del punto que se está mirando.
+		float ox;
+		float oy;
+		if (fullW <= w) {
+			viewX = width / 2.0F;
+			ox = x + (w - fullW) / 2.0F;
+		} else {
+			viewX = Math.max(w / 2.0F / cell, Math.min(width - w / 2.0F / cell, viewX));
+			ox = x + w / 2.0F - viewX * cell;
+		}
+		if (fullH <= areaH) {
+			viewY = frameH / 2.0F;
+			oy = y + (areaH - fullH) / 2.0F;
+		} else {
+			viewY = Math.max(areaH / 2.0F / cell, Math.min(frameH - areaH / 2.0F / cell, viewY));
+			oy = y + areaH / 2.0F - viewY * cell;
+		}
+		// Alineada con los píxeles de la pantalla.
+		ox = Math.round(ox * guiScale) / guiScale;
+		oy = Math.round(oy * guiScale) / guiScale;
+		canvasX = x;
+		canvasY = y;
+		canvasW = w;
+		canvasH = areaH;
+		canvasOx = ox;
+		canvasOy = oy;
+		canvasCell = cell;
+		canvasGuiScale = guiScale;
 
-		// Fondo de cuadros para ver los píxeles transparentes.
-		ui.g.fill(dx - 2, dy - 2, dx + drawW + 2, dy + drawH + 2, ThemeManager.border());
-		int square = Math.max(4, cell * Math.max(1, width / 8) / 2);
-		for (int cy = 0; cy < drawH; cy += square) {
-			for (int cx = 0; cx < drawW; cx += square) {
+		int vx0 = Math.max(x, (int) Math.floor(ox));
+		int vy0 = Math.max(y, (int) Math.floor(oy));
+		int vx1 = Math.min(x + w, (int) Math.ceil(ox + fullW));
+		int vy1 = Math.min(y + areaH, (int) Math.ceil(oy + fullH));
+		ui.g.fill(vx0 - 2, vy0 - 2, vx1 + 2, vy1 + 2, ThemeManager.border());
+
+		ui.pushClip(x, y, w, areaH);
+		// Píxeles de la textura que se ven.
+		int tx0 = Math.max(0, (int) Math.floor((vx0 - ox) / cell));
+		int ty0 = Math.max(0, (int) Math.floor((vy0 - oy) / cell));
+		int tx1 = Math.min(width, (int) Math.ceil((vx1 - ox) / cell) + 1);
+		int ty1 = Math.min(frameH, (int) Math.ceil((vy1 - oy) / cell) + 1);
+		ui.g.pose().pushMatrix();
+		ui.g.pose().translate(ox, oy);
+		ui.g.pose().scale(cell, cell);
+		// Fondo de cuadros (de unos 8 px de la interfaz) para ver los píxeles transparentes.
+		int square = Math.max(1, Math.round(8.0F / cell));
+		for (int cy = ty0 / square * square; cy < ty1; cy += square) {
+			for (int cx = tx0 / square * square; cx < tx1; cx += square) {
 				boolean light = ((cx / square) + (cy / square)) % 2 == 0;
-				ui.g.fill(dx + cx, dy + cy, dx + Math.min(drawW, cx + square), dy + Math.min(drawH, cy + square), light ? 0xFF4A4A52 : 0xFF3A3A40);
+				ui.g.fill(cx, cy, Math.min(width, cx + square), Math.min(frameH, cy + square), light ? 0xFF4A4A52 : 0xFF3A3A40);
 			}
 		}
-		ui.g.blit(RenderPipelines.GUI_TEXTURED, textureId, dx, dy, 0.0F, frame * frameH, drawW, drawH, width, frameH, width, height);
+		ui.g.blit(RenderPipelines.GUI_TEXTURED, textureId, 0, 0, 0.0F, frame * frameH, width, frameH, width, frameH, width, height);
+		ui.g.pose().popMatrix();
 
-		if (grid && cell >= 6) {
-			int line = 0x28FFFFFF;
-			for (int gx = 1; gx < width; gx++) ui.g.fill(dx + gx * cell, dy, dx + gx * cell + 1, dy + drawH, line);
-			for (int gy = 1; gy < frameH; gy++) ui.g.fill(dx, dy + gy * cell, dx + drawW, dy + gy * cell + 1, line);
+		// Rejilla y contorno del pincel en píxeles de la pantalla (líneas de 1 px).
+		boolean over = ui.hovered(x, y, w, areaH) && ui.mouseX >= ox && ui.mouseY >= oy && ui.mouseX < ox + fullW && ui.mouseY < oy + fullH;
+		hoverX = -1;
+		hoverY = -1;
+		if (over) {
+			hoverX = Math.min(width - 1, (int) Math.floor((ui.mouseX - ox) / cell));
+			hoverY = Math.min(frameH - 1, (int) Math.floor((ui.mouseY - oy) / cell));
 		}
-
-		if (ui.hovered(dx, dy, drawW, drawH)) {
-			hoverX = (ui.mouseX - dx) / cell;
-			hoverY = (ui.mouseY - dy) / cell;
-			int size = tool == Tool.PENCIL || tool == Tool.ERASER ? brush : 1;
-			int sx = hoverX - (size - 1) / 2;
-			int sy = hoverY - (size - 1) / 2;
-			ui.g.renderOutline(dx + sx * cell, dy + sy * cell, size * cell, size * cell, 0xFFFFFFFF);
-			if (mirror) {
-				int mx = width - 1 - hoverX - size / 2;
-				ui.g.renderOutline(dx + mx * cell, dy + sy * cell, size * cell, size * cell, 0x88FFFFFF);
+		if ((grid && cellReal >= 6.0F) || over) {
+			float inv = 1.0F / guiScale;
+			int rox = Math.round(ox * guiScale);
+			int roy = Math.round(oy * guiScale);
+			ui.g.pose().pushMatrix();
+			ui.g.pose().scale(inv, inv);
+			if (grid && cellReal >= 6.0F) {
+				int line = 0x28FFFFFF;
+				int top = Math.round(vy0 * guiScale);
+				int bottom = Math.round(vy1 * guiScale);
+				int left = Math.round(vx0 * guiScale);
+				int right = Math.round(vx1 * guiScale);
+				for (int gx = Math.max(1, tx0); gx < Math.min(width, tx1); gx++) {
+					int lx = rox + Math.round(gx * cellReal);
+					ui.g.fill(lx, top, lx + 1, bottom, line);
+				}
+				for (int gy = Math.max(1, ty0); gy < Math.min(frameH, ty1); gy++) {
+					int ly = roy + Math.round(gy * cellReal);
+					ui.g.fill(left, ly, right, ly + 1, line);
+				}
 			}
+			if (over) {
+				int size = tool == Tool.PENCIL || tool == Tool.ERASER ? brush : 1;
+				int sx = hoverX - (size - 1) / 2;
+				int sy = hoverY - (size - 1) / 2;
+				int box = Math.max(2, Math.round(size * cellReal));
+				ui.g.renderOutline(rox + Math.round(sx * cellReal), roy + Math.round(sy * cellReal), box, box, 0xFFFFFFFF);
+				if (mirror) {
+					int mx = width - 1 - hoverX - size / 2;
+					ui.g.renderOutline(rox + Math.round(mx * cellReal), roy + Math.round(sy * cellReal), box, box, 0x88FFFFFF);
+				}
+			}
+			ui.g.pose().popMatrix();
 		}
+		ui.popClip();
 
-		ui.click(dx, dy, drawW, drawH, (mx, my, button) -> {
-			int px = (int) ((mx - dx) / cell);
-			int py = (int) ((my - dy) / cell);
+		// Rueda: zoom alrededor del ratón.
+		ui.scroll(x, y, w, areaH, amount -> zoomAt(amount > 0 ? 2.0F : 0.5F, ui.mouseX, ui.mouseY));
+		final float cOx = ox;
+		final float cOy = oy;
+		final float cCell = cell;
+		ui.click(x, y, w, areaH, (mx, my, button) -> {
+			if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+				// Rueda pulsada: mover la vista.
+				float startX = viewX;
+				float startY = viewY;
+				ui.startDrag((ddx, ddy) -> {
+					viewX = startX - (float) (ddx - mx) / cCell;
+					viewY = startY - (float) (ddy - my) / cCell;
+				}, mx, my);
+				return true;
+			}
+			int px = (int) Math.floor((mx - cOx) / cCell);
+			int py = (int) Math.floor((my - cOy) / cCell);
+			if (px < 0 || py < 0 || px >= width || py >= frameH) return false;
 			if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT || tool == Tool.PICKER) {
 				pick(px, py);
 				return true;
@@ -260,30 +363,68 @@ public class TextureEditorPage implements MenuPage {
 			}
 			int paint = tool == Tool.ERASER ? 0 : color;
 			ui.startDrag((ddx, ddy) -> {
-				int qx = (int) Math.floor((ddx - dx) / cell);
-				int qy = (int) Math.floor((ddy - dy) / cell);
+				int qx = (int) Math.floor((ddx - cOx) / cCell);
+				int qy = (int) Math.floor((ddy - cOy) / cCell);
 				dab(qx, qy, paint);
 			}, mx, my);
 			strokeDone();
 			return true;
 		});
 
-		// Debajo: coordenadas, el aviso de guardado y, si es animada, el fotograma.
-		int infoY = dy + drawH + 5;
-		String info = width + "x" + frameH + (hoverX >= 0 ? "   " + hoverX + ", " + hoverY : "");
-		ui.g.drawString(ui.font, info, dx, infoY, ThemeManager.textMuted(), false);
-		if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
-			int sw = ui.font.width(status);
-			ui.g.drawString(ui.font, status, dx + drawW - sw, infoY, ThemeManager.accent(), false);
-		}
+		// Debajo: tamaño y coordenadas, el fotograma si es animada y el zoom; y en la segunda línea, el aviso.
+		int infoY = y + areaH + 4;
+		String info = width + "x" + frameH + (hoverX >= 0 ? "  " + hoverX + ", " + hoverY : "");
+		ui.g.drawString(ui.font, info, x, infoY + 2, ThemeManager.textMuted(), false);
+		int right = x + w;
+		right = smallButtonRight(ui, "+", right, infoY, () -> zoomAt(2.0F, x + w / 2, y + areaH / 2));
+		right = smallButtonRight(ui, "Fit", right - 2, infoY, () -> zoom = 1.0F);
+		right = smallButtonRight(ui, "-", right - 2, infoY, () -> zoom = Math.max(1.0F, zoom / 2.0F));
+		String percent = Math.round(cellReal / Math.max(1.0E-4F, realCell(1.0F, guiScale)) * 100.0F) + "%";
+		ui.g.drawString(ui.font, percent, right - 4 - ui.font.width(percent), infoY + 2, ThemeManager.textMuted(), false);
 		if (frames > 1) {
 			String label = "Frame " + (frame + 1) + "/" + frames;
 			int lw = ui.font.width(label);
 			int fx = x + (w - lw) / 2;
-			ui.g.drawString(ui.font, label, fx, infoY + 13, ThemeManager.text(), false);
-			smallButton(ui, "<", fx - 18, infoY + 11, () -> frame = (frame + frames - 1) % frames);
-			smallButton(ui, ">", fx + lw + 6, infoY + 11, () -> frame = (frame + 1) % frames);
+			ui.g.drawString(ui.font, label, fx, infoY + 15, ThemeManager.text(), false);
+			smallButton(ui, "<", fx - 18, infoY + 13, () -> frame = (frame + frames - 1) % frames);
+			smallButton(ui, ">", fx + lw + 6, infoY + 13, () -> frame = (frame + 1) % frames);
 		}
+		if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
+			int maxW = frames > 1 ? w / 2 - 50 : w;
+			ui.g.drawString(ui.font, ui.font.plainSubstrByWidth(status, maxW), x, infoY + 15, ThemeManager.accent(), false);
+		}
+	}
+
+	/** Píxeles de la pantalla por píxel de la textura con ese zoom (enteros salvo si la textura no cabe ni así). */
+	private float realCell(float zoomLevel, float guiScale) {
+		float real = fitCell * guiScale * zoomLevel;
+		return real >= 1.0F ? (float) Math.floor(real) : real;
+	}
+
+	/** Cambia el zoom dejando quieto el píxel que hay debajo de (mouseX, mouseY). */
+	private void zoomAt(float factor, double mouseX, double mouseY) {
+		if (canvasCell <= 0.0F) return;
+		float maxZoom = Math.max(1.0F, 96.0F / Math.max(1.0E-4F, fitCell * canvasGuiScale));
+		float next = Math.max(1.0F, Math.min(maxZoom, zoom * factor));
+		if (next == zoom) return;
+		// Píxel de la textura bajo el ratón, que tiene que seguir ahí con el zoom nuevo.
+		float tx = (float) (mouseX - canvasOx) / canvasCell;
+		float ty = (float) (mouseY - canvasOy) / canvasCell;
+		zoom = next;
+		float cell = realCell(zoom, canvasGuiScale) / canvasGuiScale;
+		viewX = tx + (canvasX + canvasW / 2.0F - (float) mouseX) / cell;
+		viewY = ty + (canvasY + canvasH / 2.0F - (float) mouseY) / cell;
+	}
+
+	/** Acerca la vista {@code times} veces (x2 cada vez) hacia el centro (para las pruebas). */
+	public void zoomIn(int times) {
+		for (int i = 0; i < times; i++) zoomAt(2.0F, canvasX + canvasW / 2.0, canvasY + canvasH / 2.0);
+	}
+
+	private void pan(float dx, float dy) {
+		if (canvasCell <= 0.0F) return;
+		viewX += dx * canvasW / canvasCell / 4.0F;
+		viewY += dy * canvasH / canvasCell / 4.0F;
 	}
 
 	private void renderPanel(Ui ui, int x, int y, int w, int h) {
@@ -322,8 +463,19 @@ public class TextureEditorPage implements MenuPage {
 			int big = Math.min(w, Math.min(64, y + h - cursor - 14));
 			ui.g.drawString(ui.font, "Preview", x, cursor, ThemeManager.textMuted(), false);
 			cursor += 10;
-			ui.g.blit(RenderPipelines.GUI_TEXTURED, textureId, x, cursor, 0.0F, frame * frameH, width / Math.max(1, resolution / 16), frameH / Math.max(1, resolution / 16), width, frameH, width, height);
-			ui.g.blit(RenderPipelines.GUI_TEXTURED, textureId, x + 24, cursor, 0.0F, frame * frameH, big, big * frameH / width, width, frameH, width, height);
+			// A tamaño real (como en el juego, con el tamaño de la de Minecraft) y en grande, sin pasarse de su sitio.
+			float real = 16.0F / Math.max(16, resolution);
+			int realW = Math.max(1, Math.round(width * real));
+			int realH = Math.max(1, Math.round(frameH * real));
+			if (Math.max(realW, realH) > 20) {
+				float shrink = 20.0F / Math.max(realW, realH);
+				realW = Math.max(1, Math.round(realW * shrink));
+				realH = Math.max(1, Math.round(realH * shrink));
+			}
+			ui.g.blit(RenderPipelines.GUI_TEXTURED, textureId, x, cursor, 0.0F, frame * frameH, realW, realH, width, frameH, width, height);
+			int bigW = width >= frameH ? big : Math.max(1, big * width / frameH);
+			int bigH = width >= frameH ? Math.max(1, big * frameH / width) : big;
+			ui.g.blit(RenderPipelines.GUI_TEXTURED, textureId, x + 24, cursor, 0.0F, frame * frameH, bigW, bigH, width, frameH, width, height);
 		}
 	}
 
@@ -386,6 +538,13 @@ public class TextureEditorPage implements MenuPage {
 		});
 	}
 
+	/** Como smallButton pero alineado a la derecha en {@code right}; devuelve su borde izquierdo. */
+	private static int smallButtonRight(Ui ui, String label, int right, int y, Runnable action) {
+		int left = right - ui.font.width(label) - 8;
+		smallButton(ui, label, left, y, action);
+		return left;
+	}
+
 	private static void smallButton(Ui ui, String label, int x, int y, Runnable action) {
 		int w = ui.font.width(label) + 8;
 		boolean hovered = ui.hovered(x, y, w, 12);
@@ -416,6 +575,39 @@ public class TextureEditorPage implements MenuPage {
 		if (key == GLFW.GLFW_KEY_ESCAPE) {
 			close();
 			return true;
+		}
+		// Zoom con + / - (y 0 para que quepa entera) y mover la vista con las flechas.
+		if (key == GLFW.GLFW_KEY_EQUAL || key == GLFW.GLFW_KEY_KP_ADD) {
+			zoomAt(2.0F, canvasX + canvasW / 2.0, canvasY + canvasH / 2.0);
+			return true;
+		}
+		if (key == GLFW.GLFW_KEY_MINUS || key == GLFW.GLFW_KEY_KP_SUBTRACT) {
+			zoomAt(0.5F, canvasX + canvasW / 2.0, canvasY + canvasH / 2.0);
+			return true;
+		}
+		if (key == GLFW.GLFW_KEY_0 || key == GLFW.GLFW_KEY_KP_0) {
+			zoom = 1.0F;
+			return true;
+		}
+		switch (key) {
+			case GLFW.GLFW_KEY_LEFT -> {
+				pan(-1, 0);
+				return true;
+			}
+			case GLFW.GLFW_KEY_RIGHT -> {
+				pan(1, 0);
+				return true;
+			}
+			case GLFW.GLFW_KEY_UP -> {
+				pan(0, -1);
+				return true;
+			}
+			case GLFW.GLFW_KEY_DOWN -> {
+				pan(0, 1);
+				return true;
+			}
+			default -> {
+			}
 		}
 		for (Tool t : Tool.values()) {
 			if (!control && key == GLFW.GLFW_KEY_A + (t.key.charAt(0) - 'A')) {
@@ -450,6 +642,9 @@ public class TextureEditorPage implements MenuPage {
 			height = image.getHeight();
 			frames = height > width && height % width == 0 ? height / width : 1;
 			frame = 0;
+			zoom = 1.0F;
+			viewX = width / 2.0F;
+			viewY = height / frames / 2.0F;
 			pixels = new int[width * height];
 			for (int py = 0; py < height; py++) {
 				for (int px = 0; px < width; px++) pixels[py * width + px] = image.getPixel(px, py);

@@ -75,6 +75,16 @@ public class Smoke262Test implements FabricClientGameTest {
 		context.takeScreenshot("262_fusion");
 		context.runOnClient(client -> client.gui.setScreen(null));
 
+		// Efectos de encantamiento sin mundo: la espada y la armadura en grande con el efecto probado.
+		context.runOnClient(client -> {
+			FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			client.gui.setScreen(menu);
+			menu.packsPage().openEffects().tryStyle("Blossom");
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("262_effects_no_world");
+		context.runOnClient(client -> client.gui.setScreen(null));
+
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			context.waitTicks(120);
 			context.takeScreenshot("262_world");
@@ -115,6 +125,16 @@ public class Smoke262Test implements FabricClientGameTest {
 				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_armor");
 				context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			}
+
+			// Efectos de encantamiento con tu jugador: elegido Storm y probando Night.
+			context.runOnClient(client -> {
+				FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+				client.gui.setScreen(menu);
+				menu.packsPage().openEffects().tryStyle("Night");
+			});
+			context.waitTicks(12);
+			context.takeScreenshot("262_effects");
+			context.runOnClient(client -> client.gui.setScreen(null));
 		}
 		FreedomClient.LOGGER.info("[smoke] done");
 	}

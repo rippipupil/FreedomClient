@@ -50,6 +50,8 @@ public class PacksPage implements MenuPage {
 	private TextureEditorPage editor;
 	/** Fusión abierta (pasar cosas de otro paquete al tuyo). */
 	private PackFusionPage fusion;
+	/** Efectos de encantamiento abiertos. */
+	private EnchantEffectsPage effects;
 	/** Qué hacer con la carpeta al descomprimir el .zip de pendingZip (abrir el editor o seguir con la fusión). */
 	private java.util.function.Consumer<Path> afterUnzip;
 	/** Paquete .zip que hay que descomprimir para poder editarlo (se pregunta antes). */
@@ -104,6 +106,10 @@ public class PacksPage implements MenuPage {
 			fusion.render(ui, x, y, w, h);
 			return;
 		}
+		if (effects != null) {
+			effects.render(ui, x, y, w, h);
+			return;
+		}
 		if (creating) {
 			renderCreate(ui, x, y, w, h);
 			return;
@@ -124,6 +130,10 @@ public class PacksPage implements MenuPage {
 
 		int offset = scroll.begin(ui, x, listY, w, listH);
 		int cursor = 0;
+		if (query.isEmpty()) {
+			renderEffectsCard(ui, x, listY - offset, w, listY, listH);
+			cursor += CARD_HEIGHT + GAP * 2;
+		}
 		cursor = section(ui, "Active (top wins)", x, listY + cursor - offset, w, listY, listH) + cursor;
 		if (selected.isEmpty()) {
 			ui.g.drawString(ui.font, "No packs on: click a pack below to add it.", x + 4, listY + cursor - offset + 2, ThemeManager.textMuted(), false);
@@ -150,6 +160,37 @@ public class PacksPage implements MenuPage {
 			cursor += 14;
 		}
 		scroll.end(ui, x, listY, w, listH, cursor);
+	}
+
+	/** Entrada destacada arriba de la lista: los efectos de encantamiento del cliente, con su vista previa. */
+	private void renderEffectsCard(Ui ui, int x, int y, int w, int clipY, int clipH) {
+		if (y + CARD_HEIGHT < clipY || y > clipY + clipH) return;
+		boolean hovered = ui.hovered(x, y, w, CARD_HEIGHT);
+		float hover = ui.animate("pack:effects", hovered ? 1.0F : 0.0F);
+		int fill = ThemeManager.mix(ThemeManager.mix(ThemeManager.card(), 0xFFFF8CC8, 0.12F), ThemeManager.cardHover(), hover * 0.6F);
+		Draw.bevelPanel(ui.g, x, y, w, CARD_HEIGHT, fill, ThemeManager.mix(ThemeManager.accent(), ThemeManager.highlight(), hover));
+		ui.g.fill(x + 4, y + 4, x + 36, y + 36, 0xFF0B0B10);
+		ui.g.blit(RenderPipelines.GUI_TEXTURED, com.freedomclient.module.visual.GlintStyles.texture("Blossom", false), x + 4, y + 4, 0.0F, 0.0F, 32, 32,
+				128, 128, 128, 128);
+		int textX = x + 42;
+		String current = com.freedomclient.module.visual.VisualsModule.glintColor();
+		String state = "On: " + (current.equals("Vanilla") ? "Default" : current);
+		int textW = w - (textX - x) - ui.font.width(state) - 10;
+		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth("Enchant effects", textW), textX, y + 5, ThemeManager.text(), false);
+		List<String> lines = wrap(ui, "Blossom, Night, Aurora, Frost, Ember, Storm and colors for the enchantment glint, with a live preview.", textW, 2);
+		for (int i = 0; i < lines.size(); i++) ui.g.drawString(ui.font, lines.get(i), textX, y + 16 + i * 10, ThemeManager.textMuted(), false);
+		ui.g.drawString(ui.font, state, x + w - 6 - ui.font.width(state), y + 16, ThemeManager.accent(), false);
+		ui.click(x, y, w, CARD_HEIGHT, (mx, my, b) -> {
+			openEffects();
+			ui.playClick();
+			return true;
+		});
+	}
+
+	/** Abre los efectos de encantamiento (también lo usan las pruebas). */
+	public EnchantEffectsPage openEffects() {
+		effects = new EnchantEffectsPage(() -> effects = null);
+		return effects;
 	}
 
 	private static boolean matches(Pack pack, String query) {
@@ -347,6 +388,7 @@ public class PacksPage implements MenuPage {
 			return true;
 		}
 		if (fusion != null) return fusion.keyPressed(key, control);
+		if (effects != null) return effects.keyPressed(key, control);
 		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && creating) {
 			pendingZip = null;
 			creating = false;
@@ -363,11 +405,15 @@ public class PacksPage implements MenuPage {
 			fusion.closed();
 			fusion = null;
 		}
+		if (effects != null) {
+			effects.closed();
+			effects = null;
+		}
 	}
 
 	@Override
 	public boolean fullScreen() {
-		return editor != null || fusion != null;
+		return editor != null || fusion != null || effects != null;
 	}
 
 	/** Un .zip no se puede editar tal cual: se pregunta si se descomprime en una carpeta (el .zip se queda). */

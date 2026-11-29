@@ -6,8 +6,8 @@ Estilo "barrido brillante" de los packs de PvP: una banda de luz suave, de un so
 más claro, que pasa por la armadura y el arma dejando huecos oscuros entre pasada y pasada. Encima, en algunos efectos,
 un detalle propio (flores de cerezo, estrellas, escarcha, chispas, un rayo) que solo se ve donde pasa la luz.
 
-Cada efecto es un paquete en src/main/resources/resourcepacks/glint_<nombre> que reemplaza enchanted_glint_item.png y
-enchanted_glint_armor.png. El brillo de Minecraft se SUMA a la imagen del objeto: el negro no se ve y los colores
+Cada efecto va en src/main/resources/assets/freedomclient/textures/glint/<nombre>/item.png y armor.png; el cliente los
+pone en lugar de enchanted_glint_item.png y enchanted_glint_armor.png al dibujar (ver GlintStyles y TextureManagerMixin). El brillo de Minecraft se SUMA a la imagen del objeto: el negro no se ve y los colores
 claros brillan. Las texturas se repiten sin cortes. Hacia dónde se mueve cada una está en GlintStyles.java: las bandas
 se dibujan horizontales y el movimiento las hace subir, bajar o cruzar.
 """
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-BASE = Path(__file__).resolve().parent.parent / "src/main/resources/resourcepacks"
+BASE = Path(__file__).resolve().parent.parent / "src/main/resources/assets/freedomclient/textures/glint"
 SIZE = 128
 SS = 4
 BIG = SIZE * SS
@@ -267,17 +267,14 @@ def main():
     preview = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     for name, make in STYLES.items():
         image = make().convert("RGBA")
-        root = BASE / f"glint_{name}"
-        textures = root / "assets/minecraft/textures/misc"
+        textures = BASE / name
         textures.mkdir(parents=True, exist_ok=True)
-        image.save(textures / "enchanted_glint_item.png")
-        image.save(textures / "enchanted_glint_armor.png")
-        meta = {"pack": {"description": f"FreedomClient enchantment effect: {name}", "pack_format": 75, "min_format": 75, "max_format": 75}}
-        (root / "pack.mcmeta").write_text(json.dumps(meta, indent="\t") + "\n")
+        image.save(textures / "item.png")
+        image.save(textures / "armor.png")
         # Suavizado como el brillo de Minecraft: el barrido se ve liso sobre la armadura.
         smooth = json.dumps({"texture": {"blur": True}}, indent="\t") + "\n"
-        (textures / "enchanted_glint_item.png.mcmeta").write_text(smooth)
-        (textures / "enchanted_glint_armor.png.mcmeta").write_text(smooth)
+        (textures / "item.png.mcmeta").write_text(smooth)
+        (textures / "armor.png.mcmeta").write_text(smooth)
         if preview:
             preview.mkdir(parents=True, exist_ok=True)
             tile = Image.new("RGB", (SIZE * 2, SIZE * 2))

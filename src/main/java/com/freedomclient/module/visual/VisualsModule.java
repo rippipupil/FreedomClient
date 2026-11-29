@@ -32,7 +32,7 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 	private final BooleanSetting itemPhysics = add(new BooleanSetting("Item physics", "Dropped items lie flat on the ground instead of floating and spinning.", true));
 	private final ModeSetting glint = add(new ModeSetting("Glint color",
 			"Color or effect of the enchantment glint. Blossom: pink flowers growing up through the item. Night: a clean dark glint with stars. "
-					+ "Aurora, Frost, Ember and Storm move in their own way too. Applied when you close the menu.", "Vanilla",
+					+ "Aurora, Frost, Ember and Storm move in their own way too. Preview them all in Packs → Enchant effects.", "Vanilla",
 			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green", "Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"));
 
 	public VisualsModule() {
@@ -91,11 +91,20 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 		return module != null && module.itemPhysics.get();
 	}
 
-	// --- Color del brillo de encantamiento: una parte del paquete de FreedomClient por color ---
+	// --- Color o efecto del brillo de encantamiento (su textura la cambia GlintStyles al dibujar) ---
 
-	/** Colores del brillo, cada uno con su carpeta en resourcepacks/glint_*. */
+	/** Colores y efectos del brillo, cada uno con su carpeta en assets/freedomclient/textures/glint. */
 	public static List<String> glintColors() {
 		return GLINTS;
+	}
+
+	/** Elige el color o efecto del brillo (y enciende Visuals si estaba apagado). Se ve al momento. */
+	public static void selectGlint(String style) {
+		VisualsModule module = instance;
+		if (module == null || !module.glint.getModes().contains(style)) return;
+		module.glint.set(style);
+		if (!module.isEnabled() && !style.equals("Vanilla")) module.setEnabled(true);
+		com.freedomclient.config.Config.save();
 	}
 
 	/** Color del brillo que hay que poner ("Vanilla" si el módulo está apagado). */
@@ -106,7 +115,7 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 
 	@Override
 	public void onTick(Minecraft client) {
-		// El cambio de color recarga los recursos, así que se aplica al cerrar el menú.
+		// Las partes del paquete de FreedomClient que hayan cambiado se recargan al cerrar el menú.
 		if (!(client.screen instanceof FreedomMenuScreen)) FreedomPack.refresh(client);
 	}
 

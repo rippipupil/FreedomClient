@@ -46,6 +46,7 @@
 		"ScreenMixin",
 		"ScreenEffectRendererMixin",
 		"SoundManagerMixin",
+		"TextureManagerMixin",
 		"TextureTransformMixin",
 		"TransferableSelectionListMixin",
 		"WindowMixin",
