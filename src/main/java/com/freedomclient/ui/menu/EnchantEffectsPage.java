@@ -77,11 +77,14 @@ public class EnchantEffectsPage implements MenuPage {
 	/** Efecto que se prueba aunque no haya ratón encima (para las pruebas), o null. */
 	private String forcedPreview;
 
-	private final ItemStack helmet = glinting(Items.NETHERITE_HELMET);
-	private final ItemStack chestplate = glinting(Items.NETHERITE_CHESTPLATE);
-	private final ItemStack leggings = glinting(Items.NETHERITE_LEGGINGS);
-	private final ItemStack boots = glinting(Items.NETHERITE_BOOTS);
-	private final ItemStack sword = glinting(Items.NETHERITE_SWORD);
+	// La armadura y la espada encantadas: solo se pueden crear con un mundo cargado (en 26.2 los objetos no tienen
+	// sus datos hasta entonces), así que se crean al hacer falta y otra vez si cambia el mundo.
+	private ItemStack helmet;
+	private ItemStack chestplate;
+	private ItemStack leggings;
+	private ItemStack boots;
+	private ItemStack sword;
+	private Object itemsLevel;
 
 	private AvatarRenderState state;
 	private long stateTime;
@@ -90,7 +93,23 @@ public class EnchantEffectsPage implements MenuPage {
 		this.onClose = onClose;
 	}
 
-	/** Un objeto con el brillo de encantamiento sin tener encantamientos (no hace falta un mundo). */
+	/** Prepara la armadura y la espada si hay un mundo; devuelve si están. */
+	private boolean items() {
+		Object level = Minecraft.getInstance().level;
+		if (level == null) return false;
+		if (level != itemsLevel) {
+			helmet = glinting(Items.NETHERITE_HELMET);
+			chestplate = glinting(Items.NETHERITE_CHESTPLATE);
+			leggings = glinting(Items.NETHERITE_LEGGINGS);
+			boots = glinting(Items.NETHERITE_BOOTS);
+			sword = glinting(Items.NETHERITE_SWORD);
+			itemsLevel = level;
+			state = null;
+		}
+		return true;
+	}
+
+	/** Un objeto con el brillo de encantamiento sin tener encantamientos. */
 	private static ItemStack glinting(Item item) {
 		ItemStack stack = new ItemStack(item);
 		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
@@ -222,9 +241,14 @@ public class EnchantEffectsPage implements MenuPage {
 
 		int modelTop = cardY + 42 + Math.round(10 * captionScale) + 6;
 		int modelBottom = y + h - 18;
-		if (!renderPlayer(ui, x, modelTop, x + w, modelBottom)) renderItems(ui, x, modelTop, w, modelBottom - modelTop);
+		boolean world = items();
+		if (!world || !renderPlayer(ui, x, modelTop, x + w, modelBottom)) {
+			if (world) renderItems(ui, x, modelTop, w, modelBottom - modelTop);
+			else renderSwatch(ui, style, x, modelTop, w, modelBottom - modelTop);
+		}
 
-		String hint = chosen ? "In use · hover another one to try it" : "Trying it · click it to use it";
+		String hint = !world ? "Join a world to see it on your armor and sword"
+				: chosen ? "In use · hover another one to try it" : "Trying it · click it to use it";
 		int hw = ui.font.width(hint);
 		ui.g.drawString(ui.font, hint, x + (w - hw) / 2, y + h - 13, 0xFFFFFFFF, true);
 		ui.popClip();
@@ -281,7 +305,27 @@ public class EnchantEffectsPage implements MenuPage {
 		return true;
 	}
 
-	/** Sin mundo (no hay jugador que dibujar): la espada en grande y la armadura debajo. */
+	/**
+	 * Sin mundo no hay jugador ni objetos: la luz del efecto en grande, pasando como pasa por la armadura (la textura
+	 * se repite a mano, con dos trozos, porque al dibujarla en la interfaz no se repite sola).
+	 */
+	private static void renderSwatch(Ui ui, Style style, int x, int y, int w, int h) {
+		int size = Math.max(32, Math.min(w - 40, h - 10));
+		int sx = x + (w - size) / 2;
+		int sy = y + (h - size) / 2;
+		Draw.panel(ui.g, sx - 2, sy - 2, size + 4, size + 4, 0xFF000000, ThemeManager.withAlpha(style.accent, 0.8F));
+		Identifier texture = style.id.equals("Vanilla") ? Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png")
+				: GlintStyles.texture(style.id, false);
+		// En unidades de 256 por textura, para no depender de su tamaño de verdad.
+		double speed = GlintStyles.animated(style.id) ? 0.18 : 0.08;
+		int split = (int) Math.round((System.currentTimeMillis() % 1_000_000L / 1000.0 * speed % 1.0) * size);
+		int topH = size - split;
+		float vSplit = 256.0F * split / size;
+		if (topH > 0) ui.g.blit(RenderPipelines.GUI_TEXTURED, texture, sx, sy, 0.0F, vSplit, size, topH, 256, Math.max(1, Math.round(256.0F - vSplit)), 256, 256);
+		if (split > 0) ui.g.blit(RenderPipelines.GUI_TEXTURED, texture, sx, sy + topH, 0.0F, 0.0F, size, split, 256, Math.max(1, Math.round(vSplit)), 256, 256);
+	}
+
+	/** Con mundo pero sin sitio para el jugador: la espada en grande y la armadura debajo. */
 	private void renderItems(Ui ui, int x, int y, int w, int h) {
 		float big = Math.max(2.0F, Math.min(6.0F, Math.min(w, h * 0.62F) / 16.0F * 0.8F));
 		float bob = (float) Math.sin(System.currentTimeMillis() % 100_000L / 600.0) * 3.0F;
