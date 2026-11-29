@@ -358,7 +358,11 @@ public class PacksPage implements MenuPage {
 	@Override
 	public void closed() {
 		if (editor != null) editor.closed();
-		if (fusion != null) fusion.closed();
+		if (fusion != null) {
+			// Al salir de la pestaña se cierra del todo: el otro paquete ya no está abierto.
+			fusion.closed();
+			fusion = null;
+		}
 	}
 
 	@Override
