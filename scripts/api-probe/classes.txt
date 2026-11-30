@@ -1,2 +1,13 @@
-# Clases a inspeccionar (ver probe.sh). Con qué filtro se dibuja la textura del brillo de encantamiento (1.21.11).
-net.minecraft.client.renderer.rendertype.RenderTypes =~ GLINT|glint
+# Clases a inspeccionar (ver probe.sh). Brillo de Storm en el contorno de los objetos: shader del brillo y sprites del atlas (1.21.11).
+?shaders/core/glint
+@assets/minecraft/shaders/core/glint.vsh
+@assets/minecraft/shaders/core/glint.fsh
+?shaders/include/
+@assets/minecraft/shaders/include/dynamictransforms.glsl
+@assets/minecraft/shaders/include/globals.glsl
+@assets/minecraft/shaders/include/fog.glsl
+net.minecraft.client.renderer.RenderPipelines =~ core/glint
+net.minecraft.client.renderer.texture.SpriteContents ~ public|isTransparent|width|height|name
+net.minecraft.client.renderer.texture.TextureAtlasSprite ~ public
+net.minecraft.client.renderer.texture.TextureAtlas ~ Map|texturesByName|sprites|upload
+net.minecraft.client.renderer.texture.SpriteLoader$Preparations ~ public
