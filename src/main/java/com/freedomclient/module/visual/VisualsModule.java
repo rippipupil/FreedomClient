@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class VisualsModule extends Module implements com.freedomclient.module.LivePreview {
 	private static final List<String> GLINTS = List.of("Red", "Gold", "Sky", "Pink", "White", "Purple", "Green",
-			"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm");
+			"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm", "Void", "Toxic");
 	private static VisualsModule instance;
 
 	private final ModeSetting time = add(new ModeSetting("Time", "Time of day you see. FC Sunset is the client's red sunset sky.", "Server",
@@ -32,10 +32,12 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 	private final BooleanSetting itemPhysics = add(new BooleanSetting("Item physics", "Dropped items lie flat on the ground instead of floating and spinning.", true));
 	private final ModeSetting glint = add(new ModeSetting("Glint color",
 			"Color or effect of the enchantment glint. Blossom: a soft pink glow with pixel cherry blossoms falling across your gear. "
-					+ "Night: a violet night sky with twinkling stars and a shooting star. "
+					+ "Night: a night sky with twinkling stars and shooting stars that leave a soft trail. "
 					+ "Aurora: a curtain of light that never goes dark. Frost: pixel snowflakes falling over icy cyan with soft avalanches. Ember: fire climbing up each piece. "
-					+ "Storm: storm clouds circling the outline of your items, throwing lightning along it. Preview them all in Packs → Enchant effects.", "Vanilla",
-			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green", "Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"));
+					+ "Storm: storm clouds circling the outline of your items, throwing lightning along it. "
+					+ "Void: a purple black hole with spinning edges that pulls the glint into the center and lets it back out. "
+					+ "Toxic: your gear filled with sloshing radioactive goo, bubbling and fuming. Preview them all in Packs → Enchant effects.", "Vanilla",
+			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green", "Blossom", "Night", "Aurora", "Frost", "Ember", "Storm", "Void", "Toxic"));
 
 	public VisualsModule() {
 		super("Visuals", "Your own time and weather, FC sunset sky, item physics and enchantment glint colors and effects.", Category.VISUAL, true);

@@ -17,9 +17,10 @@ import java.util.Map;
  * <ul>
  * <li>Colores (Red, Gold...): una textura lisa en assets/freedomclient/textures/glint/&lt;color&gt;/item.png y armor.png
  * (tools/make_glints.py), con el movimiento de Minecraft.</li>
- * <li>Efectos (Blossom, Night, Aurora, Frost, Ember, Storm): una serie de fotogramas de píxeles frame_00.png,
- * frame_01.png... (tools/glint_frames) que se van cambiando, en el estilo de píxeles del juego: cada píxel del dibujo cae
- * justo en un píxel de la armadura o del objeto, y si se mueve es de píxel en píxel.</li>
+ * <li>Efectos (Blossom, Night, Aurora, Frost, Ember, Storm, Void, Toxic): una serie de fotogramas de píxeles
+ * frame_00.png, frame_01.png... (tools/glint_frames) que se van cambiando, en el estilo de píxeles del juego: cada píxel
+ * del dibujo cae justo en un píxel de la armadura o del objeto, y si se mueve es de píxel en píxel. Casi todos los dibuja
+ * además el shader del brillo, que es lo que se ve normalmente (los fotogramas quedan para cuando está Iris).</li>
  * </ul>
  * TextureManagerMixin da la textura que toca cuando el juego pide enchanted_glint_item.png o enchanted_glint_armor.png,
  * así que cambiar de efecto es instantáneo; TextureTransformMixin pone la matriz de los efectos en vez del movimiento
@@ -62,14 +63,23 @@ public final class GlintStyles {
 	private static final Shader BLOSSOM = new Shader(4.0F, 5.0F, 5.0F, false);
 	/** Frost: copos de nieve de píxeles cayendo sobre azul cian con avalanchas suaves (6 en los objetos, 7 en lo demás). */
 	private static final Shader FROST = new Shader(6.0F, 7.0F, 7.0F, false);
+	/** Night: cielo nocturno con estrellas que titilan y estrellas fugaces con estela (8 en los objetos, 9 en lo demás). */
+	private static final Shader NIGHT = new Shader(8.0F, 9.0F, 9.0F, false);
+	/**
+	 * Void: morado con el borde girando que cada poco se retira hacia el centro, como un agujero negro, siguiendo el
+	 * contorno de los objetos (10), en cuadros en los 3D (11) y en cada cara de la armadura (12).
+	 */
+	private static final Shader VOID = new Shader(10.0F, 11.0F, 12.0F, true);
+	/** Toxic: piezas llenas de líquido radiactivo con olas, burbujas y vapores (13 en los objetos, 14 en lo demás). */
+	private static final Shader TOXIC = new Shader(13.0F, 14.0F, 14.0F, false);
 
 	private static final Map<String, Effect> EFFECTS = Map.of(
 			// Rosa suave de base y flores de cerezo de píxeles cayendo por las piezas (en el shader). Los fotogramas, de
 			// flores que brotan y se deshacen, son para cuando no está el shader.
 			"Blossom", new Effect(0.0, 0.0, 48, 10.0, BLOSSOM),
-			// Cielo nocturno que se desliza un píxel por segundo de lado y uno cada dos hacia arriba, con una estrella
-			// fugaz al principio de cada vuelta (3,2 s).
-			"Night", new Effect(1.0, 0.5, 32, 10.0),
+			// Cielo nocturno con estrellas que titilan y alguna estrella fugaz que deja una estela (en el shader). Los
+			// fotogramas, un cielo que se desliza con una estrella fugaz cada 3,2 s, son para cuando no está el shader.
+			"Night", new Effect(1.0, 0.5, 32, 10.0, NIGHT),
 			// Cortina de aurora que no se apaga, deslizándose un píxel cada dos segundos (4 s).
 			"Aurora", new Effect(0.5, 0.0, 32, 8.0),
 			// Nieve: azul cian con avalanchas suaves y copos de píxeles cayendo (en el shader). Los fotogramas, de escarcha
@@ -80,7 +90,13 @@ public final class GlintStyles {
 			"Ember", new Effect(0.0, 0.0, 24, 12.0),
 			// Nubes de tormenta que se desplazan un píxel por segundo, con cuatro descargas en 4 s. En los objetos, dos
 			// nubes que dan vueltas por el contorno y sueltan rayos que lo recorren, con el interior azul eléctrico.
-			"Storm", new Effect(1.0, 0.0, 40, 10.0, STORM));
+			"Storm", new Effect(1.0, 0.0, 40, 10.0, STORM),
+			// Agujero negro morado que se traga el brillo hacia el centro y lo devuelve cada 4,2 s. Los fotogramas salen
+			// del propio shader (tools/glint_frames/from_shader.js).
+			"Void", new Effect(0.0, 0.0, 42, 10.0, VOID),
+			// Líquido radiactivo verde que llena cada pieza, con olas, burbujas que revientan y vapores. Fotogramas
+			// sacados del shader, igual que Void.
+			"Toxic", new Effect(0.0, 0.0, 40, 10.0, TOXIC));
 
 	private static final Identifier VANILLA_ITEM = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
 	private static final Identifier VANILLA_ARMOR = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_armor.png");

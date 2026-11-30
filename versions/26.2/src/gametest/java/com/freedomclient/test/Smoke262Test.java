@@ -109,7 +109,7 @@ public class Smoke262Test implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @a armor.head with netherite_helmet[enchantments={protection:4}]");
 			world.getServer().runCommand("item replace entity @a armor.legs with netherite_leggings[enchantments={protection:4}]");
 			world.getServer().runCommand("item replace entity @a armor.feet with netherite_boots[enchantments={protection:4}]");
-			for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"}) {
+			for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm", "Void", "Toxic"}) {
 				context.runOnClient(client -> {
 					var visuals = FreedomClient.getModuleManager().get(com.freedomclient.module.visual.VisualsModule.class);
 					for (var setting : visuals.getSettings()) {
@@ -124,8 +124,8 @@ public class Smoke262Test implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_armor");
 				context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-				if (style.equals("Blossom") || style.equals("Frost")) {
-					// De cerca: las flores o los copos cayendo por la espada y por la armadura.
+				if (style.equals("Blossom") || style.equals("Frost") || style.equals("Night") || style.equals("Void") || style.equals("Toxic")) {
+					// De cerca: las flores, los copos, las estrellas, el agujero negro o el líquido por la espada y la armadura.
 					String name = style.toLowerCase(java.util.Locale.ROOT);
 					context.runOnClient(client -> client.gui.setScreen(new BigItemScreen(client.player.getMainHandItem())));
 					for (int i = 0; i < 6; i++) {

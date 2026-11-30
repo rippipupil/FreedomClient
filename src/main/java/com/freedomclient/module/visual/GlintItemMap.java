@@ -19,10 +19,12 @@ import java.util.List;
  * del brillo (assets/minecraft/shaders/core/glint.fsh) la lee en vez de una textura de brillo normal y dibuja el
  * efecto con eso, así que se mueve por el contorno de cada objeto sin tener que saber cuál es.
  * <ul>
- * <li>Rojo: 255 en el contorno (los píxeles opacos que tocan uno transparente o el borde), 128 en el interior.</li>
+ * <li>Rojo: 255 en el contorno (los píxeles opacos que tocan uno transparente o el borde); en el interior, 64 más 16
+ * por cada píxel que está del contorno (hasta 7, así que de 80 a 176).</li>
  * <li>Verde: en el contorno, por dónde va dando la vuelta (0 a 255); en el interior, lo lejos que está del contorno
  * (0 al lado, 255 en lo más hondo).</li>
  * <li>Azul: un número de cada objeto, para que no todos vayan a la vez.</li>
+ * <li>Alfa: el ángulo del píxel alrededor del centro del objeto (0 a 255 es una vuelta).</li>
  * </ul>
  * Se hace al cargarse el atlas de objetos (TextureAtlasMixin) la primera vez que hace falta.
  */
@@ -106,13 +108,25 @@ public final class GlintItemMap {
 		int deepest = 1;
 		for (int d : depth) deepest = Math.max(deepest, d);
 		int phase = Math.floorMod(contents.name().hashCode() * 31 + 7, 256);
+		// Centro del objeto (de sus píxeles opacos), para el ángulo de cada píxel.
+		double cx = 0;
+		double cy = 0;
+		int count = 0;
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (solid[y * w + x]) {
+			cx += x;
+			cy += y;
+			count++;
+		}
+		cx /= count;
+		cy /= count;
 
 		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
 			int i = y * w + x;
 			if (!solid[i]) continue;
-			int red = edge[i] ? 255 : 128;
+			int red = edge[i] ? 255 : 64 + 16 * Math.min(depth[i], 7);
 			int green = edge[i] ? Math.round(around[i] * 255.0F) : Math.round(255.0F * depth[i] / deepest);
-			image.setPixel(sprite.getX() + x, sprite.getY() + y, 0xFF000000 | (red << 16) | (green << 8) | phase);
+			int angle = (int) Math.floorMod(Math.round((Math.atan2(y - cy, x - cx) / (2 * Math.PI) + 0.5) * 255.0), 256);
+			image.setPixel(sprite.getX() + x, sprite.getY() + y, (angle << 24) | (red << 16) | (green << 8) | phase);
 		}
 	}
 

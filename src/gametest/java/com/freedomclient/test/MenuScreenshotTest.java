@@ -331,7 +331,7 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 		singleplayer.getServer().runCommand("item replace entity @a armor.head with netherite_helmet[enchantments={protection:4}]");
 		singleplayer.getServer().runCommand("item replace entity @a armor.legs with netherite_leggings[enchantments={protection:4}]");
 		singleplayer.getServer().runCommand("item replace entity @a armor.feet with netherite_boots[enchantments={protection:4}]");
-		for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"}) {
+		for (String style : new String[] {"Blossom", "Night", "Aurora", "Frost", "Ember", "Storm", "Void", "Toxic"}) {
 			context.runOnClient(client -> {
 				setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", style);
 				client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -348,6 +348,11 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			if (style.equals("Storm")) closeup(context, "storm", 12, 6, 12, 18);
 			if (style.equals("Blossom")) closeup(context, "blossom", 6, 12, 4, 20);
 			if (style.equals("Frost")) closeup(context, "frost", 6, 12, 4, 20);
+			// Night: 7,2 s en la espada y 6 s en la armadura para pillar alguna estrella fugaz (cada 7 a 11 s por cuadro).
+			if (style.equals("Night")) closeup(context, "night", 12, 12, 6, 20);
+			// Void: cada 4,2 s se lo traga el agujero negro; fotos cada 0,3 s durante 3,6 s.
+			if (style.equals("Void")) closeup(context, "void", 12, 6, 8, 8);
+			if (style.equals("Toxic")) closeup(context, "toxic", 6, 8, 4, 12);
 		}
 		enchantEffects(context);
 		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));

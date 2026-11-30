@@ -41,7 +41,7 @@ public class EnchantEffectsPage implements MenuPage {
 	/** Cada cuánto se vuelve a sacar el estado del jugador de la vista previa. */
 	private static final long REFRESH_MS = 400L;
 
-	private enum Particles { NONE, PETALS, STARS, AURORA, FLAKES, SPARKS, BOLTS, MOTES }
+	private enum Particles { NONE, PETALS, STARS, AURORA, FLAKES, SPARKS, BOLTS, VORTEX, BUBBLES, MOTES }
 
 	/**
 	 * Cómo se enseña cada efecto: título, una línea de descripción, el degradado del fondo de la vista previa, su
@@ -54,14 +54,19 @@ public class EnchantEffectsPage implements MenuPage {
 			new Style("Vanilla", "Default", "Minecraft's own purple glint.", 0xFF8DB6FF, 0xFFCFE0FF, 0xFFB98CFF, Particles.NONE),
 			new Style("Blossom", "Blossom", "A soft pink glow with pixel cherry blossoms gently falling across your gear.", 0xFFFFB6DA, 0xFF4A1238,
 					0xFFFF8CC8, Particles.PETALS),
-			new Style("Night", "Night", "A violet night sky with twinkling stars and a shooting star.", 0xFF1C1544, 0xFF040309, 0xFFA890FF, Particles.STARS),
+			new Style("Night", "Night", "A night sky with twinkling stars, and shooting stars that leave a soft trail across your gear.", 0xFF141A4A, 0xFF03040C,
+					0xFFA8B0FF, Particles.STARS),
 			new Style("Aurora", "Aurora", "A curtain of green, cyan and violet light that never goes dark.", 0xFF0E4A4E, 0xFF170C30, 0xFF6CFFD0,
 					Particles.AURORA),
 			new Style("Frost", "Frost", "Pixel snowflakes drifting down over icy cyan, with soft avalanches sliding down your gear.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
 					Particles.FLAKES),
 			new Style("Ember", "Ember", "Flames climb up from the base of each piece, flicker and fall back.", 0xFFFF9B42, 0xFF350804, 0xFFFFA347, Particles.SPARKS),
 			new Style("Storm", "Storm", "Soft blue glow; storm clouds circle your items throwing lightning, and your armor gets struck now and then.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,
-					Particles.BOLTS));
+					Particles.BOLTS),
+			new Style("Void", "Void", "Purple with spinning edges; every few seconds a black hole pulls the glint into the center and lets it back out.",
+					0xFF3A1460, 0xFF030008, 0xFFC27CFF, Particles.VORTEX),
+			new Style("Toxic", "Toxic", "Your gear filled with sloshing radioactive goo: bubbles rise and pop, and toxic fumes drift up.", 0xFF2E5A12,
+					0xFF050E02, 0xFF8CFF3A, Particles.BUBBLES));
 
 	private static final List<Style> COLORS = List.of(
 			color("Red", 0xFFFF4A5E), color("Gold", 0xFFFFC94A), color("Sky", 0xFF5AB4FF), color("Pink", 0xFFFF78D2),
@@ -393,6 +398,24 @@ public class EnchantEffectsPage implements MenuPage {
 				case BOLTS -> {
 					py = fract(r2 - t * 0.02);
 					alpha = 0.35F;
+				}
+				case VORTEX -> {
+					// Motas que dan vueltas hacia el centro y desaparecen en él.
+					double life = fract(r2 + t * (0.12 + r3 * 0.1));
+					double radius = 0.55 * (1.0 - life);
+					double angle = r1 * Math.PI * 2.0 + life * 5.0;
+					px = 0.5 + Math.cos(angle) * radius;
+					py = 0.42 + Math.sin(angle) * radius * 0.8;
+					color = r3 > 0.6 ? 0xFFE2B8FF : style.accent;
+					alpha = (float) (0.15 + 0.6 * (1.0 - life));
+					size = r3 > 0.8 ? 2 : 1;
+				}
+				case BUBBLES -> {
+					py = fract(r2 - t * (0.03 + r3 * 0.04));
+					px = fract(r1 + Math.sin(t * 1.4 + i) * 0.01);
+					color = r3 > 0.5 ? 0xFFC8FF8A : style.accent;
+					alpha = 0.6F;
+					size = r3 > 0.7 ? 3 : 2;
 				}
 				case MOTES -> {
 					py = fract(r2 - t * (0.015 + r3 * 0.02));
