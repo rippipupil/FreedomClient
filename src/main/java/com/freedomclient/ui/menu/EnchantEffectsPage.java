@@ -55,12 +55,12 @@ public class EnchantEffectsPage implements MenuPage {
 			new Style("Blossom", "Blossom", "Cherry flowers bud, bloom and fall apart into rising petals.", 0xFFFFB6DA, 0xFF4A1238,
 					0xFFFF8CC8, Particles.PETALS),
 			new Style("Night", "Night", "A violet night sky with twinkling stars and a shooting star.", 0xFF1C1544, 0xFF040309, 0xFFA890FF, Particles.STARS),
-			new Style("Aurora", "Aurora", "Green, cyan and violet waves that drift and glow.", 0xFF0E4A4E, 0xFF170C30, 0xFF6CFFD0,
+			new Style("Aurora", "Aurora", "A curtain of green, cyan and violet light that never goes dark.", 0xFF0E4A4E, 0xFF170C30, 0xFF6CFFD0,
 					Particles.AURORA),
-			new Style("Frost", "Frost", "Icy blue light falling down, with sparkles of frost.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
+			new Style("Frost", "Frost", "Frost crystals grow over your gear, sparkle and melt away.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
 					Particles.FLAKES),
-			new Style("Ember", "Ember", "Orange flames and sparks rising fast.", 0xFFFF9B42, 0xFF350804, 0xFFFFA347, Particles.SPARKS),
-			new Style("Storm", "Storm", "Fast electric cyan sweeps with thin lightning bolts.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,
+			new Style("Ember", "Ember", "Flames climb up from the base of each piece, flicker and fall back.", 0xFFFF9B42, 0xFF350804, 0xFFFFA347, Particles.SPARKS),
+			new Style("Storm", "Storm", "Dark storm clouds lit by sudden lightning strikes.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,
 					Particles.BOLTS));
 
 	private static final List<Style> COLORS = List.of(
@@ -201,7 +201,7 @@ public class EnchantEffectsPage implements MenuPage {
 			ui.g.blit(RenderPipelines.GUI_TEXTURED, book, x, y, 0.0F, 0.0F, size, size, 16, 16, 16, 16);
 			return;
 		}
-		int texture = GlintStyles.textureSize(style.id);
+		int texture = GlintStyles.TEXTURE_SIZE;
 		ui.g.blit(RenderPipelines.GUI_TEXTURED, GlintStyles.texture(style.id, false), x, y, 0.0F, 0.0F, size, size, texture, texture, texture, texture);
 	}
 
