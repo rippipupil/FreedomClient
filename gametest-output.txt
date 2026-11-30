@@ -1,0 +1,400 @@
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.LoadingChunkTracker
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.CompoundContainer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.Varint21FrameDecoder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.tags.TagAppender$1
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.font.AtlasGlyphProvider$Instance
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.PacketEncoder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.components.toasts.AdvancementToast
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.SimpleCookingRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.BookSignScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.StructureStart
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.entity.FuelValues
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.ShapedRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.packs.TransferableSelectionList$PackEntry
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.components.tabs.TabNavigationBar
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.commands.CommandSourceStack
+[21:22:00] [Render thread/INFO]: Force-loading class com.mojang.blaze3d.vulkan.VulkanRenderPipeline
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.TicketStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.ServerExplosion
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.ProtoChunk
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.entity.state.EntityRenderState$LeashState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree$Node
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.player.KeyboardInput
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.memory.MemorySlot
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.SkyRenderer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.WorldSelectionList
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.core.component.DataComponentInitializers$1
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.storage.TagValueOutput
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.RegionFileStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.item.enchantment.EnchantmentHelper
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GiveGiftToHero
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.dedicated.Settings
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.loot.BlockLootSubProvider
+[21:22:00] [Render thread/INFO]: Force-loading class net.caffeinemc.mods.sodium.client.render.chunk.occlusion.OcclusionCuller
+[21:22:00] [Render thread/INFO]: Force-loading class net.fabricmc.fabric.impl.attachment.GlobalAttachmentsImpl
+[21:22:00] [Render thread/INFO]: Force-loading class com.ishland.c2me.rewrites.chunksystem.common.statuses.ServerAccessibleChunkSending
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementTabType
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.resources.ResourceManagerRegistryLoadTask
+[21:22:00] [Render thread/INFO]: Force-loading class net.caffeinemc.mods.sodium.client.world.LevelSlice
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.synth.PerlinNoise
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementTab
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientLevel$EntityCallbacks
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.registries.RegistryPatchGenerator
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.synth.ImprovedNoise
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.SculkSpreader
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.rcon.RconConsoleSource
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.HashCache$ProviderCache
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate$Palette
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$Sampler
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.LevelChunkSection
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.ServerFunctionLibrary
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.ShufflingList
+[21:22:00] [Render thread/INFO]: Force-loading class com.mojang.blaze3d.vulkan.VulkanGpuSurface
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.EntitySectionStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.Aquifer$FluidStatus
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.data.BlockDataAccessor
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.StructureCheck
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.SmithingTrimRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.storage.TagValueInput
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$CacheOnce
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientChunkCache
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientChunkCache$Storage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.PlayerAdvancements
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.GameRuleCommand
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.ticks.ProtoChunkTicks
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.tags.TagLoader
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.ShufflingList$WeightedEntry
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.projectile.ProjectileUtil
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.advancements.Advancement$Builder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.boss.enderdragon.phases.DragonLandingPhase
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.DebugConfigCommand
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.storage.loot.LootPool$Builder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.util.SortedArraySet
+[21:22:00] [Render thread/INFO]: Force-loading class net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.chunk.RenderRegionCache
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.dedicated.DedicatedServer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.tags.TagAppender
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.chunk.ChunkSectionsToRender
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.DistanceManager$PlayerTicketTracker
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.TransientEntitySectionManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.BiomeManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.raid.Raid
+[21:22:00] [Render thread/INFO]: Force-loading class com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.BiomeColors
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.network.LegacyQueryHandler
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.item.crafting.RecipeAccess
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.DataPackCommand
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.packs.PackSelectionModel
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.gameevent.GameEventDispatcher
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.protocol.BundlePacket
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.storage.SavedDataStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.blending.Blender
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.HelpCommand
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.RegistryDataCollector
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.item.crafting.RecipeManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.tags.TagEntry
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.Aquifer$NoiseBasedAquifer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.WoodlandMansionPieces$MansionGrid
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.tags.TagsProvider
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.block.FluidRenderer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.WorldDimensions
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.BelowZeroRetrogen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.Ticket
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ServerEntity
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.ComposterBlock$EmptyContainer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.PostPass
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.MapRenderState$MapDecorationRenderState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.AcquirePoi
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.Main
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.util.debug.ServerDebugSubscribers
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.SerializableChunkData
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.WoodlandMansionPieces$PlacementData
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$Cache2D
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.RecipeOutput
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.DensityFunctions$Ap2
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.gui.PanoramaRenderState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.data.models.ModelProvider$BlockStateGeneratorCollector
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.SectionStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.PathNavigationRegion
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.block.MovingBlockRenderState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.CreateWorldScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.DeltaTracker$DefaultValue
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.commands.execution.tasks.BuildContexts
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementWidget
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.HashCache
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.LocateCommand
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.ComposterBlock$OutputContainer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.UpgradeData
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.network.PlayerChunkSender
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.npc.CatSpawner
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.network.ServerGamePacketListenerImpl
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.EntityTickList
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.status.ChunkStatusTasks
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.DataProvider
+[21:22:00] [Render thread/INFO]: Force-loading class net.caffeinemc.mods.sodium.client.render.chunk.tree.TraversableTree
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.loot.EntityLootSubProvider
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.resources.sounds.GuardianAttackSoundInstance
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.util.SimpleBitStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.blending.BlendingData
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.item.enchantment.Enchantment$Builder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.RecreatingSimpleRegionStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientAdvancements
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.network.config.SynchronizeRegistriesTask
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.core.MappedRegistry$3
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.PalettedContainer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.core.MappedRegistry$2
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.tags.BlockItemTagAppender
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.XoroshiroRandomSource$XoroshiroPositionalRandomFactory
+[21:22:00] [Render thread/INFO]: Force-loading class com.ishland.c2me.rewrites.chunksystem.common.statuses.ServerBlockTicking
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.level.BlockBreakingRenderState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.item.alchemy.PotionBrewing$Builder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.Beardifier
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.village.poi.PoiSection
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.ServerAdvancementManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.Xoroshiro128PlusPlus
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.commands.execution.CommandQueueEntry
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.Strategy
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.SpriteCoordinateExpander
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.gametest.framework.GameTestServer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.XoroshiroRandomSource
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.core.RegistrySynchronization
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen$RuleList
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.ConnectScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.SubmitNodeCollection
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.feature.TextFeatureRenderer$GlyphRenderer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.telemetry.TelemetryEventWidget
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.SpecialRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.GameRuleCommand$1
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.feature.NameTagFeatureRenderer$GlyphRenderer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.ReloadableServerRegistries
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkHolder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientSuggestionProvider
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkMap
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.DistanceManager$FixedPlayerDistanceChunkTracker
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.util.ClassInstanceMultiMap
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$NoiseInterpolator
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree$SubTree
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.PacketDecoder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.util.ZeroBitStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.storage.ValueInput
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.ShapelessRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.ManageServerScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.EntitySection
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.tags.TagFile
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.OceanMonumentPieces$RoomDefinition
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.HangingSignEditScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.DensityFunctions$Marker
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientRecipeContainer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.debug.DebugOptionsScreen$OptionList
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkMap$TrackedEntity
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior$RunningPolicy$2
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior$RunningPolicy$1
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.components.CommandSuggestions
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.piston.PistonStructureResolver
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.ticks.LevelChunkTicks
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.pathfinder.PathfindingContext
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.PersistentEntitySectionManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.IOWorker
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.village.poi.PoiManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.LevelLoadTracker$WaitingForPlayerChunk
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.DirectJoinServerScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.SingleItemRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.saveddata.maps.MapItemSavedData
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.GenerationChunkHolder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.data.EntityDataAccessor
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.network.ServerHandshakePacketListenerImpl
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.VillagerGoalPackages
+[21:22:00] [Render thread/INFO]: Force-loading class com.mojang.blaze3d.vulkan.VulkanRenderPass
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.pathfinder.WalkNodeEvaluator
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.TransmuteRecipeBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.ImposterProtoChunk
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.RegionFile
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.attributes.AttributeMap
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.block.ModelBlockRenderer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.portal.PortalForcer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.Behavior
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.commands.Commands
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.PersistentEntitySectionManager$Callback
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.debug.DebugOptionsScreen$OptionEntry
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$FlatCache
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$CacheAllInCell
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.util.ParticleUtils
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.lighting.LevelLightEngine
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.RandomState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree$Leaf
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.level.BlockOutlineRenderState
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.SignEditScreen
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen$RuleList$1
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.ReloadableServerResources
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkMap$DistanceManager
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.chunk.SectionCompiler
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ServerChunkCache
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.tags.TagBuilder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.material.FlowingFluid$BlockStatePairKey
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.data.models.ModelProvider$ItemInfoCollector
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.ContainerScreen
+[21:22:00] [Render thread/INFO]: Force-loading class me.fallenbreath.fastipping.utils.DummyClass
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.WorldSelectionList$WorldListEntry
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientDebugSubscriber
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.dedicated.ServerWatchdog
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.LocateHidingPlace
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.ClipContext
+[21:22:00] [Render thread/INFO]: Force-loading class net.sourceforge.jaad.aac.syntax.ICStream
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.Strategy$2
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.border.WorldBorder
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.Strategy$1
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.EntityBasedExplosionDamageCalculator
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces$PieceWeight
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.SimpleRegionStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.WorkAtComposter
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.client.resources.MapTextureManager$MapInstance
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.resources.RegistryLoadTask$PendingRegistration
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.EnchantCommand
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.dedicated.DedicatedServerProperties
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ServerPlayerGameMode
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.WorldLoader
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.LegacyRandomSource$LegacyPositionalRandomFactory
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.InsideBlockEffectApplier$StepBasedCollector
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.EntityStorage
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.server.level.SimulationChunkTracker
+[21:22:00] [Render thread/INFO]: Force-loading class com.mojang.brigadier.context.ContextChain
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.EntitySelector
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.codec.IdDispatchCodec
+[21:22:00] [Render thread/INFO]: Force-loading class net.minecraft.network.protocol.login.ClientboundCustomQueryPacket
+[21:22:00] [Render thread/INFO]: [smoke] mixin audit done
+[21:22:04] [Render thread/INFO]: [fusion] vanilla: 8741 files at 16x
+[21:22:04] [Render thread/INFO]: [fusion] added diamond_pickaxe.png 32x32
+[21:22:06] [Render thread/INFO]: Loaded 1585 recipes
+[21:22:06] [Render thread/INFO]: Loaded 1688 advancements
+[21:22:06] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@10d9a75e
+[21:22:06] [Render thread/INFO]: Applied 0 biome modifications to 0 of 66 new biomes in 1.136 ms
+[21:22:06] [Server thread/INFO]: Starting integrated minecraft server version 26.2
+[21:22:06] [Server thread/INFO]: Generating keypair
+[21:22:06] [Server thread/INFO]: Enforcing safe world random access
+[21:22:06] [Server thread/INFO]: [STDOUT]: Density function compilation finished in 26.88 ms
+[21:22:06] [Server thread/INFO]: Using TheSpeedyObjectFactory without Unsafe
+[21:22:07] [Server thread/INFO]: Selecting global world spawn...
+[21:22:07] [Server thread/INFO]: [STDOUT]: Density function compilation finished in 16.93 ms
+[21:22:07] [Server thread/INFO]: [STDOUT]: Density function compilation finished in 5.125 ms
+[21:22:07] [Server thread/INFO]: Loading 0 persistent chunks...
+[21:22:07] [Server thread/INFO]: Preparing spawn area: 16%
+[21:22:07] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:22:07] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:22:07] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:22:07] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:22:07] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:22:07] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:22:07] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:07] [Server thread/INFO]: Loading 0 chunks for player spawn...
+[21:22:07] [Server thread/INFO]: Preparing spawn area: 16%
+[21:22:07] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Server thread/INFO]: Preparing spawn area: 16%
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Server thread/INFO]: Preparing spawn area: 16%
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Server thread/INFO]: Time elapsed: 1751 ms
+[21:22:08] [Render thread/INFO]: Joined server with c2me:ext_render_distance_v1 support
+[21:22:08] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:08] [Server thread/INFO]: Player432[local:E:53e8abd9] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[21:22:08] [Server thread/INFO]: Player432 joined the game
+[21:22:08] [Render thread/INFO]: Started 1 worker threads
+[21:22:09] [Server thread/INFO]: Changing view distance to 5, from 10
+[21:22:09] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[21:22:09] [Render thread/INFO]: Loaded 2 advancements
+[21:22:09] [Render thread/INFO]: Joined server with c2me:ext_render_distance_v1 support
+[21:22:09] [Render thread/INFO]: Changing view distance to 5 (play stage)
+[21:22:09] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@ddc8387
+[21:22:09] [Download-2/ERROR]: Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+[21:22:09] [Render thread/INFO]: Stopping worker threads
+[21:22:09] [Render thread/INFO]: Started 1 worker threads
+[21:22:09] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[21:22:09] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[21:22:09] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[21:22:09] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[21:22:15] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[21:22:16] [Server thread/INFO]: Saving and pausing game...
+[21:22:16] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:22:16] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:22:16] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:22:17] [Server thread/INFO]: Replaced a slot on Player432 with [Diamond Sword]
+[21:22:17] [Server thread/INFO]: Player432 has made the advancement [Cover Me with Diamonds]
+[21:22:17] [Server thread/INFO]: Replaced a slot on Player432 with [Diamond Chestplate]
+[21:22:17] [Server thread/INFO]: Replaced a slot on Player432 with [Netherite Helmet]
+[21:22:17] [Server thread/INFO]: Replaced a slot on Player432 with [Netherite Leggings]
+[21:22:17] [Server thread/INFO]: Replaced a slot on Player432 with [Netherite Boots]
+[21:22:17] [Render thread/INFO]: [System] [CHAT] [Player432 head] Player432 has made the advancement [Cover Me with Diamonds]
+[21:22:17] [Render thread/INFO]: Loaded 9 advancements
+[21:22:19] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[21:22:51] [Render thread/INFO]: Glint item map: 1024x1024, 1248 items in 58 ms
+[21:23:31] [Server thread/INFO]: Player432 lost connection: Disconnected
+[21:23:31] [Server thread/INFO]: Player432 left the game
+[21:23:31] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[21:23:31] [Server thread/INFO]: Stopping server
+[21:23:31] [Server thread/INFO]: Saving players
+[21:23:31] [Server thread/INFO]: Saving worlds
+[21:23:31] [Server thread/INFO]: ServerLevel[New World]/minecraft:overworld: waiting for 2601 chunks to unload
+[21:23:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:23:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:23:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:23:32] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:23:32] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:23:32] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:23:32] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:23:32] [C2ME Storage #3/INFO]: Storage thread Thread[#69,C2ME Storage #3,5,main] stopped
+[21:23:32] [C2ME Storage #2/INFO]: Storage thread Thread[#68,C2ME Storage #2,5,main] stopped
+[21:23:32] [C2ME Storage #1/INFO]: Storage thread Thread[#67,C2ME Storage #1,5,main] stopped
+[21:23:32] [C2ME Storage #6/INFO]: Storage thread Thread[#75,C2ME Storage #6,5,main] stopped
+[21:23:32] [C2ME Storage #5/INFO]: Storage thread Thread[#74,C2ME Storage #5,5,main] stopped
+[21:23:32] [C2ME Storage #4/INFO]: Storage thread Thread[#73,C2ME Storage #4,5,main] stopped
+[21:23:32] [C2ME Storage #8/INFO]: Storage thread Thread[#77,C2ME Storage #8,5,main] stopped
+[21:23:32] [C2ME Storage #9/INFO]: Storage thread Thread[#78,C2ME Storage #9,5,main] stopped
+[21:23:32] [C2ME Storage #7/INFO]: Storage thread Thread[#76,C2ME Storage #7,5,main] stopped
+[21:23:32] [Render thread/INFO]: Stopping worker threads
+[21:23:32] [Test thread/INFO]: [smoke] done
+[21:23:32] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796073647203.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/FreedomClient/FreedomClient/versions/26.2/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 51s
+12 actionable tasks: 12 executed
