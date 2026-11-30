@@ -184,18 +184,19 @@ vec3 petalColor(int shade) {
 }
 
 // Rosa suave de base y flores cayendo en columnas de lane píxeles: cada columna a su velocidad (de 3 a 5,5 píxeles
-// por segundo), con sus flores separadas y algún hueco, moviéndose un píxel de lado a lado y dándose la vuelta de vez
-// en cuando, como al caer. Alrededor de cada flor, la base brilla un poco.
-vec3 blossom(vec2 px, float t, float lane) {
+// por segundo), con sus flores separadas entre gap y gap + spread píxeles y alguna que falta (solo hay presence de
+// cada 1), moviéndose un píxel de lado a lado y dándose la vuelta de vez en cuando, como al caer. Alrededor de cada
+// flor, la base brilla un poco.
+vec3 blossom(vec2 px, float t, float lane, float gap, float spread, float presence) {
     vec3 color = BLOSSOM_BASE * (1.0 + 0.06 * sin(t * 1.1 + (px.x + px.y) * 0.08));
     float column = floor(px.x / lane);
     float speed = 3.0 + 2.5 * hash(column * 1.7 + 3.1);
-    float period = floor(20.0 + 14.0 * hash(column * 5.3 + 1.9));
+    float period = floor(gap + spread * hash(column * 5.3 + 1.9));
     float fall = floor(t * speed + hash(column * 9.1) * period);
     float row = mod(px.y - fall + 3.0, period) - 1.0;
     float index = floor((px.y - fall + 3.0) / period);
     float id = hash(column * 13.7 + index * 3.1 + 0.5);
-    if (id >= 0.6 || row < -1.0 || row > 5.0) return color;
+    if (id >= presence || row < -1.0 || row > 5.0) return color;
     float sway = floor(1.5 * sin(t * 1.3 + index * 2.1 + column) + 0.5);
     float center = column * lane + 3.0 + floor(hash(column * 7.7 + index * 1.3) * (lane - 6.0)) + sway;
     float col = px.x - center + 2.0;
@@ -203,7 +204,8 @@ vec3 blossom(vec2 px, float t, float lane) {
     if (row < 0.0 || row > 4.0 || col < 0.0 || col > 4.0) return color * 1.15;
     if (mod(floor(t * 1.4 + id * 7.0), 2.0) > 0.5) col = 4.0 - col;
     int cell = int(row) * 5 + int(col);
-    int shade = id < 0.35 ? SAKURA[cell] : id < 0.5 ? BUD[cell] : PETAL[cell];
+    float kind = id / presence;
+    int shade = kind < 0.58 ? SAKURA[cell] : kind < 0.83 ? BUD[cell] : PETAL[cell];
     return shade == 0 ? color * 1.15 : petalColor(shade);
 }
 
@@ -231,8 +233,9 @@ void main() {
         vec3 color;
         if (mode == 2) color = stormEntity(texCoord0, glintData.y);
         else if (mode == 3) color = stormArmor(texCoord0, glintData.y);
-        else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 10.0);
-        else color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0);
+        // En los objetos, más juntas: son pequeños y las flores solo se ven donde el objeto tiene píxeles.
+        else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 13.0, 9.0, 0.75);
+        else color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6);
         fragColor = vec4(sqrt(color * ColorModulator.rgb * fade), 1.0);
         return;
     }
