@@ -22,7 +22,7 @@ echo "Jar: $jar"
 classpath="$jar"
 while IFS= read -r lib; do classpath="$classpath:$lib"; done < <(find "$HOME/.gradle/caches/modules-2" -name '*.jar' 2>/dev/null)
 
-# Una línea "?texto" lista las clases del jar que lo contienen; "Clase" muestra sus firmas; "Clase#metodo" muestra el bytecode de ese método (útil para mixins).
+# Una línea "?texto" lista las clases del jar que lo contienen; "Clase" muestra sus firmas; "Clase#metodo" muestra el bytecode de ese método (útil para mixins); "Clase =~ texto" el bytecode alrededor de ese texto.
 grep -v '^\s*\(#\|$\)' "$CLASSES_FILE" | while IFS= read -r line; do
 	echo
 	echo "==================== $line"
@@ -55,6 +55,11 @@ grep -v '^\s*\(#\|$\)' "$CLASSES_FILE" | while IFS= read -r line; do
 		unzip -l "$jar" | grep -i -- "${line#?}" | head -20 || true
 	elif [[ "$line" == @* ]]; then
 		unzip -p "$jar" "${line#@}" 2>&1 | head -40
+	elif [[ "$line" == *" =~ "* ]]; then
+		# "Clase =~ regex": las líneas del bytecode de toda la clase alrededor de donde aparece el texto.
+		class="${line%% =~ *}"
+		pattern="${line#* =~ }"
+		javap -c -p -cp "$classpath" "$class" 2>&1 | grep -n -E -B10 -A6 -- "$pattern" | head -160 || true
 	elif [[ "$line" == *" ~ "* ]]; then
 		# "Clase ~ regex": solo las firmas de la clase que encajan con la expresión.
 		class="${line%% ~ *}"

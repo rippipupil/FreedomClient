@@ -1,8 +1,2 @@
-# Clases a inspeccionar (ver probe.sh). Brillo de encantamiento en píxeles: filtro de su textura y tamaño del atlas de objetos (1.21.11).
-net.minecraft.client.renderer.rendertype.RenderTypes ~ [Gg]lint
-net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder ~ withTexture
-net.minecraft.client.renderer.rendertype.RenderTypes#lambda$static$
-net.minecraft.client.renderer.texture.TextureAtlas ~ public|LOCATION|width|height|Width|Height
-?AtlasIds
-net.minecraft.data.AtlasIds ~ public
-net.minecraft.client.renderer.Sheets ~ ATLAS|Atlas
+# Clases a inspeccionar (ver probe.sh). Con qué filtro se dibuja la textura del brillo de encantamiento (1.21.11).
+net.minecraft.client.renderer.rendertype.RenderTypes =~ GLINT|glint
