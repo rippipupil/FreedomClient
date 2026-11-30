@@ -7,6 +7,7 @@ pub mod fabric;
 pub mod http;
 pub mod java;
 pub mod launch;
+pub mod leftovers;
 pub mod minecraft;
 pub mod mods;
 pub mod official;

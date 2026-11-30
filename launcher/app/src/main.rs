@@ -5,6 +5,7 @@ use fc_core::discord::{Activity, Presence};
 use fc_core::launch::{LaunchOptions, build_command, log_file, spawn};
 use fc_core::paths::Paths;
 use fc_core::settings::{self, Account, Accounts, AfterLaunch, LaunchWith, Profile, Settings, now};
+use fc_core::leftovers::{self, Leftovers};
 use fc_core::{auth, client, mods, official, selfupdate, transfer};
 use serde::Serialize;
 use std::path::PathBuf;
@@ -470,6 +471,24 @@ fn after_launch(app: &AppHandle, settings: &Settings) -> bool {
     }
 }
 
+/// Antes de jugar: si el juego de este perfil se quedó abierto en segundo plano sin ventana (no terminó de cerrarse),
+/// se cierra, porque si no el launcher oficial dice que el juego sigue en marcha y no deja jugar. Si está abierto de
+/// verdad, con su ventana, no se abre otro.
+async fn close_leftovers(state: &AppState, profile: &Profile) -> CmdResult<()> {
+    let game_dir = state.paths.instance(&profile.id);
+    let found = tauri::async_runtime::spawn_blocking(move || leftovers::close_hidden(&game_dir)).await.unwrap_or(Leftovers::None);
+    match found {
+        Leftovers::StillOpen => Err("Minecraft is already open with this profile. Close it before playing again.".into()),
+        Leftovers::Closed(count) => {
+            eprintln!("Closed {count} Minecraft process(es) of this profile that had not finished closing");
+            // Un momento para que el launcher oficial vea que ya no está.
+            tokio::time::sleep(std::time::Duration::from_millis(800)).await;
+            Ok(())
+        }
+        Leftovers::None => Ok(()),
+    }
+}
+
 /// Launch con el launcher oficial: lo deja todo listo, abre el launcher oficial con el perfil elegido
 /// y el juego arranca con su login al darle a Jugar.
 async fn launch_official(app: &AppHandle, state: &AppState, settings: &Settings, profile: &Profile) -> CmdResult<()> {
@@ -496,6 +515,7 @@ async fn launch_official(app: &AppHandle, state: &AppState, settings: &Settings,
 async fn launch_inner(app: &AppHandle, state: &AppState, id: &str) -> CmdResult<()> {
     let settings = state.settings.lock().unwrap().clone();
     let profile = state.profile(id)?;
+    close_leftovers(state, &profile).await?;
     if settings.launch_with == LaunchWith::Official {
         return launch_official(app, state, &settings, &profile).await;
     }

@@ -129,10 +129,14 @@ public final class UpdateChecker {
 			Files.move(download, target, StandardCopyOption.REPLACE_EXISTING);
 			return;
 		}
-		// En Windows el .jar está bloqueado mientras el juego está abierto: se cambia justo después de cerrarlo.
+		// En Windows el .jar está bloqueado mientras el juego está abierto: se cambia justo después de cerrarlo. La
+		// espera es con ping (timeout falla al momento si no tiene una consola), y sin quedarse con la salida del juego.
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 			try {
-				new ProcessBuilder("cmd", "/c", "timeout /t 3 /nobreak >nul & move /y \"" + download + "\" \"" + target + "\"")
+				new ProcessBuilder("cmd", "/c", "ping -n 4 127.0.0.1 >nul & move /y \"" + download + "\" \"" + target + "\"")
+						.redirectInput(ProcessBuilder.Redirect.from(new java.io.File("NUL")))
+						.redirectOutput(ProcessBuilder.Redirect.DISCARD)
+						.redirectError(ProcessBuilder.Redirect.DISCARD)
 						.start();
 			} catch (IOException ignored) {
 			}
