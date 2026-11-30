@@ -15,7 +15,8 @@
 //      cada 7 a 10 s y a la vez en todas las piezas, un destello amarillo, dos rayos de píxeles y una onda que baja
 //      por cada pieza. Va por su cuenta, sin coincidir con los rayos de los objetos.
 //   4: Blossom en un objeto (coordenadas del atlas, y su tamaño en glintData.zw) y 5: en la armadura y en los objetos
-//      3D (cuadro de 64 píxeles). Rosa suave de base, que respira muy poco, y flores de cerezo de píxeles cayendo.
+//      3D (cuadro de 64 píxeles). Rosa suave de base con un brillo de franjas al estilo anime, y flores de cerezo de
+//      píxeles cayendo.
 // glintData.y es el tiempo en segundos. El brillo se suma elevado al cuadrado (la mezcla de Minecraft), así que los
 // efectos devuelven la raíz del color que quieren sumar.
 
@@ -183,12 +184,41 @@ vec3 petalColor(int shade) {
     return vec3(1.0, 0.92, 0.56);
 }
 
-// Rosa suave de base y flores cayendo en columnas de lane píxeles: cada columna a su velocidad (de 3 a 5,5 píxeles
-// por segundo), con sus flores separadas entre gap y gap + spread píxeles y alguna que falta (solo hay presence de
-// cada 1), moviéndose un píxel de lado a lado y dándose la vuelta de vez en cuando, como al caer. Alrededor de cada
-// flor, la base brilla un poco.
-vec3 blossom(vec2 px, float t, float lane, float gap, float spread, float presence) {
+// El brillo de encantamiento de Blossom, al estilo anime y en píxeles: el rosa suave de base y, cruzándolo en
+// diagonal cada period / speed segundos, dos franjas de bordes duros (una ancha con su borde de un tono más oscuro y
+// una fina detrás), sin degradados. Donde pasa la ancha, a veces se enciende un destello en cruz.
+const vec3 SHEEN = vec3(1.0, 0.72, 0.87);
+const vec3 SHEEN_EDGE = vec3(0.72, 0.36, 0.56);
+
+vec3 blossomSheen(vec2 px, float t, float speed, float period) {
     vec3 color = BLOSSOM_BASE * (1.0 + 0.06 * sin(t * 1.1 + (px.x + px.y) * 0.08));
+    float step = floor(t * speed);
+    float s = mod(px.x + px.y - step, period);
+    if (s >= 1.0 && s < 4.0) color = SHEEN;
+    else if (s < 1.0 || (s >= 4.0 && s < 5.0)) color = SHEEN_EDGE;
+    else if (s >= 6.0 && s < 7.0) color = SHEEN;
+    // Destellos: en cada cuadro de 16 píxeles, un punto (en algunos cuadros) que brilla cuando la franja pasa por él.
+    vec2 cell = floor(px / 16.0);
+    float lucky = hash(cell.x * 7.3 + cell.y * 19.1 + 0.4);
+    if (lucky < 0.35) {
+        vec2 star = cell * 16.0 + 3.0 + floor(vec2(hash(cell.x * 3.1 + cell.y * 5.7), hash(cell.x * 11.9 + cell.y * 2.3)) * 10.0);
+        float at = mod(star.x + star.y - step, period);
+        if (at < 5.0) {
+            vec2 d = abs(px - star);
+            if (d.x + d.y < 0.5) return vec3(1.0, 0.98, 0.95);
+            if (d.x + d.y < 1.5 && min(d.x, d.y) < 0.5) return SHEEN;
+            if (at >= 1.0 && at < 4.0 && d.x + d.y < 2.5 && min(d.x, d.y) < 0.5) return SHEEN_EDGE;
+        }
+    }
+    return color;
+}
+
+// Encima, flores cayendo en columnas de lane píxeles: cada columna a su velocidad (de 3 a 5,5 píxeles por segundo),
+// con sus flores separadas entre gap y gap + spread píxeles y alguna que falta (solo hay presence de cada 1),
+// moviéndose un píxel de lado a lado y dándose la vuelta de vez en cuando, como al caer. Alrededor de cada flor, lo de
+// debajo brilla un poco.
+vec3 blossom(vec2 px, float t, float lane, float gap, float spread, float presence, float speedSheen, float periodSheen) {
+    vec3 color = blossomSheen(px, t, speedSheen, periodSheen);
     float column = floor(px.x / lane);
     float speed = 3.0 + 2.5 * hash(column * 1.7 + 3.1);
     float period = floor(gap + spread * hash(column * 5.3 + 1.9));
@@ -234,8 +264,8 @@ void main() {
         if (mode == 2) color = stormEntity(texCoord0, glintData.y);
         else if (mode == 3) color = stormArmor(texCoord0, glintData.y);
         // En los objetos, más juntas: son pequeños y las flores solo se ven donde el objeto tiene píxeles.
-        else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 13.0, 9.0, 0.75);
-        else color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6);
+        else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 13.0, 9.0, 0.75, 12.0, 32.0);
+        else color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6, 14.0, 40.0);
         fragColor = vec4(sqrt(color * ColorModulator.rgb * fade), 1.0);
         return;
     }
