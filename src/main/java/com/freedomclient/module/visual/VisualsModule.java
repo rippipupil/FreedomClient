@@ -31,7 +31,8 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 	private final ModeSetting weather = add(new ModeSetting("Weather", "Weather you see.", "Server", "Server", "Clear", "Rain", "Thunder"));
 	private final BooleanSetting itemPhysics = add(new BooleanSetting("Item physics", "Dropped items lie flat on the ground instead of floating and spinning.", true));
 	private final ModeSetting glint = add(new ModeSetting("Glint color",
-			"Color or effect of the enchantment glint. Blossom: pink flowers growing up through the item. Night: a clean dark glint with stars. "
+			"Color or effect of the enchantment glint. Blossom: cherry flowers that bud, bloom and fall apart into rising petals. "
+					+ "Night: a violet night sky with twinkling stars and a shooting star. "
 					+ "Aurora, Frost, Ember and Storm move in their own way too. Preview them all in Packs → Enchant effects.", "Vanilla",
 			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green", "Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"));
 

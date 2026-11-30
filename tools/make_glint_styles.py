@@ -1,4 +1,6 @@
-"""Genera los efectos de encantamiento con estilo (mod Visuals): Blossom, Night, Aurora, Frost, Ember y Storm.
+"""Genera los efectos de encantamiento con estilo (mod Visuals): Aurora, Frost, Ember y Storm.
+
+Blossom y Night son animados (una serie de fotogramas) y se generan con tools/glint_frames/render.js.
 
 Uso: python3 tools/make_glint_styles.py [carpeta-de-vista-previa]   (requiere Pillow)
 
@@ -97,84 +99,6 @@ def masked(details, mask_fn, floor=0.0):
     return Image.composite(details, black, m)
 
 
-def petal_polygon(cx, cy, angle, length, width, notch=True, steps=28):
-    """Pétalo de flor de cerezo: óvalo alargado hacia fuera con una muesca en la punta."""
-    shape = []
-    ca, sa = math.cos(angle), math.sin(angle)
-    for i in range(steps + 1):
-        t = i / steps * 2 * math.pi
-        along = length * (0.5 - 0.5 * math.cos(t))
-        across = width * 0.5 * math.sin(t)
-        if notch and abs(t - math.pi) < 0.35:
-            along -= length * 0.16 * (1 - abs(t - math.pi) / 0.35)
-        shape.append((cx + along * ca - across * sa, cy + along * sa + across * ca))
-    return shape
-
-
-# ---------------------------------------------------------------- Blossom
-
-BLOSSOM_BANDS = [(0.25, 0.16, 1.0), (0.75, 0.11, 0.7)]
-
-
-def blossom():
-    """Barrido rosa claro que sube y, donde pasa la luz, flores de cerezo que brotan."""
-    image = sweep((255, 120, 190), (255, 225, 240), BLOSSOM_BANDS, wave=0.03)
-    rnd = random.Random(11)
-    flowers = Image.new("RGB", (BIG, BIG))
-    d = ImageDraw.Draw(flowers)
-    petal, inner, center = (255, 120, 190), (255, 185, 220), (255, 230, 170)
-    for k in range(9):
-        x = (k + 0.5) * BIG / 9 + rnd.uniform(-4, 4) * SS
-        # Las flores van dentro de las bandas: aparecen cuando pasa la luz.
-        band = BLOSSOM_BANDS[k % 2]
-        y = (band[0] + rnd.uniform(-0.6, 0.6) * band[1]) * BIG
-        size = rnd.uniform(7, 10) * SS if k % 2 == 0 else rnd.uniform(5, 7) * SS
-        rot = rnd.uniform(0, math.pi)
-
-        def draw(px, py, size=size, rot=rot):
-            for i in range(5):
-                d.polygon(petal_polygon(px, py, rot + i * 2 * math.pi / 5, size, size * 0.62), fill=petal)
-            for i in range(5):
-                d.polygon(petal_polygon(px, py, rot + i * 2 * math.pi / 5, size * 0.42, size * 0.3, False), fill=inner)
-            cr = size * 0.14
-            d.ellipse([px - cr, py - cr, px + cr, py + cr], fill=center)
-        wrapped(draw, x, y % BIG, size)
-    for _ in range(14):
-        x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        a = rnd.uniform(0, 2 * math.pi)
-        length = rnd.uniform(2.5, 4) * SS
-        wrapped(lambda px, py: d.polygon(petal_polygon(px, py, a, length, length * 0.6), fill=(255, 170, 215)), x, y, length)
-    flowers = masked(flowers, light_mask(BLOSSOM_BANDS, 0.03), floor=0.15)
-    return ImageChops.add(image, shrink(flowers))
-
-
-# ---------------------------------------------------------------- Night
-
-NIGHT_BANDS = [(0.3, 0.18, 1.0), (0.8, 0.11, 0.7)]
-
-
-def night():
-    """Barrido violeta oscuro y limpio, con el borde lila y alguna estrella pequeña."""
-    image = sweep((115, 70, 240), (205, 180, 255), NIGHT_BANDS, ambient=0.3)
-    rnd = random.Random(23)
-    stars = Image.new("RGB", (BIG, BIG))
-    d = ImageDraw.Draw(stars)
-    for i in range(16):
-        x, y = rnd.uniform(0, BIG), rnd.uniform(0, BIG)
-        r = (1.2 if i < 5 else rnd.uniform(0.6, 0.9)) * SS
-        big = i < 5
-
-        def star(px, py, r=r, big=big):
-            d.ellipse([px - r, py - r, px + r, py + r], fill=(240, 235, 255))
-            if big:
-                for ax, ay in ((1, 0), (0, 1)):
-                    d.polygon([(px - ax * r * 4, py - ay * r * 4), (px + ay * r * 0.45, py + ax * r * 0.45),
-                               (px + ax * r * 4, py + ay * r * 4), (px - ay * r * 0.45, py - ax * r * 0.45)], fill=(240, 235, 255))
-        wrapped(star, x, y, r * 5)
-    stars = masked(stars, light_mask(NIGHT_BANDS), floor=0.35)
-    return ImageChops.add(image, shrink(stars))
-
-
 # ---------------------------------------------------------------- Aurora
 
 def aurora():
@@ -260,7 +184,7 @@ def storm():
     return ImageChops.add(image, shrink(bolts))
 
 
-STYLES = {"blossom": blossom, "night": night, "aurora": aurora, "frost": frost, "ember": ember, "storm": storm}
+STYLES = {"aurora": aurora, "frost": frost, "ember": ember, "storm": storm}
 
 
 def main():

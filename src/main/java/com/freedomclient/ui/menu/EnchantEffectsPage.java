@@ -52,9 +52,9 @@ public class EnchantEffectsPage implements MenuPage {
 
 	private static final List<Style> EFFECTS = List.of(
 			new Style("Vanilla", "Default", "Minecraft's own purple glint.", 0xFF8DB6FF, 0xFFCFE0FF, 0xFFB98CFF, Particles.NONE),
-			new Style("Blossom", "Blossom", "Pink cherry flowers bloom through your gear as a soft pink light rises.", 0xFFFFB6DA, 0xFF4A1238,
+			new Style("Blossom", "Blossom", "Cherry flowers bud, bloom and fall apart into rising petals.", 0xFFFFB6DA, 0xFF4A1238,
 					0xFFFF8CC8, Particles.PETALS),
-			new Style("Night", "Night", "A clean, dark violet sweep with tiny stars.", 0xFF1C1544, 0xFF040309, 0xFFA890FF, Particles.STARS),
+			new Style("Night", "Night", "A violet night sky with twinkling stars and a shooting star.", 0xFF1C1544, 0xFF040309, 0xFFA890FF, Particles.STARS),
 			new Style("Aurora", "Aurora", "Green, cyan and violet waves that drift and glow.", 0xFF0E4A4E, 0xFF170C30, 0xFF6CFFD0,
 					Particles.AURORA),
 			new Style("Frost", "Frost", "Icy blue light falling down, with sparkles of frost.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
