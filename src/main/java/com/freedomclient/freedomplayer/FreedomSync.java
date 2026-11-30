@@ -1,6 +1,7 @@
 package com.freedomclient.freedomplayer;
 
 import com.freedomclient.FreedomClient;
+import com.freedomclient.util.ChildProcesses;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -52,6 +53,8 @@ public final class FreedomSync {
 
 	private Thread worker;
 	private Process process;
+	/** El juego se está cerrando: ya no se vuelve a arrancar Syncthing (el bucle lo haría al verlo cerrado). */
+	private volatile boolean stopped;
 	private SyncthingApi api;
 
 	public FreedomSync(Path root, ClientLibrary clientLibrary) {
@@ -61,6 +64,9 @@ public final class FreedomSync {
 		this.library = root.resolve("biblioteca");
 		this.linkFile = root.resolve("vinculo.json");
 		this.clientLibrary = clientLibrary;
+		// Al cerrar el juego, pase lo que pase, Syncthing también (si se quedara abierto, el launcher oficial creería
+		// que el juego sigue en marcha).
+		Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown, "FreedomClient Sync shutdown"));
 		loadLink();
 	}
 
@@ -132,17 +138,18 @@ public final class FreedomSync {
 		if (phase == Phase.WAITING) phase = linked() ? (connected ? Phase.SYNCED : Phase.SYNCING) : Phase.OFF;
 	}
 
-	/** Al cerrar el juego. */
+	/** Al cerrar el juego: cierra Syncthing y lo que haya abierto él, y no deja que se vuelva a arrancar. */
 	public synchronized void shutdown() {
+		stopped = true;
 		if (worker != null) worker.interrupt();
 		worker = null;
-		if (process != null) process.destroy();
+		ChildProcesses.killTree(process);
 		process = null;
 		api = null;
 	}
 
 	private void ensureWorker() {
-		if (worker != null && worker.isAlive()) return;
+		if (stopped || (worker != null && worker.isAlive())) return;
 		worker = new Thread(this::run, "FreedomClient Sync");
 		worker.setDaemon(true);
 		worker.start();
@@ -180,9 +187,12 @@ public final class FreedomSync {
 
 	/** Syncthing en marcha (solo en 127.0.0.1, con una clave nueva cada vez) y el QR con su id. */
 	private void start() throws Exception {
+		if (stopped) throw new InterruptedException("closing");
 		if (api != null && api.ping()) return;
 		phase = Phase.DOWNLOADING;
 		Path exe = SyncthingBinary.ensure(home, progress -> download = progress);
+		// Uno de antes que no se cerró (de otra vez que se jugó) tendría la carpeta ocupada.
+		ChildProcesses.killLeftovers(exe);
 		phase = Phase.STARTING;
 		Files.createDirectories(home);
 		Files.createDirectories(music);
@@ -199,7 +209,13 @@ public final class FreedomSync {
 		builder.environment().putAll(Map.of("STNODEFAULTFOLDER", "1", "STNOUPGRADE", "1"));
 		Process started = builder.start();
 		process = started;
-		Runtime.getRuntime().addShutdownHook(new Thread(started::destroy));
+		ChildProcesses.closeWithGame(started);
+		if (stopped) {
+			// Se empezó a cerrar el juego mientras arrancaba.
+			ChildProcesses.killTree(started);
+			process = null;
+			throw new InterruptedException("closing");
+		}
 		SyncthingApi candidate = new SyncthingApi("http://127.0.0.1:" + port, key);
 		for (int i = 0; i < 60; i++) {
 			if (candidate.ping()) {
