@@ -474,13 +474,19 @@ fn after_launch(app: &AppHandle, settings: &Settings) -> bool {
 /// Antes de jugar: si un juego de FreedomClient (de cualquier perfil) o su Syncthing se quedó abierto en segundo plano
 /// sin ventana (no terminó de cerrarse), se cierra, porque si no el launcher oficial dice que el juego sigue en marcha y
 /// no deja jugar. Si hay uno abierto de verdad, con su ventana, no se abre otro.
-async fn close_leftovers(state: &AppState, _profile: &Profile) -> CmdResult<()> {
+async fn close_leftovers(app: &AppHandle, state: &AppState) -> CmdResult<()> {
     let game_dir = state.paths.instances();
     let found = tauri::async_runtime::spawn_blocking(move || leftovers::close_hidden(&game_dir)).await.unwrap_or(Leftovers::None);
     match found {
         Leftovers::StillOpen => Err("Minecraft is already open. Close it before playing again.".into()),
-        Leftovers::Closed(count) => {
-            eprintln!("Closed {count} Minecraft process(es) of this profile that had not finished closing");
+        Leftovers::Closed(names) => {
+            // Se dice qué era, para saber si fue el juego o el Syncthing de FreedomPlayer del cliente.
+            let mut kinds = names.clone();
+            kinds.sort();
+            kinds.dedup();
+            let message = format!("Closed what was left open from the last game: {}", kinds.join(", "));
+            eprintln!("{message} ({} process(es))", names.len());
+            let _ = app.emit("notice", message);
             // Un momento para que el launcher oficial vea que ya no está.
             tokio::time::sleep(std::time::Duration::from_millis(800)).await;
             Ok(())
@@ -515,7 +521,7 @@ async fn launch_official(app: &AppHandle, state: &AppState, settings: &Settings,
 async fn launch_inner(app: &AppHandle, state: &AppState, id: &str) -> CmdResult<()> {
     let settings = state.settings.lock().unwrap().clone();
     let profile = state.profile(id)?;
-    close_leftovers(state, &profile).await?;
+    close_leftovers(app, state).await?;
     if settings.launch_with == LaunchWith::Official {
         return launch_official(app, state, &settings, &profile).await;
     }

@@ -10,8 +10,8 @@ use std::path::Path;
 pub enum Leftovers {
     /// Nada abierto.
     None,
-    /// Se cerraron tantos juegos que se habían quedado sin ventana.
-    Closed(usize),
+    /// Se cerró lo que se había quedado abierto: qué era cada cosa ("Minecraft" o "Syncthing").
+    Closed(Vec<String>),
     /// El juego está abierto de verdad (con su ventana): no se toca.
     StillOpen,
 }
@@ -105,13 +105,16 @@ mod windows {
             None => Leftovers::StillOpen,
             Some(pids) if pids.is_empty() => Leftovers::None,
             Some(pids) => {
+                let mut names = Vec::new();
                 for pid in &pids {
                     let _ = Command::new("taskkill")
                         .args(["/PID", &pid.to_string(), "/T", "/F"])
                         .creation_flags(CREATE_NO_WINDOW)
                         .output();
+                    let java = processes.iter().any(|p| p.pid == *pid && p.java);
+                    names.push(if java { "Minecraft" } else { "Syncthing" }.to_string());
                 }
-                Leftovers::Closed(pids.len())
+                Leftovers::Closed(names)
             }
         }
     }

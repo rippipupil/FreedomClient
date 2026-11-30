@@ -150,6 +150,8 @@
     renderLaunch();
   });
 
+  // Avisos del launcher (por ejemplo, que cerró un juego que se había quedado abierto).
+  listen("notice", ({ payload }) => toast(String(payload)));
   listen("progress", ({ payload }) => {
     if (!busy) return;
     const { stage, done, total } = payload;
