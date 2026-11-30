@@ -57,7 +57,7 @@ public class EnchantEffectsPage implements MenuPage {
 			new Style("Night", "Night", "A violet night sky with twinkling stars and a shooting star.", 0xFF1C1544, 0xFF040309, 0xFFA890FF, Particles.STARS),
 			new Style("Aurora", "Aurora", "A curtain of green, cyan and violet light that never goes dark.", 0xFF0E4A4E, 0xFF170C30, 0xFF6CFFD0,
 					Particles.AURORA),
-			new Style("Frost", "Frost", "Frost crystals grow over your gear, sparkle and melt away.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
+			new Style("Frost", "Frost", "Pixel snowflakes drifting down over icy cyan, with soft avalanches sliding down your gear.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
 					Particles.FLAKES),
 			new Style("Ember", "Ember", "Flames climb up from the base of each piece, flicker and fall back.", 0xFFFF9B42, 0xFF350804, 0xFFFFA347, Particles.SPARKS),
 			new Style("Storm", "Storm", "Soft blue glow; storm clouds circle your items throwing lightning, and your armor gets struck now and then.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,

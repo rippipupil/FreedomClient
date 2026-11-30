@@ -124,12 +124,13 @@ public class Smoke262Test implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_armor");
 				context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-				if (style.equals("Blossom")) {
-					// De cerca: las flores cayendo por la espada y por la armadura.
+				if (style.equals("Blossom") || style.equals("Frost")) {
+					// De cerca: las flores o los copos cayendo por la espada y por la armadura.
+					String name = style.toLowerCase(java.util.Locale.ROOT);
 					context.runOnClient(client -> client.gui.setScreen(new BigItemScreen(client.player.getMainHandItem())));
 					for (int i = 0; i < 6; i++) {
 						context.waitTicks(12);
-						context.takeScreenshot("262_glint_blossom_item_" + i);
+						context.takeScreenshot("262_glint_" + name + "_item_" + i);
 					}
 					context.runOnClient(client -> {
 						FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
@@ -138,7 +139,7 @@ public class Smoke262Test implements FabricClientGameTest {
 					});
 					for (int i = 0; i < 4; i++) {
 						context.waitTicks(20);
-						context.takeScreenshot("262_glint_blossom_armor_" + i);
+						context.takeScreenshot("262_glint_" + name + "_armor_" + i);
 					}
 					context.runOnClient(client -> client.gui.setScreen(null));
 				}

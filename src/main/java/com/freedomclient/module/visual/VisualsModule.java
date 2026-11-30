@@ -33,7 +33,7 @@ public class VisualsModule extends Module implements com.freedomclient.module.Li
 	private final ModeSetting glint = add(new ModeSetting("Glint color",
 			"Color or effect of the enchantment glint. Blossom: a soft pink glow with pixel cherry blossoms falling across your gear. "
 					+ "Night: a violet night sky with twinkling stars and a shooting star. "
-					+ "Aurora: a curtain of light that never goes dark. Frost: crystals that grow and melt. Ember: fire climbing up each piece. "
+					+ "Aurora: a curtain of light that never goes dark. Frost: pixel snowflakes falling over icy cyan with soft avalanches. Ember: fire climbing up each piece. "
 					+ "Storm: storm clouds circling the outline of your items, throwing lightning along it. Preview them all in Packs → Enchant effects.", "Vanilla",
 			"Vanilla", "Red", "Gold", "Sky", "Pink", "White", "Purple", "Green", "Blossom", "Night", "Aurora", "Frost", "Ember", "Storm"));
 

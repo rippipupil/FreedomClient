@@ -17,6 +17,8 @@
 //   4: Blossom en un objeto (coordenadas del atlas, y su tamaño en glintData.zw) y 5: en la armadura y en los objetos
 //      3D (cuadro de 64 píxeles). Rosa suave de base con un brillo de franjas al estilo anime, y flores de cerezo de
 //      píxeles cayendo.
+//   6: Frost en un objeto y 7: en la armadura y en los objetos 3D (igual que Blossom). Azul cian con avalanchas suaves
+//      que bajan por cada pieza, y copos de nieve de píxeles cayendo.
 // glintData.y es el tiempo en segundos. El brillo se suma elevado al cuadrado (la mezcla de Minecraft), así que los
 // efectos devuelven la raíz del color que quieren sumar.
 
@@ -213,30 +215,106 @@ vec3 blossomSheen(vec2 px, float t, float speed, float period) {
     return color;
 }
 
-// Encima, flores cayendo en columnas de lane píxeles: cada columna a su velocidad (de 3 a 5,5 píxeles por segundo),
-// con sus flores separadas entre gap y gap + spread píxeles y alguna que falta (solo hay presence de cada 1),
-// moviéndose un píxel de lado a lado y dándose la vuelta de vez en cuando, como al caer. Alrededor de cada flor, lo de
-// debajo brilla un poco.
-vec3 blossom(vec2 px, float t, float lane, float gap, float spread, float presence, float speedSheen, float periodSheen) {
-    vec3 color = blossomSheen(px, t, speedSheen, periodSheen);
+// Lo que cae (flores, copos): en columnas de lane píxeles, cada una a su velocidad (de slow a slow + range píxeles
+// por segundo), con sus dibujos de 5 × 5 separados entre gap y gap + spread píxeles y alguno que falta (solo hay
+// presence de cada 1), moviéndose un píxel de lado a lado. Devuelve la fila y la columna dentro del dibujo, un número
+// de 0 a 1 de ese dibujo y 2 si el píxel está dentro del dibujo, 1 en su borde de alrededor o 0 si no hay nada.
+vec4 falling(vec2 px, float t, float lane, float gap, float spread, float presence, float slow, float range, float swaySpeed) {
     float column = floor(px.x / lane);
-    float speed = 3.0 + 2.5 * hash(column * 1.7 + 3.1);
+    float speed = slow + range * hash(column * 1.7 + 3.1);
     float period = floor(gap + spread * hash(column * 5.3 + 1.9));
     float fall = floor(t * speed + hash(column * 9.1) * period);
     float row = mod(px.y - fall + 3.0, period) - 1.0;
     float index = floor((px.y - fall + 3.0) / period);
     float id = hash(column * 13.7 + index * 3.1 + 0.5);
-    if (id >= presence || row < -1.0 || row > 5.0) return color;
-    float sway = floor(1.5 * sin(t * 1.3 + index * 2.1 + column) + 0.5);
+    if (id >= presence || row < -1.0 || row > 5.0) return vec4(0.0);
+    float sway = floor(1.5 * sin(t * swaySpeed + index * 2.1 + column) + 0.5);
     float center = column * lane + 3.0 + floor(hash(column * 7.7 + index * 1.3) * (lane - 6.0)) + sway;
     float col = px.x - center + 2.0;
-    if (col < -1.0 || col > 5.0) return color;
-    if (row < 0.0 || row > 4.0 || col < 0.0 || col > 4.0) return color * 1.15;
-    if (mod(floor(t * 1.4 + id * 7.0), 2.0) > 0.5) col = 4.0 - col;
-    int cell = int(row) * 5 + int(col);
-    float kind = id / presence;
-    int shade = kind < 0.58 ? SAKURA[cell] : kind < 0.83 ? BUD[cell] : PETAL[cell];
+    if (col < -1.0 || col > 5.0) return vec4(0.0);
+    bool inside = row >= 0.0 && row <= 4.0 && col >= 0.0 && col <= 4.0;
+    return vec4(row, col, id / presence, inside ? 2.0 : 1.0);
+}
+
+// Encima del brillo, flores cayendo (de 3 a 5,5 píxeles por segundo) que se dan la vuelta de vez en cuando, como al
+// caer. Alrededor de cada flor, lo de debajo brilla un poco.
+vec3 blossom(vec2 px, float t, float lane, float gap, float spread, float presence, float speedSheen, float periodSheen) {
+    vec3 color = blossomSheen(px, t, speedSheen, periodSheen);
+    vec4 f = falling(px, t, lane, gap, spread, presence, 3.0, 2.5, 1.3);
+    if (f.w < 0.5) return color;
+    if (f.w < 1.5) return color * 1.15;
+    float col = mod(floor(t * 1.4 + f.z * 7.0), 2.0) > 0.5 ? 4.0 - f.y : f.y;
+    int cell = int(f.x) * 5 + int(col);
+    int shade = f.z < 0.58 ? SAKURA[cell] : f.z < 0.83 ? BUD[cell] : PETAL[cell];
     return shade == 0 ? color * 1.15 : petalColor(shade);
+}
+
+// ---------------------------------------------------------------- Frost: nieve
+// Azul cian de base; cada 4,5 s, a la vez en todas las piezas, una avalancha suave: un cian más claro que baja por cada
+// pieza (franjas de 16 píxeles) con el frente irregular y una estela que se apaga. Encima, copos de nieve de píxeles
+// (blancos con la sombra cian abajo a la derecha) cayendo despacio, con un borde cian oscuro para que destaquen.
+const vec3 FROST_BASE = vec3(0.09, 0.32, 0.45);
+const vec3 SLIDE = vec3(0.26, 0.58, 0.74);
+const vec3 SLIDE_SOFT = vec3(0.17, 0.45, 0.60);
+const vec3 FLAKE_EDGE = vec3(0.03, 0.13, 0.20);
+
+// Copo grande de ocho puntas, copo pequeño y punto: 1 blanco, 2 claro, 3 cian, 4 el centro.
+const int FLAKE[25] = int[25](
+    1, 0, 1, 0, 2,
+    0, 1, 1, 2, 0,
+    1, 1, 4, 2, 3,
+    0, 2, 2, 3, 0,
+    2, 0, 3, 0, 3);
+const int FLAKE_SMALL[25] = int[25](
+    0, 0, 0, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 1, 4, 2, 0,
+    0, 0, 2, 0, 0,
+    0, 0, 0, 0, 0);
+const int FLAKE_DOT[25] = int[25](
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
+    0, 0, 4, 0, 0,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0);
+
+vec3 snowColor(int shade) {
+    if (shade == 2) return vec3(0.80, 0.95, 1.0);
+    if (shade == 3) return vec3(0.45, 0.78, 0.95);
+    return vec3(1.0);
+}
+
+int flakeShade(float row, float col, float kind) {
+    if (row < 0.0 || row > 4.0 || col < 0.0 || col > 4.0) return 0;
+    int cell = int(row) * 5 + int(col);
+    return kind < 0.5 ? FLAKE[cell] : kind < 0.8 ? FLAKE_SMALL[cell] : FLAKE_DOT[cell];
+}
+
+vec3 frostAvalanche(vec2 px, float t) {
+    float period = 4.5;
+    float age = mod(t, period);
+    if (age > 2.6) return FROST_BASE;
+    float y16 = mod(px.y, 16.0) / 16.0;
+    float ragged = 0.2 * hash(floor(px.x / 2.0) * 3.7 + floor(t / period) * 1.3);
+    float behind = age / 1.8 * 1.35 - ragged - y16;
+    if (behind < 0.0) return FROST_BASE;
+    float k = exp(-behind / 0.32) * (1.0 - smoothstep(1.8, 2.6, age));
+    float dither = mod(px.x + 2.0 * px.y, 4.0) / 4.0;
+    if (k > 0.62) return SLIDE;
+    if (k > 0.22 + 0.2 * dither) return SLIDE_SOFT;
+    return FROST_BASE;
+}
+
+vec3 frost(vec2 px, float t, float lane, float gap, float spread, float presence) {
+    vec3 color = frostAvalanche(px, t);
+    vec4 f = falling(px, t, lane, gap, spread, presence, 1.8, 1.6, 0.9);
+    if (f.w < 0.5) return color;
+    int shade = flakeShade(f.x, f.y, f.z);
+    if (shade != 0) return snowColor(shade);
+    // Borde oscuro: los píxeles de al lado de un copo.
+    if (flakeShade(f.x - 1.0, f.y, f.z) != 0 || flakeShade(f.x + 1.0, f.y, f.z) != 0
+            || flakeShade(f.x, f.y - 1.0, f.z) != 0 || flakeShade(f.x, f.y + 1.0, f.z) != 0) return FLAKE_EDGE;
+    return color;
 }
 
 vec3 stormEntity(vec2 uv, float t) {
@@ -259,13 +337,15 @@ void main() {
         fragColor = vec4(sqrt(color * fade), 1.0);
         return;
     }
-    if (mode >= 2 && mode <= 5) {
+    if (mode >= 2 && mode <= 7) {
         vec3 color;
         if (mode == 2) color = stormEntity(texCoord0, glintData.y);
         else if (mode == 3) color = stormArmor(texCoord0, glintData.y);
         // En los objetos, más juntas: son pequeños y las flores solo se ven donde el objeto tiene píxeles.
         else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 13.0, 9.0, 0.75, 12.0, 32.0);
-        else color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6, 14.0, 40.0);
+        else if (mode == 5) color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6, 14.0, 40.0);
+        else if (mode == 6) color = frost(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 12.0, 8.0, 0.75);
+        else color = frost(floor(fract(texCoord0) * 64.0), glintData.y, 11.0, 16.0, 12.0, 0.65);
         fragColor = vec4(sqrt(color * ColorModulator.rgb * fade), 1.0);
         return;
     }

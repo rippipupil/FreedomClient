@@ -347,6 +347,7 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor_later");
 			if (style.equals("Storm")) closeup(context, "storm", 12, 6, 12, 18);
 			if (style.equals("Blossom")) closeup(context, "blossom", 6, 12, 4, 20);
+			if (style.equals("Frost")) closeup(context, "frost", 6, 12, 4, 20);
 		}
 		enchantEffects(context);
 		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));
