@@ -1,0 +1,215 @@
+Jar: .gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-6c1f373ab1/1.21.11-loom.mappings.1_21_11.layered+hash.2198-v2/minecraft-merged-6c1f373ab1-1.21.11-loom.mappings.1_21_11.layered+hash.2198-v2.jar
+
+==================== ?shaders/core/glint
+      528  2026-11-30 15:47   assets/minecraft/shaders/core/glint.vsh
+      647  2026-11-30 15:47   assets/minecraft/shaders/core/glint.fsh
+
+==================== @assets/minecraft/shaders/core/glint.vsh
+#version 330
+
+#moj_import <minecraft:fog.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+#moj_import <minecraft:projection.glsl>
+
+in vec3 Position;
+in vec2 UV0;
+
+out float sphericalVertexDistance;
+out float cylindricalVertexDistance;
+out vec2 texCoord0;
+
+void main() {
+    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+
+    sphericalVertexDistance = fog_spherical_distance(Position);
+    cylindricalVertexDistance = fog_cylindrical_distance(Position);
+    texCoord0 = (TextureMat * vec4(UV0, 0.0, 1.0)).xy;
+}
+
+==================== @assets/minecraft/shaders/core/glint.fsh
+#version 330
+
+#moj_import <minecraft:fog.glsl>
+#moj_import <minecraft:globals.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+
+uniform sampler2D Sampler0;
+
+in float sphericalVertexDistance;
+in float cylindricalVertexDistance;
+in vec2 texCoord0;
+
+out vec4 fragColor;
+
+void main() {
+    vec4 color = texture(Sampler0, texCoord0) * ColorModulator;
+    if (color.a < 0.1) {
+        discard;
+    }
+    float fade = (1.0f - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd)) * GlintAlpha;
+    fragColor = vec4(color.rgb * fade, color.a);
+}
+
+==================== ?shaders/include/
+        0  2026-11-30 15:47   assets/minecraft/shaders/include/
+      299  2026-11-30 15:47   assets/minecraft/shaders/include/projection.glsl
+      148  2026-11-30 15:47   assets/minecraft/shaders/include/matrix.glsl
+      813  2026-11-30 15:47   assets/minecraft/shaders/include/light.glsl
+      203  2026-11-30 15:47   assets/minecraft/shaders/include/globals.glsl
+     1561  2026-11-30 15:47   assets/minecraft/shaders/include/fog.glsl
+      151  2026-11-30 15:47   assets/minecraft/shaders/include/dynamictransforms.glsl
+      153  2026-11-30 15:47   assets/minecraft/shaders/include/chunksection.glsl
+      173  2026-11-30 15:47   assets/minecraft/shaders/include/animation_sprite.glsl
+
+==================== @assets/minecraft/shaders/include/dynamictransforms.glsl
+#version 330
+
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
+
+==================== @assets/minecraft/shaders/include/globals.glsl
+#version 330
+
+layout(std140) uniform Globals {
+    ivec3 CameraBlockPos;
+    vec3 CameraOffset;
+    vec2 ScreenSize;
+    float GlintAlpha;
+    float GameTime;
+    int MenuBlurRadius;
+    int UseRgss;
+};
+
+==================== @assets/minecraft/shaders/include/fog.glsl
+#version 330
+
+layout(std140) uniform Fog {
+    vec4 FogColor;
+    float FogEnvironmentalStart;
+    float FogEnvironmentalEnd;
+    float FogRenderDistanceStart;
+    float FogRenderDistanceEnd;
+    float FogSkyEnd;
+    float FogCloudsEnd;
+};
+
+float linear_fog_value(float vertexDistance, float fogStart, float fogEnd) {
+    if (vertexDistance <= fogStart) {
+        return 0.0;
+    } else if (vertexDistance >= fogEnd) {
+        return 1.0;
+    }
+
+    return (vertexDistance - fogStart) / (fogEnd - fogStart);
+}
+
+float total_fog_value(float sphericalVertexDistance, float cylindricalVertexDistance, float environmentalStart, float environmantalEnd, float renderDistanceStart, float renderDistanceEnd) {
+    return max(linear_fog_value(sphericalVertexDistance, environmentalStart, environmantalEnd), linear_fog_value(cylindricalVertexDistance, renderDistanceStart, renderDistanceEnd));
+}
+
+vec4 apply_fog(vec4 inColor, float sphericalVertexDistance, float cylindricalVertexDistance, float environmentalStart, float environmantalEnd, float renderDistanceStart, float renderDistanceEnd, vec4 fogColor) {
+    float fogValue = total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, environmentalStart, environmantalEnd, renderDistanceStart, renderDistanceEnd);
+    return vec4(mix(inColor.rgb, fogColor.rgb, fogValue * fogColor.a), inColor.a);
+}
+
+float fog_spherical_distance(vec3 pos) {
+    return length(pos);
+}
+
+float fog_cylindrical_distance(vec3 pos) {
+    float distXZ = length(pos.xz);
+    float distY = abs(pos.y);
+    return max(distXZ, distY);
+}
+
+==================== net.minecraft.client.renderer.RenderPipelines =~ core/glint
+1315-    2638: iconst_1
+1316-    2639: getstatic     #209                // Field FOG_SNIPPET:Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+1317-    2642: aastore
+1318-    2643: dup
+1319-    2644: iconst_2
+1320-    2645: getstatic     #213                // Field GLOBALS_SNIPPET:Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+1321-    2648: aastore
+1322-    2649: invokestatic  #185                // Method com/mojang/blaze3d/pipeline/RenderPipeline.builder:([Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;
+1323-    2652: ldc_w         #581                // String pipeline/glint
+1324-    2655: invokevirtual #393                // Method com/mojang/blaze3d/pipeline/RenderPipeline$Builder.withLocation:(Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;
+1325:    2658: ldc_w         #583                // String core/glint
+1326-    2661: invokevirtual #250                // Method com/mojang/blaze3d/pipeline/RenderPipeline$Builder.withVertexShader:(Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;
+1327:    2664: ldc_w         #583                // String core/glint
+1328-    2667: invokevirtual #253                // Method com/mojang/blaze3d/pipeline/RenderPipeline$Builder.withFragmentShader:(Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;
+1329-    2670: ldc           #221                // String Sampler0
+1330-    2672: invokevirtual #225                // Method com/mojang/blaze3d/pipeline/RenderPipeline$Builder.withSampler:(Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;
+1331-    2675: iconst_0
+1332-    2676: invokevirtual #342                // Method com/mojang/blaze3d/pipeline/RenderPipeline$Builder.withDepthWrite:(Z)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;
+1333-    2679: iconst_0
+
+==================== net.minecraft.client.renderer.texture.SpriteContents ~ public|isTransparent|width|height|name
+Compiled from "SpriteContents.java"
+public class net.minecraft.client.renderer.texture.SpriteContents implements net.minecraft.client.renderer.texture.Stitcher$Entry,java.lang.AutoCloseable {
+  public static final int UBO_SIZE;
+  final net.minecraft.resources.Identifier name;
+  final int width;
+  final int height;
+  public net.minecraft.client.renderer.texture.SpriteContents(net.minecraft.resources.Identifier, net.minecraft.client.resources.metadata.animation.FrameSize, com.mojang.blaze3d.platform.NativeImage);
+  public net.minecraft.client.renderer.texture.SpriteContents(net.minecraft.resources.Identifier, net.minecraft.client.resources.metadata.animation.FrameSize, com.mojang.blaze3d.platform.NativeImage, java.util.Optional<net.minecraft.client.resources.metadata.animation.AnimationMetadataSection>, java.util.List<net.minecraft.server.packs.metadata.MetadataSectionType$WithValue<?>>, java.util.Optional<net.minecraft.client.resources.metadata.texture.TextureMetadataSection>);
+  public void increaseMipLevel(int);
+  public boolean isAnimated();
+  public int width();
+  public int height();
+  public net.minecraft.resources.Identifier name();
+  public java.util.stream.IntStream getUniqueFrames();
+  public net.minecraft.client.renderer.texture.SpriteContents$AnimationState createAnimationState(com.mojang.blaze3d.buffers.GpuBufferSlice, int);
+  public <T> java.util.Optional<T> getAdditionalMetadata(net.minecraft.server.packs.metadata.MetadataSectionType<T>);
+  public void close();
+  public java.lang.String toString();
+  public boolean isTransparent(int, int, int);
+  public void uploadFirstFrame(com.mojang.blaze3d.textures.GpuTexture, int);
+
+==================== net.minecraft.client.renderer.texture.TextureAtlasSprite ~ public
+Compiled from "TextureAtlasSprite.java"
+public class net.minecraft.client.renderer.texture.TextureAtlasSprite implements java.lang.AutoCloseable {
+  public int getX();
+  public int getY();
+  public float getU0();
+  public float getU1();
+  public net.minecraft.client.renderer.texture.SpriteContents contents();
+  public net.minecraft.client.renderer.texture.SpriteContents$AnimationState createAnimationState(com.mojang.blaze3d.buffers.GpuBufferSlice, int);
+  public float getU(float);
+  public float getV0();
+  public float getV1();
+  public float getV(float);
+  public net.minecraft.resources.Identifier atlasLocation();
+  public java.lang.String toString();
+  public void uploadFirstFrame(com.mojang.blaze3d.textures.GpuTexture, int);
+  public com.mojang.blaze3d.vertex.VertexConsumer wrap(com.mojang.blaze3d.vertex.VertexConsumer);
+  public void uploadSpriteUbo(java.nio.ByteBuffer, int, int, int, int, int);
+  public void close();
+
+==================== net.minecraft.client.renderer.texture.TextureAtlas ~ Map|texturesByName|sprites|upload
+Compiled from "TextureAtlas.java"
+public class net.minecraft.client.renderer.texture.TextureAtlas extends net.minecraft.client.renderer.texture.AbstractTexture implements net.minecraft.client.renderer.texture.Dumpable,net.minecraft.client.renderer.texture.TickableTexture,net.fabricmc.fabric.api.renderer.v1.sprite.FabricSpriteAtlasTexture {
+  private java.util.List<net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites;
+  private java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureAtlasSprite> texturesByName;
+  public void upload(net.minecraft.client.renderer.texture.SpriteLoader$Preparations);
+  private void uploadInitialContents();
+  private static void dumpSpriteNames(java.nio.file.Path, java.lang.String, java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureAtlasSprite>);
+  private void uploadAnimationFrames();
+
+==================== net.minecraft.client.renderer.texture.SpriteLoader$Preparations ~ public
+Compiled from "SpriteLoader.java"
+public final class net.minecraft.client.renderer.texture.SpriteLoader$Preparations extends java.lang.Record implements net.fabricmc.fabric.api.renderer.v1.sprite.FabricStitchResult {
+  public net.minecraft.client.renderer.texture.SpriteLoader$Preparations(int, int, int, net.minecraft.client.renderer.texture.TextureAtlasSprite, java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureAtlasSprite>, java.util.concurrent.CompletableFuture<java.lang.Void>);
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.Identifier);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int width();
+  public int height();
+  public int mipLevel();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite missing();
+  public java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureAtlasSprite> regions();
+  public java.util.concurrent.CompletableFuture<java.lang.Void> readyForUpload();
