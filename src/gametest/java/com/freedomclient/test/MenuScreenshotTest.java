@@ -370,6 +370,17 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(6);
 			context.takeScreenshot("glint_storm_item_" + i);
 		}
+		// La armadura en grande (página de efectos) durante 10,8 s: sus descargas son cada 7 a 10 s, en todas las piezas.
+		FreedomMenuScreen[] menu = new FreedomMenuScreen[1];
+		context.setScreen(() -> {
+			menu[0] = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			return menu[0];
+		});
+		context.runOnClient(client -> menu[0].packsPage().openEffects());
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(18);
+			context.takeScreenshot("glint_storm_armor_" + i);
+		}
 		context.setScreen(() -> null);
 	}
 

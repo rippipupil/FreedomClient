@@ -131,6 +131,16 @@ public class Smoke262Test implements FabricClientGameTest {
 						context.waitTicks(6);
 						context.takeScreenshot("262_glint_storm_item_" + i);
 					}
+					// La armadura en grande durante 10,8 s, para pillar una de sus descargas (cada 7 a 10 s).
+					context.runOnClient(client -> {
+						FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+						client.gui.setScreen(menu);
+						menu.packsPage().openEffects();
+					});
+					for (int i = 0; i < 12; i++) {
+						context.waitTicks(18);
+						context.takeScreenshot("262_glint_storm_armor_" + i);
+					}
 					context.runOnClient(client -> client.gui.setScreen(null));
 				}
 			}

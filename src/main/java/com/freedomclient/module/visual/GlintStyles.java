@@ -36,8 +36,9 @@ public final class GlintStyles {
 	 * @param vy        píxeles por segundo hacia arriba
 	 * @param frames    cuántos fotogramas tiene
 	 * @param perSecond fotogramas por segundo
-	 * @param outline   si en los objetos sigue su contorno (lo dibuja el shader del brillo con GlintItemMap) en vez de
-	 *                  poner los fotogramas encima
+	 * @param outline   si lo dibuja el shader del brillo: en los objetos siguiendo su contorno (con GlintItemMap) y en
+	 *                  la armadura con sus descargas a la vez en todas las piezas. Los fotogramas quedan para cuando el
+	 *                  shader no es el de FreedomClient (Iris).
 	 */
 	private record Effect(double vx, double vy, int frames, double perSecond, boolean outline) {
 		Effect(double vx, double vy, int frames, double perSecond) {
@@ -52,6 +53,7 @@ public final class GlintStyles {
 	 */
 	private static final float MODE_STORM_ITEM = 1.0F;
 	private static final float MODE_STORM_ENTITY = 2.0F;
+	private static final float MODE_STORM_ARMOR = 3.0F;
 
 	private static final Map<String, Effect> EFFECTS = Map.of(
 			// Flores de cerezo que brotan, se abren y se deshacen en pétalos, con una franja de luz que sube (4,8 s).
@@ -161,6 +163,13 @@ public final class GlintStyles {
 		Effect effect = EFFECTS.get(style);
 		if (effect == null) return null;
 		double seconds = seconds();
+		if (vanillaScale < 0.3F && effect.outline() && !IRIS) {
+			// Armadura: el shader la dibuja con las coordenadas de su textura en un cuadro de 64 píxeles.
+			Matrix4f matrix = new Matrix4f().scale(1.0F, 0.5F, 1.0F);
+			matrix.m20(MODE_STORM_ARMOR);
+			matrix.m21((float) (seconds % 3600.0));
+			return matrix;
+		}
 		if (vanillaScale >= 0.3F && outlineMap(style) != null) {
 			// Contorno: en los objetos, las coordenadas del atlas tal cual (el mapa es del mismo tamaño); en los objetos 3D
 			// (escudo, tridente), que no están en el atlas, solo el brillo de dentro, a la escala de su textura.

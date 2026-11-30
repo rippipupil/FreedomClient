@@ -11,6 +11,9 @@
 //      el píxel; azul, un número de cada objeto. Dos nubes dan vueltas por el contorno y sueltan rayos que lo
 //      recorren de una a otra; el interior es azul eléctrico y con cada rayo se vuelve amarillo en una onda suave.
 //   2: Storm en un objeto 3D (escudo, tridente), que no está en el atlas: solo el interior.
+//   3: Storm en la armadura (coordenadas de su textura de 64 × 32 en un cuadro de 64 píxeles): azul suave y plano y,
+//      cada 7 a 10 s y a la vez en todas las piezas, un destello amarillo, dos rayos de píxeles y una onda que baja
+//      por cada pieza. Va por su cuenta, sin coincidir con los rayos de los objetos.
 // glintData.y es el tiempo en segundos. El brillo se suma elevado al cuadrado (la mezcla de Minecraft), así que los
 // efectos devuelven la raíz del color que quieren sumar.
 
@@ -24,6 +27,8 @@ flat in vec4 glintData;
 out vec4 fragColor;
 
 const vec3 STORM_BLUE = vec3(0.10, 0.36, 1.0);
+// El brillo de siempre de Storm: un azul suave y plano por todo el objeto o la pieza.
+const vec3 STORM_BASE = vec3(0.07, 0.18, 0.48);
 const vec3 STORM_YELLOW = vec3(1.0, 0.84, 0.30);
 const vec3 BOLT = vec3(1.0, 0.92, 0.36);
 const vec3 BOLT_HEAD = vec3(1.0, 1.0, 0.85);
@@ -42,23 +47,27 @@ float around(float a, float b) {
     return min(d, 1.0 - d);
 }
 
-// La última descarga: segundos desde que empezó y su número. Una cada 2,8 s, movida hasta 0,9 s al azar.
-vec2 lastStrike(float t, float seed) {
-    float period = 2.8;
+// La última descarga: segundos desde que empezó y su número. Una cada period segundos, movida hasta jitter al azar.
+vec2 strikeEvery(float t, float seed, float period, float jitter) {
     float k = floor(t / period + seed);
-    float start = (k - seed) * period + hash(k * 7.13 + seed * 31.0) * 0.9;
+    float start = (k - seed) * period + hash(k * 7.13 + seed * 31.0) * jitter;
     if (t < start) {
         k -= 1.0;
-        start = (k - seed) * period + hash(k * 7.13 + seed * 31.0) * 0.9;
+        start = (k - seed) * period + hash(k * 7.13 + seed * 31.0) * jitter;
     }
     return vec2(t - start, k);
+}
+
+// En los objetos: una cada 2,8 s, movida hasta 0,9 s, y cada objeto a su ritmo.
+vec2 lastStrike(float t, float seed) {
+    return strikeEvery(t, seed, 2.8, 0.9);
 }
 
 // Interior: azul eléctrico que respira. Con cada rayo, un destello amarillo y luego una franja amarilla que recorre
 // el objeto del borde hacia dentro, y su eco, mientras el azul se apaga un poco y vuelve. Tres tonos limpios (azul,
 // ámbar y amarillo) en vez de mezclar azul con amarillo, que pasaría por gris.
 vec3 stormInside(float depth, float t, float age) {
-    vec3 blue = STORM_BLUE * (0.34 + 0.16 * (1.0 - depth) + 0.06 * sin(t * 2.2 + depth * 4.0));
+    vec3 blue = STORM_BASE * (1.0 + 0.05 * sin(t * 1.6));
     if (age >= 1.8) return blue;
     float glow = 1.0 - smoothstep(0.2, 1.4, age);
     float flash = age < 0.15 ? 1.0 : 0.0;
@@ -83,7 +92,7 @@ vec3 stormItem(vec4 map, float t) {
     float cloud = 1.0 - smoothstep(0.0, 0.1, min(around(s, c1), around(s, c2)));
     // Bordes irregulares, como bolas de humo.
     cloud += (hash(floor(s * 255.0) * 1.7 + floor(t * 3.0)) - 0.5) * 0.3;
-    vec3 color = vec3(0.0);
+    vec3 color = STORM_BASE * 0.8;
     if (cloud > 0.7) color = vec3(0.62, 0.63, 0.68);
     else if (cloud > 0.4) color = vec3(0.40, 0.41, 0.45);
     else if (cloud > 0.15) color = vec3(0.22, 0.22, 0.25);
@@ -101,6 +110,41 @@ vec3 stormItem(vec4 map, float t) {
             color = (head - along < 0.03 ? BOLT_HEAD : BOLT) * flicker;
         }
     }
+    return color;
+}
+
+// Columna del rayo i de la descarga k en la fila y de la armadura: un zigzag de píxeles de arriba abajo.
+float boltX(float y, float k, float i) {
+    return floor(hash(k * 3.7 + i * 11.0) * 64.0) + floor(2.5 * sin(y * 0.7 + k + i) + 1.5 * sin(y * 1.9 + i * 2.0) + 0.5);
+}
+
+// Armadura: azul plano con un grano muy suave y, con cada descarga (las mismas en todas las piezas), un destello,
+// dos rayos de píxeles de arriba abajo y una onda amarilla que baja por cada pieza (franjas de 16 píxeles, que en la
+// textura de la armadura son la cabeza y el cuerpo, brazos y piernas), y su eco.
+vec3 stormArmor(vec2 uv, float t) {
+    vec2 px = floor(fract(uv) * 64.0);
+    vec3 color = STORM_BASE * (0.93 + 0.07 * hash(px.x * 3.1 + px.y * 17.3));
+    vec2 strike = strikeEvery(t, 0.37, 7.0, 3.0);
+    float age = strike.x;
+    if (age >= 1.6) return color;
+    if (age < 0.12) return vec3(1.0, 0.94, 0.62);
+    if (age < 0.42) {
+        for (int i = 0; i < 2; i++) {
+            float fi = float(i);
+            // El rayo en esta fila y en la de encima; se pinta todo lo que hay entre los dos para que no tenga huecos.
+            float x = boltX(px.y, strike.y, fi);
+            float above = boltX(px.y - 1.0, strike.y, fi);
+            float d = max(0.0, max(min(x, above) - px.x, px.x - max(x, above)));
+            if (d < 0.5) return (fract(age * 23.0) < 0.5 ? BOLT_HEAD : BOLT);
+            if (d < 1.5) return STORM_YELLOW * vec3(0.52, 0.40, 0.22);
+        }
+    }
+    float y16 = mod(px.y, 16.0) / 16.0;
+    float p = age / 0.6;
+    float wave = max(exp(-pow((y16 - p) / 0.12, 2.0)), 0.5 * exp(-pow((y16 - (p - 0.5)) / 0.12, 2.0)));
+    float y = wave * (1.0 - smoothstep(0.2, 1.5, age)) * 1.3;
+    if (y > 0.6) return STORM_YELLOW * 0.95;
+    if (y > 0.28) return STORM_YELLOW * vec3(0.52, 0.40, 0.22);
     return color;
 }
 
@@ -124,8 +168,8 @@ void main() {
         fragColor = vec4(sqrt(color * fade), 1.0);
         return;
     }
-    if (mode == 2) {
-        vec3 color = stormEntity(texCoord0, glintData.y) * ColorModulator.rgb;
+    if (mode == 2 || mode == 3) {
+        vec3 color = (mode == 2 ? stormEntity(texCoord0, glintData.y) : stormArmor(texCoord0, glintData.y)) * ColorModulator.rgb;
         fragColor = vec4(sqrt(color * fade), 1.0);
         return;
     }
