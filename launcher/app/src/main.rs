@@ -471,14 +471,14 @@ fn after_launch(app: &AppHandle, settings: &Settings) -> bool {
     }
 }
 
-/// Antes de jugar: si el juego de este perfil se quedó abierto en segundo plano sin ventana (no terminó de cerrarse),
-/// se cierra, porque si no el launcher oficial dice que el juego sigue en marcha y no deja jugar. Si está abierto de
-/// verdad, con su ventana, no se abre otro.
-async fn close_leftovers(state: &AppState, profile: &Profile) -> CmdResult<()> {
-    let game_dir = state.paths.instance(&profile.id);
+/// Antes de jugar: si un juego de FreedomClient (de cualquier perfil) o su Syncthing se quedó abierto en segundo plano
+/// sin ventana (no terminó de cerrarse), se cierra, porque si no el launcher oficial dice que el juego sigue en marcha y
+/// no deja jugar. Si hay uno abierto de verdad, con su ventana, no se abre otro.
+async fn close_leftovers(state: &AppState, _profile: &Profile) -> CmdResult<()> {
+    let game_dir = state.paths.instances();
     let found = tauri::async_runtime::spawn_blocking(move || leftovers::close_hidden(&game_dir)).await.unwrap_or(Leftovers::None);
     match found {
-        Leftovers::StillOpen => Err("Minecraft is already open with this profile. Close it before playing again.".into()),
+        Leftovers::StillOpen => Err("Minecraft is already open. Close it before playing again.".into()),
         Leftovers::Closed(count) => {
             eprintln!("Closed {count} Minecraft process(es) of this profile that had not finished closing");
             // Un momento para que el launcher oficial vea que ya no está.

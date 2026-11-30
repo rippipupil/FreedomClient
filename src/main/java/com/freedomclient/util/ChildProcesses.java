@@ -40,11 +40,18 @@ public final class ChildProcesses {
 		}
 	}
 
-	/** Cierra el proceso y todos los que haya abierto él. */
+	/**
+	 * Cierra el proceso y todos los que haya abierto él: primero se apuntan sus hijos, luego se cierra él (para que no
+	 * abra otro mientras) y después los hijos, y se mira otra vez por si quedaba alguno.
+	 */
 	public static void killTree(Process process) {
 		if (process == null) return;
-		process.descendants().forEach(ProcessHandle::destroyForcibly);
+		java.util.List<ProcessHandle> children = process.descendants().toList();
 		process.destroyForcibly();
+		children.forEach(ProcessHandle::destroyForcibly);
+		process.descendants().forEach(ProcessHandle::destroyForcibly);
+		FreedomClient.LOGGER.info("Closed {} (pid {}) and {} process(es) it had opened", process.info().command().orElse("a helper program"),
+				process.pid(), children.size());
 	}
 
 	/** Cierra los procesos que siguen abiertos de ese programa (por ejemplo, de una vez anterior que no se cerró). */
