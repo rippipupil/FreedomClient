@@ -345,7 +345,8 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor");
 			context.waitTicks(15);
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor_later");
-			if (style.equals("Storm")) stormCloseup(context);
+			if (style.equals("Storm")) closeup(context, "storm", 12, 6, 12, 18);
+			if (style.equals("Blossom")) closeup(context, "blossom", 6, 12, 4, 20);
 		}
 		enchantEffects(context);
 		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));
@@ -360,26 +361,26 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Storm en los objetos, de cerca: la espada encantada en grande (y la barra de abajo) durante 3,6 s, para pillar
-	 * por lo menos un rayo recorriendo el contorno.
+	 * Un efecto de cerca: la espada encantada en grande y luego tu jugador con la armadura en la página de efectos,
+	 * con varias capturas seguidas (en Storm, 3,6 s de espada para pillar un rayo por el contorno y 10,8 s de armadura,
+	 * que tiene una descarga cada 7 a 10 s; en Blossom, las flores cayendo).
 	 */
-	private static void stormCloseup(ClientGameTestContext context) {
+	private static void closeup(ClientGameTestContext context, String name, int itemShots, int itemGap, int armorShots, int armorGap) {
 		context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 		context.setScreen(() -> new BigItemScreen(net.minecraft.client.Minecraft.getInstance().player.getMainHandItem()));
-		for (int i = 0; i < 12; i++) {
-			context.waitTicks(6);
-			context.takeScreenshot("glint_storm_item_" + i);
+		for (int i = 0; i < itemShots; i++) {
+			context.waitTicks(itemGap);
+			context.takeScreenshot("glint_" + name + "_item_" + i);
 		}
-		// La armadura en grande (página de efectos) durante 10,8 s: sus descargas son cada 7 a 10 s, en todas las piezas.
 		FreedomMenuScreen[] menu = new FreedomMenuScreen[1];
 		context.setScreen(() -> {
 			menu[0] = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
 			return menu[0];
 		});
 		context.runOnClient(client -> menu[0].packsPage().openEffects());
-		for (int i = 0; i < 12; i++) {
-			context.waitTicks(18);
-			context.takeScreenshot("glint_storm_armor_" + i);
+		for (int i = 0; i < armorShots; i++) {
+			context.waitTicks(armorGap);
+			context.takeScreenshot("glint_" + name + "_armor_" + i);
 		}
 		context.setScreen(() -> null);
 	}

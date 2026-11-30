@@ -124,6 +124,24 @@ public class Smoke262Test implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_armor");
 				context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+				if (style.equals("Blossom")) {
+					// De cerca: las flores cayendo por la espada y por la armadura.
+					context.runOnClient(client -> client.gui.setScreen(new BigItemScreen(client.player.getMainHandItem())));
+					for (int i = 0; i < 6; i++) {
+						context.waitTicks(12);
+						context.takeScreenshot("262_glint_blossom_item_" + i);
+					}
+					context.runOnClient(client -> {
+						FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+						client.gui.setScreen(menu);
+						menu.packsPage().openEffects();
+					});
+					for (int i = 0; i < 4; i++) {
+						context.waitTicks(20);
+						context.takeScreenshot("262_glint_blossom_armor_" + i);
+					}
+					context.runOnClient(client -> client.gui.setScreen(null));
+				}
 				if (style.equals("Storm")) {
 					// De cerca, en un objeto: la espada en grande durante 3,6 s para pillar algún rayo por el contorno.
 					context.runOnClient(client -> client.gui.setScreen(new BigItemScreen(client.player.getMainHandItem())));

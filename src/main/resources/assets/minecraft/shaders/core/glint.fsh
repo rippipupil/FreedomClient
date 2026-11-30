@@ -14,6 +14,8 @@
 //   3: Storm en la armadura (coordenadas de su textura de 64 × 32 en un cuadro de 64 píxeles): azul suave y plano y,
 //      cada 7 a 10 s y a la vez en todas las piezas, un destello amarillo, dos rayos de píxeles y una onda que baja
 //      por cada pieza. Va por su cuenta, sin coincidir con los rayos de los objetos.
+//   4: Blossom en un objeto (coordenadas del atlas, y su tamaño en glintData.zw) y 5: en la armadura y en los objetos
+//      3D (cuadro de 64 píxeles). Rosa suave de base, que respira muy poco, y flores de cerezo de píxeles cayendo.
 // glintData.y es el tiempo en segundos. El brillo se suma elevado al cuadrado (la mezcla de Minecraft), así que los
 // efectos devuelven la raíz del color que quieren sumar.
 
@@ -148,6 +150,63 @@ vec3 stormArmor(vec2 uv, float t) {
     return color;
 }
 
+// ---------------------------------------------------------------- Blossom
+const vec3 BLOSSOM_BASE = vec3(0.36, 0.13, 0.26);
+
+// Flor de cerezo de 5 × 5 con luz de arriba a la izquierda: 1 pétalo claro, 2 claro de dentro, 3 medio, 4 medio de
+// dentro, 5 sombra, 6 el centro amarillo. Un capullo de flor cerrada y un pétalo suelto, también de 5 × 5.
+const int SAKURA[25] = int[25](
+    0, 0, 1, 0, 0,
+    1, 1, 2, 3, 3,
+    0, 2, 6, 4, 0,
+    0, 3, 4, 5, 0,
+    3, 0, 0, 0, 5);
+const int BUD[25] = int[25](
+    0, 0, 0, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 1, 6, 3, 0,
+    0, 0, 3, 5, 0,
+    0, 0, 0, 0, 0);
+const int PETAL[25] = int[25](
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
+    0, 0, 1, 3, 0,
+    0, 0, 0, 5, 0,
+    0, 0, 0, 0, 0);
+
+vec3 petalColor(int shade) {
+    if (shade == 1) return vec3(1.0, 0.76, 0.88);
+    if (shade == 2) return vec3(1.0, 0.86, 0.93);
+    if (shade == 3) return vec3(0.95, 0.50, 0.72);
+    if (shade == 4) return vec3(0.98, 0.62, 0.80);
+    if (shade == 5) return vec3(0.68, 0.28, 0.48);
+    return vec3(1.0, 0.92, 0.56);
+}
+
+// Rosa suave de base y flores cayendo en columnas de lane píxeles: cada columna a su velocidad (de 3 a 5,5 píxeles
+// por segundo), con sus flores separadas y algún hueco, moviéndose un píxel de lado a lado y dándose la vuelta de vez
+// en cuando, como al caer. Alrededor de cada flor, la base brilla un poco.
+vec3 blossom(vec2 px, float t, float lane) {
+    vec3 color = BLOSSOM_BASE * (1.0 + 0.06 * sin(t * 1.1 + (px.x + px.y) * 0.08));
+    float column = floor(px.x / lane);
+    float speed = 3.0 + 2.5 * hash(column * 1.7 + 3.1);
+    float period = floor(20.0 + 14.0 * hash(column * 5.3 + 1.9));
+    float fall = floor(t * speed + hash(column * 9.1) * period);
+    float row = mod(px.y - fall + 3.0, period) - 1.0;
+    float index = floor((px.y - fall + 3.0) / period);
+    float id = hash(column * 13.7 + index * 3.1 + 0.5);
+    if (id >= 0.6 || row < -1.0 || row > 5.0) return color;
+    float sway = floor(1.5 * sin(t * 1.3 + index * 2.1 + column) + 0.5);
+    float center = column * lane + 3.0 + floor(hash(column * 7.7 + index * 1.3) * (lane - 6.0)) + sway;
+    float col = px.x - center + 2.0;
+    if (col < -1.0 || col > 5.0) return color;
+    if (row < 0.0 || row > 4.0 || col < 0.0 || col > 4.0) return color * 1.15;
+    if (mod(floor(t * 1.4 + id * 7.0), 2.0) > 0.5) col = 4.0 - col;
+    int cell = int(row) * 5 + int(col);
+    int shade = id < 0.35 ? SAKURA[cell] : id < 0.5 ? BUD[cell] : PETAL[cell];
+    return shade == 0 ? color * 1.15 : petalColor(shade);
+}
+
 vec3 stormEntity(vec2 uv, float t) {
     vec2 px = floor(fract(uv) * 64.0);
     vec2 strike = lastStrike(t, 0.0);
@@ -168,9 +227,13 @@ void main() {
         fragColor = vec4(sqrt(color * fade), 1.0);
         return;
     }
-    if (mode == 2 || mode == 3) {
-        vec3 color = (mode == 2 ? stormEntity(texCoord0, glintData.y) : stormArmor(texCoord0, glintData.y)) * ColorModulator.rgb;
-        fragColor = vec4(sqrt(color * fade), 1.0);
+    if (mode >= 2 && mode <= 5) {
+        vec3 color;
+        if (mode == 2) color = stormEntity(texCoord0, glintData.y);
+        else if (mode == 3) color = stormArmor(texCoord0, glintData.y);
+        else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 10.0);
+        else color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0);
+        fragColor = vec4(sqrt(color * ColorModulator.rgb * fade), 1.0);
         return;
     }
 

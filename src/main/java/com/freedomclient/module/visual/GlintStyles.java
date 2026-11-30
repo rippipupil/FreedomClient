@@ -36,28 +36,35 @@ public final class GlintStyles {
 	 * @param vy        píxeles por segundo hacia arriba
 	 * @param frames    cuántos fotogramas tiene
 	 * @param perSecond fotogramas por segundo
-	 * @param outline   si lo dibuja el shader del brillo: en los objetos siguiendo su contorno (con GlintItemMap) y en
-	 *                  la armadura con sus descargas a la vez en todas las piezas. Los fotogramas quedan para cuando el
-	 *                  shader no es el de FreedomClient (Iris).
+	 * @param shader    si lo dibuja el shader del brillo en vez de poner los fotogramas encima (los fotogramas quedan
+	 *                  para cuando el shader no es el de FreedomClient, con Iris), o null
 	 */
-	private record Effect(double vx, double vy, int frames, double perSecond, boolean outline) {
+	private record Effect(double vx, double vy, int frames, double perSecond, Shader shader) {
 		Effect(double vx, double vy, int frames, double perSecond) {
-			this(vx, vy, frames, perSecond, false);
+			this(vx, vy, frames, perSecond, null);
 		}
 	}
 
 	/**
-	 * Modos del shader del brillo (assets/minecraft/shaders/core/glint.fsh), que van en la tercera columna de la matriz
-	 * de la textura (Minecraft no la usa: multiplica una coordenada que siempre es 0) junto con el tiempo en segundos.
+	 * Modos del shader del brillo (assets/minecraft/shaders/core/glint.fsh) de un efecto en los objetos, en los objetos
+	 * 3D (escudo, tridente) y en la armadura. Van en la tercera columna de la matriz de la textura (Minecraft no la usa:
+	 * multiplica una coordenada que siempre es 0) junto con el tiempo en segundos y, en los objetos, el tamaño del atlas.
 	 * 0 es el brillo normal de Minecraft.
+	 *
+	 * @param needsMap si en los objetos lee el mapa del contorno (GlintItemMap) en vez de la textura del brillo
 	 */
-	private static final float MODE_STORM_ITEM = 1.0F;
-	private static final float MODE_STORM_ENTITY = 2.0F;
-	private static final float MODE_STORM_ARMOR = 3.0F;
+	private record Shader(float item, float entity, float armor, boolean needsMap) {
+	}
+
+	/** Storm: nubes y rayos por el contorno de los objetos (1), solo el interior en los 3D (2) y la armadura (3). */
+	private static final Shader STORM = new Shader(1.0F, 2.0F, 3.0F, true);
+	/** Blossom: flores de cerezo de píxeles cayendo por los objetos (4) y por la armadura y los objetos 3D (5). */
+	private static final Shader BLOSSOM = new Shader(4.0F, 5.0F, 5.0F, false);
 
 	private static final Map<String, Effect> EFFECTS = Map.of(
-			// Flores de cerezo que brotan, se abren y se deshacen en pétalos, con una franja de luz que sube (4,8 s).
-			"Blossom", new Effect(0.0, 0.0, 48, 10.0),
+			// Rosa suave de base y flores de cerezo de píxeles cayendo por las piezas (en el shader). Los fotogramas, de
+			// flores que brotan y se deshacen, son para cuando no está el shader.
+			"Blossom", new Effect(0.0, 0.0, 48, 10.0, BLOSSOM),
 			// Cielo nocturno que se desliza un píxel por segundo de lado y uno cada dos hacia arriba, con una estrella
 			// fugaz al principio de cada vuelta (3,2 s).
 			"Night", new Effect(1.0, 0.5, 32, 10.0),
@@ -70,7 +77,7 @@ public final class GlintStyles {
 			"Ember", new Effect(0.0, 0.0, 24, 12.0),
 			// Nubes de tormenta que se desplazan un píxel por segundo, con cuatro descargas en 4 s. En los objetos, dos
 			// nubes que dan vueltas por el contorno y sueltan rayos que lo recorren, con el interior azul eléctrico.
-			"Storm", new Effect(1.0, 0.0, 40, 10.0, true));
+			"Storm", new Effect(1.0, 0.0, 40, 10.0, STORM));
 
 	private static final Identifier VANILLA_ITEM = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
 	private static final Identifier VANILLA_ARMOR = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_armor.png");
@@ -143,7 +150,7 @@ public final class GlintStyles {
 	 */
 	private static Identifier outlineMap(String style) {
 		Effect effect = EFFECTS.get(style);
-		if (effect == null || !effect.outline() || IRIS) return null;
+		if (effect == null || effect.shader() == null || !effect.shader().needsMap() || IRIS) return null;
 		return GlintItemMap.texture();
 	}
 
@@ -163,20 +170,22 @@ public final class GlintStyles {
 		Effect effect = EFFECTS.get(style);
 		if (effect == null) return null;
 		double seconds = seconds();
-		if (vanillaScale < 0.3F && effect.outline() && !IRIS) {
-			// Armadura: el shader la dibuja con las coordenadas de su textura en un cuadro de 64 píxeles.
-			Matrix4f matrix = new Matrix4f().scale(1.0F, 0.5F, 1.0F);
-			matrix.m20(MODE_STORM_ARMOR);
-			matrix.m21((float) (seconds % 3600.0));
-			return matrix;
-		}
-		if (vanillaScale >= 0.3F && outlineMap(style) != null) {
-			// Contorno: en los objetos, las coordenadas del atlas tal cual (el mapa es del mismo tamaño); en los objetos 3D
-			// (escudo, tridente), que no están en el atlas, solo el brillo de dentro, a la escala de su textura.
-			Matrix4f matrix = new Matrix4f();
-			matrix.m20(vanillaScale >= 1.0F ? MODE_STORM_ITEM : MODE_STORM_ENTITY);
-			matrix.m21((float) (seconds % 3600.0));
-			return matrix;
+		Shader shader = IRIS ? null : effect.shader();
+		if (shader != null) {
+			float time = (float) (seconds % 3600.0);
+			if (vanillaScale < 0.3F) {
+				// Armadura: las coordenadas de su textura de 64 × 32 en un cuadro de 64 píxeles.
+				return shaderMatrix(new Matrix4f().scale(1.0F, 0.5F, 1.0F), shader.armor(), time, 0, 0);
+			}
+			if (vanillaScale < 1.0F) {
+				// Objetos 3D (escudo, tridente): las coordenadas de su propia textura, que no está en el atlas.
+				return shaderMatrix(new Matrix4f(), shader.entity(), time, 0, 0);
+			}
+			if (!shader.needsMap() || outlineMap(style) != null) {
+				// Objetos: las coordenadas del atlas tal cual, con su tamaño para saber en qué píxel se está.
+				int[] atlas = itemAtlasSize();
+				return shaderMatrix(new Matrix4f(), shader.item(), time, atlas[0], atlas[1]);
+			}
 		}
 		float x = (float) (Math.floorMod((long) Math.floor(effect.vx() * seconds), TEXTURE_SIZE)) / TEXTURE_SIZE;
 		float y = (float) (Math.floorMod((long) Math.floor(effect.vy() * seconds), TEXTURE_SIZE)) / TEXTURE_SIZE;
@@ -194,6 +203,11 @@ public final class GlintStyles {
 			sy = 0.5F;
 		}
 		return new Matrix4f().translation(x, y, 0.0F).scale(sx, sy, 1.0F);
+	}
+
+	/** La matriz con el modo del shader, el tiempo y el tamaño del atlas en la tercera columna (ver Shader). */
+	private static Matrix4f shaderMatrix(Matrix4f matrix, float mode, float time, int width, int height) {
+		return matrix.m20(mode).m21(time).m22(width).m23(height);
 	}
 
 	/** Ancho y alto en píxeles del atlas de los objetos (1024 si todavía no está). */
