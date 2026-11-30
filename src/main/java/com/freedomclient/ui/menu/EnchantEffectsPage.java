@@ -60,7 +60,7 @@ public class EnchantEffectsPage implements MenuPage {
 			new Style("Frost", "Frost", "Frost crystals grow over your gear, sparkle and melt away.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
 					Particles.FLAKES),
 			new Style("Ember", "Ember", "Flames climb up from the base of each piece, flicker and fall back.", 0xFFFF9B42, 0xFF350804, 0xFFFFA347, Particles.SPARKS),
-			new Style("Storm", "Storm", "Dark storm clouds lit by sudden lightning strikes.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,
+			new Style("Storm", "Storm", "Storm clouds circle your items' outline throwing lightning, over electric blue.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,
 					Particles.BOLTS));
 
 	private static final List<Style> COLORS = List.of(

@@ -345,6 +345,7 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor");
 			context.waitTicks(15);
 			context.takeScreenshot("glint_" + style.toLowerCase(Locale.ROOT) + "_armor_later");
+			if (style.equals("Storm")) stormCloseup(context);
 		}
 		enchantEffects(context);
 		context.runOnClient(client -> setMode(FreedomClient.getModuleManager().get(VisualsModule.class), "Glint color", "Vanilla"));
@@ -356,6 +357,46 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 		singleplayer.getServer().runCommand("item replace entity @a armor.legs with iron_leggings");
 		singleplayer.getServer().runCommand("item replace entity @a armor.feet with golden_boots");
 		context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+	}
+
+	/**
+	 * Storm en los objetos, de cerca: la espada encantada en grande (y la barra de abajo) durante 3,6 s, para pillar
+	 * por lo menos un rayo recorriendo el contorno.
+	 */
+	private static void stormCloseup(ClientGameTestContext context) {
+		context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		context.setScreen(() -> new BigItemScreen(net.minecraft.client.Minecraft.getInstance().player.getMainHandItem()));
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(6);
+			context.takeScreenshot("glint_storm_item_" + i);
+		}
+		context.setScreen(() -> null);
+	}
+
+	/** Un objeto en grande en el centro de la pantalla, para ver de cerca su brillo. */
+	private static final class BigItemScreen extends net.minecraft.client.gui.screens.Screen {
+		private final net.minecraft.world.item.ItemStack stack;
+
+		BigItemScreen(net.minecraft.world.item.ItemStack stack) {
+			super(net.minecraft.network.chat.Component.literal("Item"));
+			this.stack = stack;
+		}
+
+		@Override
+		public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+			graphics.fill(0, 0, width, height, 0xFF1E2028);
+			float scale = Math.min(width, height) / 16.0F * 0.8F;
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(width / 2.0F - 8.0F * scale, height / 2.0F - 8.0F * scale);
+			graphics.pose().scale(scale, scale);
+			graphics.renderItem(stack, 0, 0);
+			graphics.pose().popMatrix();
+		}
+
+		@Override
+		public boolean isPauseScreen() {
+			return false;
+		}
 	}
 
 	/** Packs → Enchant effects: la entrada de la lista, el elegido, probar otros al pasar el ratón y elegir otro. */

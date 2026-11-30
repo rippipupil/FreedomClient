@@ -124,6 +124,15 @@ public class Smoke262Test implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.takeScreenshot("262_glint_" + style.toLowerCase(java.util.Locale.ROOT) + "_armor");
 				context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+				if (style.equals("Storm")) {
+					// De cerca, en un objeto: la espada en grande durante 3,6 s para pillar algún rayo por el contorno.
+					context.runOnClient(client -> client.gui.setScreen(new BigItemScreen(client.player.getMainHandItem())));
+					for (int i = 0; i < 12; i++) {
+						context.waitTicks(6);
+						context.takeScreenshot("262_glint_storm_item_" + i);
+					}
+					context.runOnClient(client -> client.gui.setScreen(null));
+				}
 			}
 
 			// Efectos de encantamiento con tu jugador: elegido Storm y probando Night.
@@ -137,5 +146,31 @@ public class Smoke262Test implements FabricClientGameTest {
 			context.runOnClient(client -> client.gui.setScreen(null));
 		}
 		FreedomClient.LOGGER.info("[smoke] done");
+	}
+
+	/** Un objeto en grande en el centro de la pantalla, para ver de cerca su brillo. */
+	private static final class BigItemScreen extends net.minecraft.client.gui.screens.Screen {
+		private final net.minecraft.world.item.ItemStack stack;
+
+		BigItemScreen(net.minecraft.world.item.ItemStack stack) {
+			super(net.minecraft.network.chat.Component.literal("Item"));
+			this.stack = stack;
+		}
+
+		@Override
+		public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+			graphics.fill(0, 0, width, height, 0xFF1E2028);
+			float scale = Math.min(width, height) / 16.0F * 0.8F;
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(width / 2.0F - 8.0F * scale, height / 2.0F - 8.0F * scale);
+			graphics.pose().scale(scale, scale);
+			graphics.item(stack, 0, 0);
+			graphics.pose().popMatrix();
+		}
+
+		@Override
+		public boolean isPauseScreen() {
+			return false;
+		}
 	}
 }

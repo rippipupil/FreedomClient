@@ -36,9 +36,22 @@ public final class GlintStyles {
 	 * @param vy        píxeles por segundo hacia arriba
 	 * @param frames    cuántos fotogramas tiene
 	 * @param perSecond fotogramas por segundo
+	 * @param outline   si en los objetos sigue su contorno (lo dibuja el shader del brillo con GlintItemMap) en vez de
+	 *                  poner los fotogramas encima
 	 */
-	private record Effect(double vx, double vy, int frames, double perSecond) {
+	private record Effect(double vx, double vy, int frames, double perSecond, boolean outline) {
+		Effect(double vx, double vy, int frames, double perSecond) {
+			this(vx, vy, frames, perSecond, false);
+		}
 	}
+
+	/**
+	 * Modos del shader del brillo (assets/minecraft/shaders/core/glint.fsh), que van en la tercera columna de la matriz
+	 * de la textura (Minecraft no la usa: multiplica una coordenada que siempre es 0) junto con el tiempo en segundos.
+	 * 0 es el brillo normal de Minecraft.
+	 */
+	private static final float MODE_STORM_ITEM = 1.0F;
+	private static final float MODE_STORM_ENTITY = 2.0F;
 
 	private static final Map<String, Effect> EFFECTS = Map.of(
 			// Flores de cerezo que brotan, se abren y se deshacen en pétalos, con una franja de luz que sube (4,8 s).
@@ -53,8 +66,9 @@ public final class GlintStyles {
 			// Fuego que trepa y baja desde la base de cada pieza, una llamarada cada 2 s. Quieto, para que las llamas
 			// sigan saliendo de la fila de abajo de cada pieza.
 			"Ember", new Effect(0.0, 0.0, 24, 12.0),
-			// Nubes de tormenta que se desplazan un píxel por segundo, con cuatro descargas en 4 s.
-			"Storm", new Effect(1.0, 0.0, 40, 10.0));
+			// Nubes de tormenta que se desplazan un píxel por segundo, con cuatro descargas en 4 s. En los objetos, dos
+			// nubes que dan vueltas por el contorno y sueltan rayos que lo recorren, con el interior azul eléctrico.
+			"Storm", new Effect(1.0, 0.0, 40, 10.0, true));
 
 	private static final Identifier VANILLA_ITEM = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
 	private static final Identifier VANILLA_ARMOR = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_armor.png");
@@ -114,8 +128,24 @@ public final class GlintStyles {
 		if (!item && !requested.equals(VANILLA_ARMOR)) return null;
 		String style = current();
 		if (style.equals("Vanilla")) return null;
+		if (item) {
+			Identifier map = outlineMap(style);
+			if (map != null) return map;
+		}
 		return texture(style, !item);
 	}
+
+	/**
+	 * El mapa del contorno de los objetos si el efecto lo usa y se puede, o null. Con Iris no: sus shaders no saben leerlo
+	 * y se vería el mapa tal cual.
+	 */
+	private static Identifier outlineMap(String style) {
+		Effect effect = EFFECTS.get(style);
+		if (effect == null || !effect.outline() || IRIS) return null;
+		return GlintItemMap.texture();
+	}
+
+	private static final boolean IRIS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
 
 	/**
 	 * Matriz de la textura del brillo para el efecto que se ve, o null para dejar la de Minecraft (sin efecto o con un
@@ -127,9 +157,18 @@ public final class GlintStyles {
 	 * 64, y los objetos normales sus coordenadas en el atlas de objetos, que cambia de tamaño con los paquetes y los mods.
 	 */
 	public static Matrix4f matrix(float vanillaScale) {
-		Effect effect = EFFECTS.get(current());
+		String style = current();
+		Effect effect = EFFECTS.get(style);
 		if (effect == null) return null;
 		double seconds = seconds();
+		if (vanillaScale >= 0.3F && outlineMap(style) != null) {
+			// Contorno: en los objetos, las coordenadas del atlas tal cual (el mapa es del mismo tamaño); en los objetos 3D
+			// (escudo, tridente), que no están en el atlas, solo el brillo de dentro, a la escala de su textura.
+			Matrix4f matrix = new Matrix4f();
+			matrix.m20(vanillaScale >= 1.0F ? MODE_STORM_ITEM : MODE_STORM_ENTITY);
+			matrix.m21((float) (seconds % 3600.0));
+			return matrix;
+		}
 		float x = (float) (Math.floorMod((long) Math.floor(effect.vx() * seconds), TEXTURE_SIZE)) / TEXTURE_SIZE;
 		float y = (float) (Math.floorMod((long) Math.floor(effect.vy() * seconds), TEXTURE_SIZE)) / TEXTURE_SIZE;
 		float sx;
