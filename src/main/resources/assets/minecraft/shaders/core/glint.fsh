@@ -331,47 +331,51 @@ vec3 frost(vec2 px, float t, float lane, float gap, float spread, float presence
 }
 
 // ---------------------------------------------------------------- Night
-const vec3 NIGHT_BASE = vec3(0.025, 0.045, 0.21);
+const vec3 NIGHT_BASE = vec3(0.015, 0.028, 0.13);
 const vec3 STAR_DIM = vec3(0.30, 0.30, 0.55);
 const vec3 STAR_MID = vec3(0.68, 0.66, 0.95);
 const vec3 TRAIL = vec3(0.62, 0.55, 0.95);
 
 // Brillo de la estrella del píxel (0 si no hay): titila a su ritmo. big: si es de las grandes, con cruz al brillar.
-float starAt(vec2 px, float t, out bool big) {
+// density: qué parte de los píxeles son estrellas (las grandes son siempre pocas: una de cada 300 píxeles).
+float starAt(vec2 px, float t, float density, out bool big) {
     float h = hash2(px + 0.5);
-    big = h < 0.0035;
-    if (h >= 0.018) return 0.0;
+    big = h < 0.0033;
+    if (h >= density) return 0.0;
     return 0.5 + 0.5 * sin(t * (1.4 + 3.0 * fract(h * 97.0)) + h * 400.0);
 }
 
-// Cielo nocturno: azul de noche plano, estrellas de un píxel que titilan (las grandes con una cruz cuando más brillan)
-// y, en cada cuadro de cell píxeles, de vez en cuando una estrella fugaz en diagonal que deja una estela suave.
-vec3 night(vec2 px, float t, float cell) {
+// Cielo nocturno: azul de noche oscuro, estrellas de un píxel que titilan (las grandes con una cruz cuando más brillan)
+// y, en cada cuadro de cell píxeles (en los objetos, cada objeto), cada pocos segundos una estrella fugaz en diagonal
+// que deja una estela suave.
+vec3 night(vec2 px, float t, float cell, float density, float period) {
     vec3 color = NIGHT_BASE;
     bool big;
-    float star = starAt(px, t, big);
+    float star = starAt(px, t, density, big);
     if (star > 0.0) color = star > 0.75 ? vec3(1.0) : star > 0.4 ? STAR_MID : STAR_DIM;
     for (int i = 0; i < 4; i++) {
         vec2 n = px + vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0);
         bool nBig;
-        if (starAt(n, t, nBig) > 0.82 && nBig) color = max(color, STAR_MID);
+        if (starAt(n, t, density, nBig) > 0.82 && nBig) color = max(color, STAR_MID);
     }
-    // Estrella fugaz: cabeza blanca que baja en diagonal 14 píxeles en 0,55 s con una estela de 8 que se va apagando
-    // detrás (y un píxel más suave al lado); al llegar se consume y la estela se recoge hacia donde se apagó.
+    // Estrella fugaz: cabeza blanca que baja en diagonal (14 píxeles, o 12 en un objeto) en 0,55 s con una estela de 8
+    // que se va apagando detrás (y un píxel más suave al lado); al llegar se consume y la estela se recoge hacia donde
+    // se apagó. Siempre dentro de su cuadro, para que en los objetos cruce el objeto entero.
     vec2 c = floor(px / cell);
     float seed = hash(c.x * 5.7 + c.y * 13.1 + 0.3);
-    vec2 shot = strikeEvery(t, seed, 7.0, 4.0);
+    vec2 shot = strikeEvery(t, seed, period, period * 0.6);
     float age = shot.x;
     if (age < 0.9) {
         float k = shot.y;
+        float len = min(14.0, cell - 4.0);
         float dir = hash(k * 2.7 + seed * 5.0) < 0.5 ? 1.0 : -1.0;
-        vec2 start = c * cell + floor(vec2(hash(k * 3.1 + seed * 7.0), hash(k * 5.3 + seed * 11.0)) * cell * 0.45);
-        if (dir < 0.0) start.x += cell * 0.5;
-        float head = floor(age / 0.55 * 14.0);
+        vec2 start = c * cell + floor(vec2(hash(k * 3.1 + seed * 7.0), hash(k * 5.3 + seed * 11.0)) * (cell - len));
+        if (dir < 0.0) start.x += len - 1.0;
+        float head = floor(age / 0.55 * len);
         vec2 d = px - start;
         float n = d.y;
         float back = head - n;
-        if (n >= 0.0 && n <= min(head, 14.0) && back < 8.0) {
+        if (n >= 0.0 && n <= min(head, len) && back < 8.0) {
             float b = 1.0 - back / 8.0;
             if (abs(d.x - dir * n) < 0.5) {
                 if (back < 0.5) return vec3(1.0);
@@ -555,8 +559,8 @@ void main() {
         else if (mode == 5) color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6, 14.0, 40.0);
         else if (mode == 6) color = frost(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 12.0, 8.0, 0.75);
         else if (mode == 7) color = frost(floor(fract(texCoord0) * 64.0), glintData.y, 11.0, 16.0, 12.0, 0.65);
-        else if (mode == 8) color = night(floor(texCoord0 * glintData.zw), glintData.y, 24.0);
-        else if (mode == 9) color = night(floor(fract(texCoord0) * 64.0), glintData.y, 32.0);
+        else if (mode == 8) color = night(floor(texCoord0 * glintData.zw), glintData.y, 16.0, 0.06, 4.5);
+        else if (mode == 9) color = night(floor(fract(texCoord0) * 64.0), glintData.y, 32.0, 0.035, 5.0);
         else if (mode == 11) {
             vec2 px = floor(fract(texCoord0) * 64.0);
             color = voidRect(px, vec4(floor(px / 16.0) * 16.0, 16.0, 16.0), glintData.y, 3.0);
