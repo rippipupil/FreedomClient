@@ -61,7 +61,7 @@ public final class GlintStyles {
 	private static final Shader STORM = new Shader(1.0F, 2.0F, 3.0F, true);
 	/** Blossom: flores de cerezo de píxeles cayendo por los objetos (4) y por la armadura y los objetos 3D (5). */
 	private static final Shader BLOSSOM = new Shader(4.0F, 5.0F, 5.0F, false);
-	/** Frost: copos de nieve de píxeles cayendo sobre azul cian con avalanchas suaves (6 en los objetos, 7 en lo demás). */
+	/** Frost: brillo helado con escarcha y avalanchas, y nieve menuda cayendo como lluvia (6 en los objetos, 7 en lo demás). */
 	private static final Shader FROST = new Shader(6.0F, 7.0F, 7.0F, false);
 	/** Night: cielo nocturno con estrellas que titilan y estrellas fugaces con estela (8 en los objetos, 9 en lo demás). */
 	private static final Shader NIGHT = new Shader(8.0F, 9.0F, 9.0F, false);
@@ -82,8 +82,8 @@ public final class GlintStyles {
 			"Night", new Effect(1.0, 0.5, 32, 10.0, NIGHT),
 			// Cortina de aurora que no se apaga, deslizándose un píxel cada dos segundos (4 s).
 			"Aurora", new Effect(0.5, 0.0, 32, 8.0),
-			// Nieve: azul cian con avalanchas suaves y copos de píxeles cayendo (en el shader). Los fotogramas, de escarcha
-			// que crece y se derrite, son para cuando no está el shader.
+			// Nieve: brillo de encantamiento helado con escarcha, avalanchas suaves y nieve menuda cayendo como lluvia (en
+			// el shader). Los fotogramas, de escarcha que crece y se derrite, son para cuando no está el shader.
 			"Frost", new Effect(0.0, 0.0, 32, 10.0, FROST),
 			// Fuego que trepa y baja desde la base de cada pieza, una llamarada cada 2 s. Quieto, para que las llamas
 			// sigan saliendo de la fila de abajo de cada pieza.

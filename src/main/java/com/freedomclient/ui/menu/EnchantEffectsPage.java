@@ -58,7 +58,7 @@ public class EnchantEffectsPage implements MenuPage {
 					0xFFA8B0FF, Particles.STARS),
 			new Style("Aurora", "Aurora", "A curtain of green, cyan and violet light that never goes dark.", 0xFF0E4A4E, 0xFF170C30, 0xFF6CFFD0,
 					Particles.AURORA),
-			new Style("Frost", "Frost", "Pixel snowflakes drifting down over icy cyan, with soft avalanches sliding down your gear.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
+			new Style("Frost", "Frost", "An icy enchant shimmer with twinkling frost and soft avalanches, and fine snow falling like rain across your gear.", 0xFFCDEBFF, 0xFF1B3A63, 0xFF9AD8FF,
 					Particles.FLAKES),
 			new Style("Ember", "Ember", "Flames climb up from the base of each piece, flicker and fall back.", 0xFFFF9B42, 0xFF350804, 0xFFFFA347, Particles.SPARKS),
 			new Style("Storm", "Storm", "Soft blue glow; storm clouds circle your items throwing lightning, and your armor gets struck now and then.", 0xFF2E4466, 0xFF060A16, 0xFF6AE4FF,
@@ -383,10 +383,12 @@ public class EnchantEffectsPage implements MenuPage {
 					alpha = 0.4F;
 				}
 				case FLAKES -> {
-					py = fract(r2 + t * (0.03 + r3 * 0.04));
-					px = fract(r1 + Math.sin(t * 0.9 + i) * 0.01);
+					// Nieve menuda que cae deprisa, como lluvia.
+					py = fract(r2 + t * (0.1 + r3 * 0.08));
+					px = fract(r1 + Math.sin(t * 0.9 + i) * 0.006);
 					color = 0xFFFFFFFF;
-					alpha = 0.7F;
+					alpha = 0.45F + 0.35F * (float) r3;
+					size = r3 > 0.85 ? 2 : 1;
 				}
 				case SPARKS -> {
 					py = fract(r2 - t * (0.08 + r3 * 0.1));

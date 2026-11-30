@@ -17,8 +17,8 @@
 //   4: Blossom en un objeto (coordenadas del atlas, y su tamaño en glintData.zw) y 5: en la armadura y en los objetos
 //      3D (cuadro de 64 píxeles). Rosa suave de base con un brillo de franjas al estilo anime, y flores de cerezo de
 //      píxeles cayendo.
-//   6: Frost en un objeto y 7: en la armadura y en los objetos 3D (igual que Blossom). Azul cian con avalanchas suaves
-//      que bajan por cada pieza, y copos de nieve de píxeles cayendo.
+//   6: Frost en un objeto y 7: en la armadura y en los objetos 3D (igual que Blossom). Brillo de encantamiento helado
+//      con escarcha que titila y avalanchas suaves que bajan por cada pieza, y nieve menuda cayendo como lluvia.
 //   8 y 9: Night (igual). Cielo nocturno con estrellas que titilan y alguna estrella fugaz con su estela.
 //   10: Void en un objeto (con el mapa del contorno, como Storm), 11: en los objetos 3D (cuadros de 16 píxeles) y 12: en
 //       la armadura (cada cara de su textura). Morado con brazos en espiral y el borde girando; cada poco el morado se
@@ -38,7 +38,8 @@ flat in vec4 glintData;
 out vec4 fragColor;
 
 const vec3 STORM_BLUE = vec3(0.10, 0.36, 1.0);
-// El brillo de siempre de Storm: un azul suave y plano por todo el objeto o la pieza.
+// El brillo de siempre de Storm: un azul suave por todo el objeto o la pieza, con las franjas de luz del brillo de
+// encantamiento (stormBase) pasando despacio en tonos de azul eléctrico.
 const vec3 STORM_BASE = vec3(0.07, 0.18, 0.48);
 const vec3 STORM_YELLOW = vec3(1.0, 0.84, 0.30);
 const vec3 BOLT = vec3(1.0, 0.92, 0.36);
@@ -65,6 +66,28 @@ float around(float a, float b) {
     return min(d, 1.0 - d);
 }
 
+// ---------------------------------------------------------------- Brillo de encantamiento en píxeles
+// Un valor de 0 a 1 que cambia suave a lo largo de u (ruido de una dimensión).
+float bands(float u) {
+    float i = floor(u);
+    float f = u - i;
+    return mix(hash(i * 1.31 + 0.7), hash((i + 1.0) * 1.31 + 0.7), f * f * (3.0 - 2.0 * f));
+}
+
+// El brillo de encantamiento de Minecraft hecho en píxeles: franjas finas de luz en diagonal que se deslizan, que se
+// juntan en ráfagas (una capa ancha que va a otra velocidad las enciende y las apaga) y se cortan a trozos, como la
+// textura del brillo de Minecraft moviéndose. Sale el tono de 0 (oscuro, entre franjas: casi siempre) a 3 (lo más
+// brillante, pocas veces), con un tramado en los bordes para que los saltos sean de píxel en píxel.
+float glintLevel(vec2 px, float t, float speed) {
+    float s = px.x + px.y;
+    float fine = bands(s / 2.3 - t * speed / 2.3);
+    float burst = bands(s / 14.0 - t * speed * 0.45 / 14.0 + 3.0);
+    float broken = bands((px.x - px.y) / 7.0 + 11.0 + t * 0.2);
+    float v = fine * (0.3 + 0.7 * burst) * (0.65 + 0.35 * broken);
+    v += (mod(px.x + 2.0 * px.y, 4.0) / 4.0 - 0.375) * 0.05;
+    return v < 0.24 ? 0.0 : v < 0.36 ? 1.0 : v < 0.5 ? 2.0 : 3.0;
+}
+
 // La última descarga: segundos desde que empezó y su número. Una cada period segundos, movida hasta jitter al azar.
 vec2 strikeEvery(float t, float seed, float period, float jitter) {
     float k = floor(t / period + seed);
@@ -81,11 +104,16 @@ vec2 lastStrike(float t, float seed) {
     return strikeEvery(t, seed, 2.8, 0.9);
 }
 
+vec3 stormBase(vec2 px, float t) {
+    float level = glintLevel(px, t, 6.0);
+    return level < 0.5 ? STORM_BASE * 0.72 : level < 1.5 ? STORM_BASE : level < 2.5 ? vec3(0.12, 0.30, 0.75) : vec3(0.30, 0.55, 1.0);
+}
+
 // Interior: azul eléctrico que respira. Con cada rayo, un destello amarillo y luego una franja amarilla que recorre
 // el objeto del borde hacia dentro, y su eco, mientras el azul se apaga un poco y vuelve. Tres tonos limpios (azul,
 // ámbar y amarillo) en vez de mezclar azul con amarillo, que pasaría por gris.
-vec3 stormInside(float depth, float t, float age) {
-    vec3 blue = STORM_BASE * (1.0 + 0.05 * sin(t * 1.6));
+vec3 stormInside(float depth, float t, float age, vec2 px) {
+    vec3 blue = stormBase(px, t);
     if (age >= 1.8) return blue;
     float glow = 1.0 - smoothstep(0.2, 1.4, age);
     float flash = age < 0.15 ? 1.0 : 0.0;
@@ -97,12 +125,12 @@ vec3 stormInside(float depth, float t, float age) {
     return blue * (1.0 - 0.5 * glow);
 }
 
-vec3 stormItem(vec4 map, float t) {
+vec3 stormItem(vec4 map, float t, vec2 px) {
     float s = map.g;
     float seed = map.b;
     vec2 strike = lastStrike(t, seed);
     float age = strike.x;
-    if (map.r < 0.75) return stormInside(s, t, age);
+    if (map.r < 0.75) return stormInside(s, t, age, px);
 
     // Contorno: dos nubes grises, una enfrente de la otra, dando la vuelta despacio.
     float c1 = fract(seed + t * 0.11);
@@ -141,7 +169,7 @@ float boltX(float y, float k, float i) {
 // textura de la armadura son la cabeza y el cuerpo, brazos y piernas), y su eco.
 vec3 stormArmor(vec2 uv, float t) {
     vec2 px = floor(fract(uv) * 64.0);
-    vec3 color = STORM_BASE * (0.93 + 0.07 * hash(px.x * 3.1 + px.y * 17.3));
+    vec3 color = stormBase(px, t);
     vec2 strike = strikeEvery(t, 0.37, 7.0, 3.0);
     float age = strike.x;
     if (age >= 1.6) return color;
@@ -263,70 +291,80 @@ vec3 blossom(vec2 px, float t, float lane, float gap, float spread, float presen
 }
 
 // ---------------------------------------------------------------- Frost: nieve
-// Azul cian de base; cada 4,5 s, a la vez en todas las piezas, una avalancha suave: un cian más claro que baja por cada
-// pieza (franjas de 16 píxeles) con el frente irregular y una estela que se apaga. Encima, copos de nieve de píxeles
-// (blancos con la sombra cian abajo a la derecha) cayendo despacio, con un borde cian oscuro para que destaquen.
-const vec3 FROST_BASE = vec3(0.09, 0.32, 0.45);
-const vec3 SLIDE = vec3(0.26, 0.58, 0.74);
-const vec3 SLIDE_SOFT = vec3(0.17, 0.45, 0.60);
-const vec3 FLAKE_EDGE = vec3(0.03, 0.13, 0.20);
+// Brillo de encantamiento helado (las franjas de luz de Minecraft en tonos de hielo, de un azul hondo a casi blanco)
+// con destellos de escarcha que titilan donde pasa la luz. Cada 4,5 s, a la vez en todas las piezas, una avalancha
+// suave baja por cada pieza (franjas de 16 píxeles) subiendo un tono lo que toca. Encima, nieve menuda cayendo como
+// lluvia: copos de un píxel lejanos y lentos, y más cerca copos rápidos de un píxel con su estela y su sombra.
+const vec3 ICE_DEEP = vec3(0.015, 0.07, 0.14);
+const vec3 ICE_MID = vec3(0.05, 0.22, 0.36);
+const vec3 ICE_BRIGHT = vec3(0.16, 0.48, 0.70);
+const vec3 ICE_SHINE = vec3(0.45, 0.80, 1.0);
+const vec3 SNOW_SHADOW = vec3(0.04, 0.17, 0.28);
+const vec3 SNOW_FAR = vec3(0.58, 0.82, 0.96);
 
-// Copo grande de ocho puntas, copo pequeño y punto: 1 blanco, 2 claro, 3 cian, 4 el centro.
-const int FLAKE[25] = int[25](
-    1, 0, 1, 0, 2,
-    0, 1, 1, 2, 0,
-    1, 1, 4, 2, 3,
-    0, 2, 2, 3, 0,
-    2, 0, 3, 0, 3);
-const int FLAKE_SMALL[25] = int[25](
-    0, 0, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    0, 1, 4, 2, 0,
-    0, 0, 2, 0, 0,
-    0, 0, 0, 0, 0);
-const int FLAKE_DOT[25] = int[25](
-    0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0,
-    0, 0, 4, 0, 0,
-    0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0);
-
-vec3 snowColor(int shade) {
-    if (shade == 2) return vec3(0.80, 0.95, 1.0);
-    if (shade == 3) return vec3(0.45, 0.78, 0.95);
-    return vec3(1.0);
+vec3 icePalette(float level) {
+    return level < 0.5 ? ICE_DEEP : level < 1.5 ? ICE_MID : level < 2.5 ? ICE_BRIGHT : ICE_SHINE;
 }
 
-int flakeShade(float row, float col, float kind) {
-    if (row < 0.0 || row > 4.0 || col < 0.0 || col > 4.0) return 0;
-    int cell = int(row) * 5 + int(col);
-    return kind < 0.5 ? FLAKE[cell] : kind < 0.8 ? FLAKE_SMALL[cell] : FLAKE_DOT[cell];
-}
-
-vec3 frostAvalanche(vec2 px, float t) {
+// Cuánto sube de tono la avalancha en ese píxel (0, 1 o 2).
+float frostAvalanche(vec2 px, float t) {
     float period = 4.5;
     float age = mod(t, period);
-    if (age > 2.6) return FROST_BASE;
+    if (age > 2.6) return 0.0;
     float y16 = mod(px.y, 16.0) / 16.0;
     float ragged = 0.2 * hash(floor(px.x / 2.0) * 3.7 + floor(t / period) * 1.3);
     float behind = age / 1.8 * 1.35 - ragged - y16;
-    if (behind < 0.0) return FROST_BASE;
+    if (behind < 0.0) return 0.0;
     float k = exp(-behind / 0.32) * (1.0 - smoothstep(1.8, 2.6, age));
     float dither = mod(px.x + 2.0 * px.y, 4.0) / 4.0;
-    if (k > 0.62) return SLIDE;
-    if (k > 0.22 + 0.2 * dither) return SLIDE_SOFT;
-    return FROST_BASE;
+    return k > 0.62 ? 2.0 : k > 0.22 + 0.2 * dither ? 1.0 : 0.0;
 }
 
-vec3 frost(vec2 px, float t, float lane, float gap, float spread, float presence) {
-    vec3 color = frostAvalanche(px, t);
-    vec4 f = falling(px, t, lane, gap, spread, presence, 1.8, 1.6, 0.9);
-    if (f.w < 0.5) return color;
-    int shade = flakeShade(f.x, f.y, f.z);
-    if (shade != 0) return snowColor(shade);
-    // Borde oscuro: los píxeles de al lado de un copo.
-    if (flakeShade(f.x - 1.0, f.y, f.z) != 0 || flakeShade(f.x + 1.0, f.y, f.z) != 0
-            || flakeShade(f.x, f.y - 1.0, f.z) != 0 || flakeShade(f.x, f.y + 1.0, f.z) != 0) return FLAKE_EDGE;
+// Copo que cae en su columna de lane píxeles: cada columna a su velocidad (slow a slow + range píxeles por segundo)
+// y con sus copos separados entre gap y gap + spread píxeles (falta alguno: hay presence de cada 1). Devuelve dónde
+// está el píxel respecto al centro del copo más cercano de su columna (x, y), si hay copo (z = 1) y un número de 0 a 1
+// de ese copo (w).
+vec4 snowAt(vec2 px, float t, float lane, float gap, float spread, float presence, float slow, float range, float seed) {
+    float column = floor(px.x / lane);
+    float speed = slow + range * hash(column * 1.7 + seed);
+    float period = floor(gap + spread * hash(column * 5.3 + seed * 3.0));
+    float fall = floor(t * speed + hash(column * 9.1 + seed) * period);
+    float row = mod(px.y - fall, period);
+    float index = floor((px.y - fall) / period);
+    float id = hash(column * 13.7 + index * 3.1 + seed * 7.0);
+    if (id >= presence) return vec4(0.0);
+    float center = column * lane + 1.0 + floor(hash(column * 7.7 + index * 1.3 + seed) * (lane - 2.0));
+    return vec4(px.x - center, row - 2.0, 1.0, id / presence);
+}
+
+// near y far: ancho de las columnas de los copos cercanos y lejanos (más ancho, menos copos); plus: de cada 1, cuántos
+// copos cercanos son una crucecita de 3 × 3 en vez de un punto (en los objetos ninguno, que son pequeños).
+vec3 frost(vec2 px, float t, float near, float far, float plus) {
+    float level = min(glintLevel(px, t, 9.0) + min(frostAvalanche(px, t), 1.0), 3.0);
+    vec3 color = icePalette(level);
+    // Escarcha: algunos píxeles que titilan en blanco cuando les pasa la luz por encima.
+    float h = hash2(px + 0.5);
+    if (h < 0.03 && level >= 2.0 && sin(t * 5.0 + h * 900.0) > 0.4) color = vec3(1.0);
+    // Copos cercanos, rápidos: un punto blanco con una estela tenue encima (cae deprisa, como la lluvia) y su sombra
+    // abajo a la derecha; algunos, una crucecita con el brazo de abajo cian.
+    vec4 c = snowAt(px, t, near, 9.0, 10.0, 0.6, 10.0, 6.0, 0.3);
+    if (c.z > 0.5) {
+        vec2 d = c.xy;
+        if (c.w < plus) {
+            if (d.x == 0.0 && d.y == 0.0) return vec3(1.0);
+            if (d.x == 0.0 && d.y == 1.0) return vec3(0.62, 0.86, 1.0);
+            if (abs(d.x) + abs(d.y) == 1.0) return vec3(0.86, 0.96, 1.0);
+            if ((d.x == 1.0 && d.y == 1.0) || (d.x == 0.0 && d.y == 2.0)) return SNOW_SHADOW;
+        } else {
+            if (d.x == 0.0 && d.y == 0.0) return vec3(1.0);
+            if (d.x == 0.0 && d.y == -1.0) return SNOW_FAR;
+            if (d.x == 0.0 && d.y == -2.0) return mix(color, SNOW_FAR, 0.45);
+            if (d.x == 1.0 && d.y == 1.0) return SNOW_SHADOW;
+        }
+    }
+    // Copos lejanos: un píxel, más tenues y más lentos.
+    vec4 f = snowAt(px, t, far, 7.0, 9.0, 0.45, 5.0, 3.0, 5.1);
+    if (f.z > 0.5 && f.x == 0.0 && f.y == 0.0) return SNOW_FAR;
     return color;
 }
 
@@ -345,11 +383,13 @@ float starAt(vec2 px, float t, float density, out bool big) {
     return 0.5 + 0.5 * sin(t * (1.4 + 3.0 * fract(h * 97.0)) + h * 400.0);
 }
 
-// Cielo nocturno: azul de noche oscuro, estrellas de un píxel que titilan (las grandes con una cruz cuando más brillan)
+// Cielo nocturno: azul de noche oscuro con neblina que pasa, estrellas de un píxel que titilan (las grandes con una cruz cuando más brillan)
 // y, en cada cuadro de cell píxeles (en los objetos, cada objeto), cada pocos segundos una estrella fugaz en diagonal
 // que deja una estela suave.
 vec3 night(vec2 px, float t, float cell, float density, float period) {
-    vec3 color = NIGHT_BASE;
+    // De fondo, el brillo de encantamiento muy tenue: franjas de azul de noche que pasan despacio, como neblina.
+    float level = glintLevel(px, t, 4.0);
+    vec3 color = level < 0.5 ? NIGHT_BASE : level < 1.5 ? NIGHT_BASE * 1.6 : level < 2.5 ? vec3(0.05, 0.08, 0.30) : vec3(0.10, 0.14, 0.42);
     bool big;
     float star = starAt(px, t, density, big);
     if (star > 0.0) color = star > 0.75 ? vec3(1.0) : star > 0.4 ? STAR_MID : STAR_DIM;
@@ -523,7 +563,7 @@ vec3 toxic(vec2 px, float t, float band) {
 vec3 stormEntity(vec2 uv, float t) {
     vec2 px = floor(fract(uv) * 64.0);
     vec2 strike = lastStrike(t, 0.0);
-    return stormInside(0.4 + 0.2 * hash(px.x * 13.0 + px.y * 71.0), t, strike.x);
+    return stormInside(0.4 + 0.2 * hash(px.x * 13.0 + px.y * 71.0), t, strike.x, px);
 }
 
 void main() {
@@ -536,7 +576,7 @@ void main() {
         if (map.r < 0.25) {
             discard;
         }
-        vec3 color = stormItem(map, glintData.y) * ColorModulator.rgb;
+        vec3 color = stormItem(map, glintData.y, vec2(texel)) * ColorModulator.rgb;
         fragColor = vec4(sqrt(color * fade), 1.0);
         return;
     }
@@ -557,8 +597,8 @@ void main() {
         // En los objetos, más juntas: son pequeños y las flores solo se ven donde el objeto tiene píxeles.
         else if (mode == 4) color = blossom(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 13.0, 9.0, 0.75, 12.0, 32.0);
         else if (mode == 5) color = blossom(floor(fract(texCoord0) * 64.0), glintData.y, 12.0, 20.0, 14.0, 0.6, 14.0, 40.0);
-        else if (mode == 6) color = frost(floor(texCoord0 * glintData.zw), glintData.y, 8.0, 12.0, 8.0, 0.75);
-        else if (mode == 7) color = frost(floor(fract(texCoord0) * 64.0), glintData.y, 11.0, 16.0, 12.0, 0.65);
+        else if (mode == 6) color = frost(floor(texCoord0 * glintData.zw), glintData.y, 4.0, 4.0, 0.0);
+        else if (mode == 7) color = frost(floor(fract(texCoord0) * 64.0), glintData.y, 6.0, 5.0, 0.25);
         else if (mode == 8) color = night(floor(texCoord0 * glintData.zw), glintData.y, 16.0, 0.06, 4.5);
         else if (mode == 9) color = night(floor(fract(texCoord0) * 64.0), glintData.y, 32.0, 0.035, 5.0);
         else if (mode == 11) {
