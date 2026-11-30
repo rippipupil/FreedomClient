@@ -201,7 +201,7 @@ public class EnchantEffectsPage implements MenuPage {
 			ui.g.blit(RenderPipelines.GUI_TEXTURED, book, x, y, 0.0F, 0.0F, size, size, 16, 16, 16, 16);
 			return;
 		}
-		int texture = GlintStyles.animated(style.id) ? 128 : 64;
+		int texture = GlintStyles.textureSize(style.id);
 		ui.g.blit(RenderPipelines.GUI_TEXTURED, GlintStyles.texture(style.id, false), x, y, 0.0F, 0.0F, size, size, texture, texture, texture, texture);
 	}
 

@@ -1,16 +1,17 @@
-// Dibujo de los efectos de encantamiento animados (Visuals → Glint color): cada uno es una serie de fotogramas de
-// 128 × 128 que se repiten sin cortes. Es el mismo código que la vista previa en 3D de las ideas, para que en el juego
-// se vean igual. Lo usa render.js para guardar los fotogramas en assets/freedomclient/textures/glint/<efecto>/.
-// prep() prepara lo fijo del efecto (posiciones, ruido) y gen(c, k, N, d) dibuja el fotograma k de N en el lienzo c.
-const TW = 128;
+// Dibujo de los efectos de encantamiento animados (Visuals → Glint color), en el estilo de píxeles del juego: cada
+// fotograma es un cuadro de PX × PX píxeles que se repite sin cortes, con pocos colores y tramado en vez de
+// degradados. En la armadura cada píxel del cuadro cae justo en un píxel de la armadura (ver GlintStyles.java).
+// Lo usa render.js para guardar los fotogramas en assets/freedomclient/textures/glint/<efecto>/.
+// prep() prepara lo fijo del efecto (posiciones, ruido) y gen(p, k, N, d) dibuja el fotograma k de N en los píxeles p.
+const PX = 64;
 const TAU = Math.PI * 2;
 
 // ---------------------------------------------------------------- utilidades
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 const fract = v => v - Math.floor(v);
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const pdist = (a, b) => { const d = Math.abs(fract(a - b)); return Math.min(d, 1 - d); };
 const gauss = v => Math.exp(-v * v);
+const wrap = v => ((v % PX) + PX) % PX;
 function rng(seed) { let s = (seed % 2147483646) + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 function lattice(seed, px, py) { const r = rng(seed), g = new Float32Array(px * py); for (let i = 0; i < g.length; i++) g[i] = r(); return g; }
 function vnoise(g, px, py, x, y) {
@@ -26,104 +27,117 @@ function fbm(seed, px, py, oct) {
 	for (let o = 0; o < oct; o++) L.push([lattice(seed + o * 131, px << o, py << o), px << o, py << o]);
 	return (x, y) => { let s = 0, amp = .5, n = 0; for (const [g, a, b] of L) { s += amp * vnoise(g, a, b, x * a, y * b); n += amp; amp *= .5; } return s / n; };
 }
-/** Pinta píxel a píxel: f(x, y, out) con x, y en [0,1) y out = [r, g, b] (0..255). */
-function pix(c, f) {
-	const img = c.createImageData(TW, TW), a = img.data, o = [0, 0, 0];
-	for (let j = 0; j < TW; j++) for (let i = 0; i < TW; i++) {
-		o[0] = o[1] = o[2] = 0; f((i + .5) / TW, (j + .5) / TW, o);
-		const k = (j * TW + i) * 4; a[k] = o[0]; a[k + 1] = o[1]; a[k + 2] = o[2]; a[k + 3] = 255;
-	}
-	c.putImageData(img, 0, 0);
+
+/** Tramado ordenado de 4 × 4: los tonos intermedios se hacen con píxeles sueltos de los dos colores vecinos. */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+/** Escoge uno de los colores de la paleta (de oscuro a claro) para la intensidad v en el píxel (x, y). */
+function tone(palette, v, x, y) {
+	const level = Math.floor(clamp(v) * (palette.length - 1) + BAYER[(y & 3) * 4 + (x & 3)]);
+	return palette[Math.min(palette.length - 1, level)];
 }
-/** Dibuja algo en (x, y) del cuadro y en sus copias de alrededor, para que la textura se repita sin cortes. */
-function around(x, y, r, fn) {
-	for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) {
-		const cx = x + ox, cy = y + oy;
-		if (cx + r < 0 || cx - r > 1 || cy + r < 0 || cy - r > 1) continue;
-		fn(cx * TW, cy * TW);
+
+/** Los píxeles de un fotograma: se pintan con coordenadas enteras que dan la vuelta por los bordes. */
+class Pixels {
+	constructor() { this.d = new Uint8ClampedArray(PX * PX * 4); }
+	set(x, y, c) { const k = (wrap(y) * PX + wrap(x)) * 4; this.d[k] = c[0]; this.d[k + 1] = c[1]; this.d[k + 2] = c[2]; this.d[k + 3] = 255; }
+	/** Mezcla el color con lo que hay (a de 0 a 1). */
+	mix(x, y, c, a) {
+		const k = (wrap(y) * PX + wrap(x)) * 4, d = this.d;
+		d[k] += (c[0] - d[k]) * a; d[k + 1] += (c[1] - d[k + 1]) * a; d[k + 2] += (c[2] - d[k + 2]) * a;
+	}
+	/** Rellena cada píxel con f(x, y), con x e y enteros. */
+	fill(f) { for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) this.set(x, y, f(x, y)); }
+	/** Un dibujo de píxeles: filas de caracteres centradas en (x, y); cada carácter es un color de colors, "." nada. */
+	sprite(rows, x, y, colors) {
+		const h = rows.length, w = rows[0].length;
+		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+			const c = colors[rows[j][i]];
+			if (c) this.set(x + i - (w >> 1), y + j - (h >> 1), c);
+		}
 	}
 }
-const rgba = (r, g, b, a) => `rgba(${r | 0},${g | 0},${b | 0},${clamp(a).toFixed(3)})`;
 
 // ---------------------------------------------------------------- Blossom: flores que brotan, se abren y se deshacen
+const BLOSSOM_GROUND = [[110, 34, 80], [158, 58, 116], [210, 90, 158], [246, 132, 192], [255, 178, 220]];
+const PETAL = [255, 150, 205], PETAL_LIGHT = [255, 208, 232], PISTIL = [255, 238, 160], PETAL_DIM = [214, 104, 166];
+// Flor de cerezo de cinco pétalos, el botón a medio abrir y el capullo.
+const SAKURA = ['..P..', 'PPpPP', '.pcp.', '.PpP.', 'P...P'];
+const HALF = ['.P.', 'PcP', '.P.'];
+const BUD = ['p', 'P'];
+/** Puntas de los cinco pétalos, para que salgan volando al deshacerse (dirección de cada una). */
+const TIPS = [[0, -2, 0, -1], [-2, -1, -1, 0], [2, -1, 1, 0], [-2, 2, -1, 1], [2, 2, 1, 1]];
+
 function prepBlossom() {
 	const r = rng(11), flowers = [];
-	for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) flowers.push({ x: (i + .2 + .6 * r()) / 3, y: (j + .2 + .6 * r()) / 3, o: r(), a: r() * TAU, s: .8 + .4 * r() });
-	return { n: fbm(3, 4, 4, 3), flowers };
+	for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) flowers.push({ x: Math.floor((i + .2 + .6 * r()) * PX / 3), y: Math.floor((j + .2 + .6 * r()) * PX / 3), o: r() });
+	return { n: fbm(3, 4, 4, 2), flowers };
 }
-function genBlossom(c, k, N, d) {
+function genBlossom(p, k, N, d) {
 	const ph = k / N;
-	pix(c, (x, y, o) => {
-		const band = gauss(pdist(y, 1 - ph) / .17), n = d.n(x, y);
-		const v = .5 + .5 * band + .1 * (n - .5);
-		o[0] = 255 * Math.min(1, v * 1.05); o[1] = 105 * v + 70 * band; o[2] = 175 * v + 45 * band;
+	// Fondo rosa con una franja de luz que sube despacio (una vez por vuelta).
+	p.fill((x, y) => {
+		const u = (x + .5) / PX, v = (y + .5) / PX;
+		const band = gauss(pdist(v, 1 - ph) / .15);
+		return tone(BLOSSOM_GROUND, .1 + .8 * band + .12 * (d.n(u, v) - .5), x, y);
 	});
-	c.globalCompositeOperation = 'lighter';
+	const colors = { P: PETAL, p: PETAL_LIGHT, c: PISTIL };
 	for (const f of d.flowers) {
-		const p = fract(ph + f.o), s = f.s;
-		around(f.x, f.y, .14, (cx, cy) => {
-			if (p < .28) {
-				const q = p / .28, rr = (.012 + .022 * q) * s * TW;
-				c.fillStyle = rgba(255, 175, 215, .25 + .6 * q);
-				c.beginPath(); c.ellipse(cx, cy, rr * .75, rr * 1.15, 0, 0, TAU); c.fill();
-				return;
-			}
-			const open = p < .55 ? smooth(.28, .55, p) : 1, gone = p > .8 ? (p - .8) / .2 : 0;
-			const R = (.022 + .045 * open) * s * TW, pr = (.013 + .02 * open) * s * TW;
-			if (p > .5 && p < .85) {
-				const glow = c.createRadialGradient(cx, cy, 0, cx, cy, R * 2.2);
-				glow.addColorStop(0, rgba(255, 140, 205, .55 * (1 - gone))); glow.addColorStop(1, rgba(255, 140, 205, 0));
-				c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, R * 2.2, 0, TAU); c.fill();
-			}
-			for (let i = 0; i < 5; i++) {
-				const ang = f.a + i * TAU / 5 + gone * 1.4, dist = R * (1 + gone * 1.6);
-				const px = cx + Math.cos(ang) * dist * .62, py = cy + Math.sin(ang) * dist * .62 - gone * .09 * TW;
-				c.fillStyle = rgba(255, 185 + 40 * open, 225, (.8 - .2 * open) * (1 - gone));
-				c.beginPath(); c.ellipse(px, py, pr * 1.05, pr * .68, ang, 0, TAU); c.fill();
-			}
-			if (gone < 1) { c.fillStyle = rgba(255, 245, 200, .9 * (1 - gone)); c.beginPath(); c.arc(cx, cy, pr * .45, 0, TAU); c.fill(); }
-		});
+		const t = fract(ph * 2 + f.o);
+		if (t < .12) continue;
+		if (t < .3) p.sprite(t < .2 ? ['P'] : BUD, f.x, f.y, colors);
+		else if (t < .42) p.sprite(HALF, f.x, f.y, colors);
+		else if (t < .78) {
+			p.sprite(SAKURA, f.x, f.y, colors);
+			// Un brillo alrededor cuando está del todo abierta.
+			if (t > .5 && t < .7) for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, -2], [-2, 3], [2, 3]]) p.mix(f.x + dx, f.y + dy, PETAL, .45);
+		} else {
+			// Se deshace: cada pétalo sale volando hacia fuera y hacia arriba, y se apaga.
+			const q = (t - .78) / .22, step = Math.floor(q * 6);
+			for (const [tx, ty, dx, dy] of TIPS) p.set(f.x + tx + dx * step, f.y + ty + dy * step - step, q < .5 ? PETAL : PETAL_DIM);
+		}
 	}
-	c.globalCompositeOperation = 'source-over';
 }
 
 // ---------------------------------------------------------------- Night: nebulosa, estrellas que titilan y una fugaz
+const NIGHT_SKY = [[40, 20, 98], [60, 33, 140], [86, 50, 186], [118, 74, 228], [150, 104, 250]];
+const NEBULA_PINK = [150, 64, 200];
+const STAR = [255, 250, 255], STAR_LILAC = [212, 192, 255], STAR_DIM = [150, 128, 232];
+
 function prepNight() {
 	const r = rng(23), stars = [];
-	for (let i = 0; i < 46; i++) stars.push({ x: r(), y: r(), o: r(), rate: 1 + (r() * 3 | 0), big: r() > .82 });
-	return { n: fbm(5, 3, 3, 4), m: fbm(9, 2, 2, 3), stars };
+	for (let i = 0; i < 28; i++) stars.push({ x: Math.floor(r() * PX), y: Math.floor(r() * PX), o: r(), rate: 1 + Math.floor(r() * 3), size: i < 3 ? 2 : i < 10 ? 1 : 0 });
+	return { n: fbm(5, 3, 3, 3), m: fbm(9, 2, 2, 2), stars };
 }
-function genNight(c, k, N, d) {
+function genNight(p, k, N, d) {
 	const ph = k / N;
-	pix(c, (x, y, o) => {
-		const n = d.n(x, y), m = d.m(x, y), neb = clamp((n - .32) * 1.9), pink = clamp((m - .55) * 2.5);
-		const v = .46 + .5 * neb;
-		o[0] = 105 * v + 90 * pink * neb; o[1] = 58 * v; o[2] = 235 * v + 10 * pink;
+	p.fill((x, y) => {
+		const u = (x + .5) / PX, v = (y + .5) / PX;
+		const neb = clamp((d.n(u, v) - .3) * 1.9), c = tone(NIGHT_SKY, .12 + .8 * neb, x, y);
+		return d.m(u, v) > .62 && neb > .45 ? [(c[0] + NEBULA_PINK[0]) / 2, (c[1] + NEBULA_PINK[1]) / 2, (c[2] + NEBULA_PINK[2]) / 2] : c;
 	});
-	c.globalCompositeOperation = 'lighter';
+	// Estrellas: de un píxel, en cruz pequeña y en cruz grande, cada una titilando a su ritmo.
 	for (const s of d.stars) {
-		const tw = .3 + .7 * Math.max(0, Math.sin(TAU * (ph * s.rate + s.o)));
-		around(s.x, s.y, .03, (cx, cy) => {
-			c.fillStyle = rgba(255, 250, 255, tw); c.fillRect(cx - 1, cy - 1, 2, 2);
-			if (s.big) { c.fillStyle = rgba(220, 200, 255, .55 * tw); c.fillRect(cx - 3, cy - .5, 6, 1); c.fillRect(cx - .5, cy - 3, 1, 6); }
+		const tw = .5 + .5 * Math.sin(TAU * (ph * s.rate + s.o));
+		if (s.size === 0) { p.set(s.x, s.y, tw > .66 ? STAR : tw > .33 ? STAR_LILAC : STAR_DIM); continue; }
+		p.set(s.x, s.y, tw > .4 ? STAR : STAR_LILAC);
+		if (tw > .55) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(s.x + dx, s.y + dy, STAR_LILAC);
+		if (s.size === 2 && tw > .8) for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) p.set(s.x + dx, s.y + dy, STAR_DIM);
+	}
+	// Estrella fugaz al principio de cada vuelta: dos píxeles a la derecha por cada uno abajo, con la cola que se apaga.
+	if (ph < .25) {
+		const q = ph / .25, hx = 4 + Math.round(q * 48), hy = 8 + Math.round(q * 24);
+		const tail = [STAR, STAR, STAR_LILAC, STAR_LILAC, STAR_LILAC, STAR_DIM, STAR_DIM, STAR_DIM];
+		tail.forEach((c, i) => {
+			if (q > .8 && i < Math.round((q - .8) / .2 * tail.length)) return;
+			p.set(hx - 2 * i, hy - i, c);
+			p.set(hx - 2 * i - 1, hy - i, c);
 		});
 	}
-	if (ph < .24) {
-		const q = ph / .24, a = Math.sin(Math.PI * q), hx = .06 + .86 * q, hy = .14 + .42 * q;
-		around(hx, hy, .3, (cx, cy) => {
-			const tx = cx - .27 * TW * .9, ty = cy - .27 * TW * .44;
-			const g = c.createLinearGradient(cx, cy, tx, ty);
-			g.addColorStop(0, rgba(255, 255, 255, a)); g.addColorStop(1, rgba(170, 130, 255, 0));
-			c.strokeStyle = g; c.lineWidth = 2.2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(tx, ty); c.stroke();
-			c.fillStyle = rgba(255, 255, 255, a); c.beginPath(); c.arc(cx, cy, 2, 0, TAU); c.fill();
-		});
-	}
-	c.globalCompositeOperation = 'source-over';
 }
 
 // Efectos que se guardan: fotogramas y lo que hay que llamar para dibujarlos (la velocidad y el movimiento están en
 // GlintStyles.java).
 const STYLES = {
-	blossom: { frames: 24, prep: prepBlossom, gen: genBlossom },
+	blossom: { frames: 48, prep: prepBlossom, gen: genBlossom },
 	night: { frames: 32, prep: prepNight, gen: genNight },
 };

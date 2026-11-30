@@ -54,6 +54,7 @@
 		"accessor.AbstractContainerScreenAccessor",
 		"accessor.OverlayTextureAccessor",
 		"accessor.ParticleEngineAccessor",
+		"accessor.TextureAtlasAccessor",
 		"accessor.WindowAccessor"
 	],
 	"injectors": {

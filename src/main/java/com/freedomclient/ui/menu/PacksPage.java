@@ -170,8 +170,9 @@ public class PacksPage implements MenuPage {
 		int fill = ThemeManager.mix(ThemeManager.mix(ThemeManager.card(), 0xFFFF8CC8, 0.12F), ThemeManager.cardHover(), hover * 0.6F);
 		Draw.bevelPanel(ui.g, x, y, w, CARD_HEIGHT, fill, ThemeManager.mix(ThemeManager.accent(), ThemeManager.highlight(), hover));
 		ui.g.fill(x + 4, y + 4, x + 36, y + 36, 0xFF0B0B10);
+		int glint = com.freedomclient.module.visual.GlintStyles.textureSize("Blossom");
 		ui.g.blit(RenderPipelines.GUI_TEXTURED, com.freedomclient.module.visual.GlintStyles.texture("Blossom", false), x + 4, y + 4, 0.0F, 0.0F, 32, 32,
-				128, 128, 128, 128);
+				glint, glint, glint, glint);
 		int textX = x + 42;
 		String current = com.freedomclient.module.visual.VisualsModule.glintColor();
 		String state = "On: " + (current.equals("Vanilla") ? "Default" : current);
