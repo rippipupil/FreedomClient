@@ -134,7 +134,8 @@ pub fn apply(new: &Path, exe: &Path) -> Result<()> {
 }
 
 /// Si no se pudo cambiar el .exe ahora: un PowerShell oculto espera a que se cierre este launcher (proceso
-/// `pid`), pone el nuevo en su sitio (probándolo durante 15 s) y abre el launcher otra vez.
+/// `pid`), pone el nuevo en su sitio (probándolo durante 15 s) y abre el launcher otra vez (con `--after-update`,
+/// como cuando se cambia al momento).
 #[cfg(windows)]
 pub fn swap_after_exit(new: &Path, exe: &Path, pid: u32) -> Result<()> {
     use base64::Engine;
@@ -144,7 +145,7 @@ pub fn swap_after_exit(new: &Path, exe: &Path, pid: u32) -> Result<()> {
     let script = format!(
         "Wait-Process -Id {pid} -Timeout 20 -ErrorAction SilentlyContinue\n\
          for ($i = 0; $i -lt 30; $i++) {{ try {{ Move-Item -Force -LiteralPath '{new}' -Destination '{exe}' -ErrorAction Stop; break }} catch {{ Start-Sleep -Milliseconds 500 }} }}\n\
-         Start-Process -FilePath '{exe}'\n",
+         Start-Process -FilePath '{exe}' -ArgumentList '--after-update'\n",
         new = quote(new),
         exe = quote(exe),
     );

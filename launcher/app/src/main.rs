@@ -424,7 +424,10 @@ async fn check_for_update(app: &AppHandle, state: &AppState) -> CmdResult<Update
         Ok(release) => release,
         Err(e) => return Ok(UpdateView::new("offline", format!("{e:#}"))),
     };
-    if !selfupdate::is_newer(BUILD_COMMIT, &release) {
+    // Para la prueba de Windows en GitHub: hace como si esta fuera una versión vieja, para que se actualice de verdad
+    // (la que se abre después de actualizarse, con --after-update, ya no).
+    let pretend_old = std::env::var_os("FC_PRETEND_OLD").is_some() && !std::env::args().any(|a| a == AFTER_UPDATE_ARG);
+    if !selfupdate::is_newer(if pretend_old { "0000000" } else { BUILD_COMMIT }, &release) {
         return Ok(UpdateView::new("latest", &BUILD_COMMIT[..7.min(BUILD_COMMIT.len())]));
     }
     let progress = progress_emitter(app);

@@ -189,6 +189,38 @@ jobs:
           foreach ($i in 1..6) { Shot "launcher-neon-$i"; Start-Sleep -Milliseconds 700 }
           Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
           Get-Content "$env:FC_LAUNCHER_HOME\launcher.json" | Set-Content shots\launcher-settings.json
+      - name: Self-update for real (Windows)
+        # Tras publicar: una copia del launcher que se cree vieja (FC_PRETEND_OLD) se tiene que actualizar sola desde
+        # la release (descargar, cambiar el .exe con Windows Defender mirando) y volver a abrirse.
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $env:FC_LAUNCHER_HOME = "$env:RUNNER_TEMP\fc-update-home"
+          $dir = "$env:RUNNER_TEMP\fc-update"
+          New-Item -ItemType Directory -Force $dir, shots | Out-Null
+          $exe = "$dir\FreedomClient-Launcher-Portable.exe"
+          Copy-Item dist\FreedomClient-Launcher-Portable.exe $exe
+          # Unos bytes de más al final (Windows los ignora) para saber si el .exe se ha cambiado por el publicado.
+          [System.IO.File]::AppendAllText($exe, "old copy")
+          $before = (Get-Item $exe).Length
+          $env:FC_PRETEND_OLD = "1"
+          Start-Process $exe | Out-Null
+          Start-Sleep -Seconds 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("shots\launcher-after-update.png")
+          $after = (Get-Item $exe).Length
+          $published = [int64](((Get-Content launcher-version.txt -ErrorAction SilentlyContinue | Select-String '^size=').Line) -replace 'size=', '')
+          $running = Get-CimInstance Win32_Process -Filter "Name = 'FreedomClient-Launcher-Portable.exe'" | Select-Object ProcessId, CommandLine
+          $log = Get-Content "$env:FC_LAUNCHER_HOME\launcher-update.log" -ErrorAction SilentlyContinue
+          @("size before: $before", "size after: $after", "published size: $published", "files:", (Get-ChildItem $dir | Out-String), "running:", ($running | Format-List | Out-String), "launcher-update.log:") + $log | Set-Content shots\launcher-self-update.txt
+          Get-Content shots\launcher-self-update.txt
+          Stop-Process -Name FreedomClient-Launcher-Portable -Force -ErrorAction SilentlyContinue
+          if ($after -eq $before) { throw "the launcher did not replace itself with the published version" }
+          if ($published -gt 0 -and $after -ne $published) { throw "the launcher was replaced, but not with the published file" }
+          if (-not ($running | Where-Object { $_.CommandLine -like '*--after-update*' })) { throw "the updated launcher did not open again" }
       - name: Install and start the game on Windows
         # Los runners de Windows no tienen OpenGL: se comprueba la instalación y que Fabric carga los mods.
         shell: bash
