@@ -1,0 +1,11 @@
+
+Name                              Id     MB
+----                              --     --
+FreedomClient-Launcher-Portable 1964  33.00
+msedgewebview2                  8248 128.00
+msedgewebview2                  8676   9.00
+msedgewebview2                  9312  31.00
+msedgewebview2                  9340  19.00
+msedgewebview2                  9620  78.00
+
+Total: 299 MB

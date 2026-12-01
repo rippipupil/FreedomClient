@@ -1,0 +1,21 @@
+size before: 5839880
+size after: 5839872
+published size: 5839872
+files:
+
+    Directory: D:\a\_temp\fc-update
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---           12/1/2026  4:14 PM        5839872 FreedomClient-Launcher-Portable.exe
+
+
+running:
+
+ProcessId   : 2092
+CommandLine : "D:\a\_temp\fc-update\FreedomClient-Launcher-Portable.exe" --after-update
+
+
+launcher-update.log:
+[1796141690] cf9e288 at D:\a\_temp\fc-update\FreedomClient-Launcher-Portable.exe: restarting cf9e288
+[1796141692] cf9e288 at D:\a\_temp\fc-update\FreedomClient-Launcher-Portable.exe: latest cf9e288
