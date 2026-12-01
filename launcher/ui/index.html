@@ -46,10 +46,21 @@
         <p class="subtitle">Minecraft <span id="mc-version">1.21.11</span> · Fabric · PvP</p>
 
         <div class="launch-box">
-          <button class="launch" id="launch">
-            <span class="launch-label" id="launch-label">LAUNCH</span>
-            <span class="launch-progress" id="launch-progress"></span>
-          </button>
+          <div class="launch-stack">
+            <button class="launch" id="launch">
+              <span class="launch-label" id="launch-label">LAUNCH</span>
+              <span class="launch-progress" id="launch-progress"></span>
+            </button>
+            <!-- Pestaña debajo de LAUNCH: en qué versión se juega, y con la flecha se cambia. -->
+            <div class="version-tab-wrap">
+              <button class="version-tab" id="version-tab" title="Change the Minecraft version">
+                <span class="vt-label">Playing on</span>
+                <span class="vt-version">Minecraft <b id="vt-version">1.21.11</b></span>
+                <i class="px-caret"></i>
+              </button>
+              <div class="menu version-menu hidden" id="version-menu"></div>
+            </div>
+          </div>
           <div class="launch-status" id="launch-status"></div>
           <button class="profile-picker" id="profile-picker">
             <i class="swatch" id="picker-swatch"></i>

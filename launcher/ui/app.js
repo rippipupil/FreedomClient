@@ -115,6 +115,11 @@
       $("launch-label").textContent = running ? "PLAYING" : "LAUNCH";
       $("launch-progress").style.width = "0";
     }
+    // La pestaña de la versión: la del perfil elegido. Mientras se prepara o se juega no se puede cambiar.
+    $("vt-version").textContent = versionOf(selectedProfile());
+    $("version-tab").disabled = !!(busy || state.running);
+    $("version-tab").title = busy || state.running ? "Close the game to change the version" : "Change the Minecraft version";
+    if (busy || state.running) $("version-menu").classList.add("hidden");
   }
 
   $("launch").addEventListener("click", async () => {
@@ -173,9 +178,58 @@
     reload();
   });
 
+  // Flecha de la pestaña de la versión: elige con qué versión de Minecraft juega el perfil elegido (la misma opción
+  // que en Perfiles; la carpeta y la configuración son las mismas en las dos).
+  $("version-tab").addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("profile-menu").classList.add("hidden");
+    const menu = $("version-menu");
+    if (!menu.classList.contains("hidden")) {
+      menu.classList.add("hidden");
+      $("version-tab").classList.remove("open");
+      return;
+    }
+    const profile = selectedProfile();
+    const current = versionOf(profile);
+    const versions = state.minecraft_versions || [state.minecraft_version];
+    menu.innerHTML = `<div class="menu-title">Version for <b>${escapeHtml(profile.name)}</b></div>`;
+    versions.forEach((version) => {
+      const ready = (state.client_commits || {})[version];
+      const item = document.createElement("button");
+      item.className = version === current ? "selected" : "";
+      item.innerHTML = `<i class="check">${version === current ? "✔" : ""}</i><span>Minecraft ${escapeHtml(version)}</span><small>${ready ? "Ready" : "Downloads when you launch"}</small>`;
+      item.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        menu.classList.add("hidden");
+        $("version-tab").classList.remove("open");
+        await setProfileVersion(profile, version);
+      });
+      menu.appendChild(item);
+    });
+    menu.classList.remove("hidden");
+    $("version-tab").classList.add("open");
+  });
+
+  async function setProfileVersion(profile, version) {
+    if (version === versionOf(profile)) return;
+    const saved = await call("save_profile", { profile: { ...profile, minecraft_version: version } });
+    const index = state.profiles.findIndex((p) => p.id === saved.id);
+    if (index >= 0) state.profiles[index] = saved;
+    const wasEditing = editing && editing.id === saved.id;
+    if (wasEditing) editing = { ...saved };
+    render();
+    if (wasEditing) {
+      renderVersionChips();
+      loadMods();
+    }
+    $("launch-status").textContent = "";
+  }
+
   // Selector de perfil debajo del botón.
   $("profile-picker").addEventListener("click", (e) => {
     e.stopPropagation();
+    $("version-menu").classList.add("hidden");
+    $("version-tab").classList.remove("open");
     const menu = $("profile-menu");
     menu.innerHTML = "";
     state.profiles.forEach((p) => {
@@ -192,7 +246,11 @@
     });
     menu.classList.toggle("hidden");
   });
-  document.addEventListener("click", () => $("profile-menu").classList.add("hidden"));
+  document.addEventListener("click", () => {
+    $("profile-menu").classList.add("hidden");
+    $("version-menu").classList.add("hidden");
+    $("version-tab").classList.remove("open");
+  });
 
   // Botones de carpetas y log (en Jugar usan el perfil seleccionado; en Perfiles, el que se edita).
   document.querySelectorAll("[data-open]").forEach((button) =>
