@@ -238,7 +238,7 @@ jobs:
       - name: Games left open in the background (Windows)
         shell: bash
         working-directory: launcher
-        run: cargo test -p fc-core leftovers -- --nocapture
+        run: cargo test -p fc-core -- leftovers packaged --nocapture
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -244,37 +244,77 @@ fn registry_install_locations() -> Vec<PathBuf> {
     folders
 }
 
+/// ID de la app del launcher de la Microsoft Store y de la app de Xbox (el mismo paquete).
+#[cfg(windows)]
+const STORE_APP_ID: &str = "Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft";
+
+/// Si el .exe es el del launcher instalado con la app de Xbox o la Store (XboxGames\...\Content o WindowsApps):
+/// ese .exe no se puede abrir directamente, porque entonces le pide a Windows un enlace "msgamelaunch" que solo
+/// sabe abrir la app de Xbox (y si no, sale "Get an app to open this 'msgamelaunch' link"). Se abre como desde el
+/// menú Inicio.
+#[cfg(windows)]
+fn is_packaged(exe: &Path) -> bool {
+    let text = exe.to_string_lossy().to_lowercase();
+    let in_content = exe.parent().and_then(|p| p.file_name()).is_some_and(|n| n.eq_ignore_ascii_case("content"));
+    text.contains("\\xboxgames\\") || text.contains("\\windowsapps\\") || in_content
+}
+
+/// El ID con el que el menú Inicio abre el "Minecraft Launcher" (sea de la Store, de la app de Xbox o el de
+/// siempre), o None si no está en el menú Inicio.
+#[cfg(windows)]
+fn start_menu_app_id() -> Option<String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let script = "$a = Get-StartApps | Where-Object { $_.Name -eq 'Minecraft Launcher' } | Select-Object -First 1; \
+        if (-not $a) { $a = Get-StartApps | Where-Object { $_.Name -like 'Minecraft Launcher*' } | Select-Object -First 1 }; \
+        if ($a) { $a.AppID }";
+    let output = Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+    let id = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    (!id.is_empty() && !id.contains('\n')).then_some(id)
+}
+
 /// Abre el launcher oficial: primero el que haya elegido el jugador en Configuración y si no, el que se encuentre
-/// solo. Devuelve false si no se encuentra.
+/// solo. El de la app de Xbox o la Store se abre como desde el menú Inicio (por su ID de app). Devuelve false si
+/// no se encuentra.
 pub fn open_launcher(custom: &str) -> bool {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let open_app = |id: &str| {
+            Command::new("explorer.exe").arg(format!("shell:AppsFolder\\{id}")).creation_flags(CREATE_NO_WINDOW).spawn().is_ok()
+        };
+        let run = |exe: &Path| {
+            let mut command = Command::new(exe);
+            if let Some(dir) = exe.parent() {
+                command.current_dir(dir);
+            }
+            command.spawn().is_ok()
+        };
         let chosen = resolve_custom(custom).or_else(find_launcher);
-        if let Some(exe) = chosen {
-            let is_shortcut = exe.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
-            let started = if is_shortcut {
+        if let Some(exe) = &chosen {
+            if exe.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")) {
                 // Un acceso directo lo abre el explorador, como al hacerle doble clic.
-                Command::new("explorer.exe").arg(&exe).creation_flags(CREATE_NO_WINDOW).spawn().is_ok()
-            } else {
-                let mut command = Command::new(&exe);
-                if let Some(dir) = exe.parent() {
-                    command.current_dir(dir);
+                if Command::new("explorer.exe").arg(exe).creation_flags(CREATE_NO_WINDOW).spawn().is_ok() {
+                    return true;
                 }
-                command.spawn().is_ok()
-            };
-            if started {
+            } else if !is_packaged(exe) && run(exe.as_path()) {
                 return true;
             }
         }
-        // Launcher de la Microsoft Store / app de Xbox (se abre por su ID de app, esté en el disco que esté).
-        store_installed()
-            && Command::new("explorer.exe")
-                .arg(r"shell:AppsFolder\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft")
-                .creation_flags(CREATE_NO_WINDOW)
-                .spawn()
-                .is_ok()
+        // Launcher de la Microsoft Store / app de Xbox (o el que esté en el menú Inicio): como al hacer clic en él
+        // en el menú Inicio, esté en el disco que esté.
+        if let Some(id) = start_menu_app_id().or_else(|| store_installed().then(|| STORE_APP_ID.to_string())) {
+            if open_app(&id) {
+                return true;
+            }
+        }
+        // Último recurso: el .exe del paquete tal cual.
+        chosen.is_some_and(|exe| run(exe.as_path()))
     }
     #[cfg(target_os = "macos")]
     {
@@ -329,6 +369,15 @@ fn iso_time(secs: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn packaged_launcher_opens_from_start_menu() {
+        assert!(is_packaged(Path::new(r"D:\XboxGames\Minecraft Launcher\Content\Minecraft.exe")));
+        assert!(is_packaged(Path::new(r"C:\Program Files\WindowsApps\Microsoft.4297127D64EC6_1.0_x64__8wekyb3d8bbwe\Minecraft.exe")));
+        assert!(!is_packaged(Path::new(r"C:\Program Files (x86)\Minecraft Launcher\MinecraftLauncher.exe")));
+        println!("Start menu app: {:?}", start_menu_app_id());
+    }
 
     #[test]
     fn iso_dates() {
