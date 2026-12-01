@@ -4,6 +4,10 @@
 //! En Windows se puede renombrar un .exe que está en marcha (pero no borrarlo): el actual pasa a
 //! "<nombre>.old", el nuevo ocupa su nombre y el .old se borra en el siguiente arranque. Sirve igual para la
 //! versión instalada que para la portable, porque las dos son el mismo ejecutable.
+//!
+//! El antivirus suele tener abierto un momento el .exe recién descargado (lo está mirando), y entonces no se deja
+//! mover: se reintenta durante unos segundos y, si aun así no se puede, se cambia al cerrarse el launcher
+//! ([`swap_after_exit`]). Cada intento queda apuntado en launcher-update.log, en la carpeta del launcher.
 
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
@@ -44,17 +48,25 @@ impl Release {
     }
 }
 
-/// Última versión publicada. Las descargas de releases no gastan el límite de la API de GitHub.
+/// Última versión publicada. Las descargas de releases no gastan el límite de la API de GitHub. Se prueba dos
+/// veces, por si la conexión tarda en arrancar al abrir el PC.
 pub async fn latest(http: &reqwest::Client) -> Result<Release> {
-    let text = http
-        .get(VERSION_URL)
-        .timeout(Duration::from_secs(8))
-        .send()
-        .await?
-        .error_for_status()?
-        .text()
-        .await?;
-    Release::parse(&text)
+    let mut last = None;
+    for attempt in 0..2 {
+        if attempt > 0 {
+            tokio::time::sleep(Duration::from_millis(800)).await;
+        }
+        let result = async {
+            let response = http.get(VERSION_URL).timeout(Duration::from_secs(12)).send().await?.error_for_status()?;
+            Release::parse(&response.text().await?)
+        }
+        .await;
+        match result {
+            Ok(release) => return Ok(release),
+            Err(e) => last = Some(e),
+        }
+    }
+    Err(last.unwrap_or_else(|| anyhow::anyhow!("could not check for updates")))
 }
 
 /// ¿Hay que actualizar? Solo si se sabe el commit de esta compilación y el publicado es otro.
@@ -94,16 +106,67 @@ pub async fn download(http: &reqwest::Client, release: &Release, exe: &Path, pro
     Ok(target)
 }
 
+/// Renombra probando varias veces durante unos 6 s: el antivirus deja el archivo libre en cuanto termina de mirarlo.
+fn rename_patiently(from: &Path, to: &Path, tries: u32) -> std::io::Result<()> {
+    let mut attempt = 0;
+    loop {
+        match std::fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            Err(e) if attempt + 1 >= tries => return Err(e),
+            Err(_) => {
+                attempt += 1;
+                std::thread::sleep(Duration::from_millis(300));
+            }
+        }
+    }
+}
+
 /// Pone el .exe descargado en el sitio del actual. Si algo falla deja el actual como estaba.
 pub fn apply(new: &Path, exe: &Path) -> Result<()> {
     let old = sibling(exe, ".old");
     let _ = std::fs::remove_file(&old);
-    std::fs::rename(exe, &old).context("could not move the current launcher")?;
-    if let Err(e) = std::fs::rename(new, exe) {
-        let _ = std::fs::rename(&old, exe);
+    rename_patiently(exe, &old, 20).context("could not move the current launcher")?;
+    if let Err(e) = rename_patiently(new, exe, 20) {
+        let _ = rename_patiently(&old, exe, 20);
         return Err(anyhow::Error::from(e).context("could not put the new launcher in place"));
     }
     Ok(())
+}
+
+/// Si no se pudo cambiar el .exe ahora: un PowerShell oculto espera a que se cierre este launcher (proceso
+/// `pid`), pone el nuevo en su sitio (probándolo durante 15 s) y abre el launcher otra vez.
+#[cfg(windows)]
+pub fn swap_after_exit(new: &Path, exe: &Path, pid: u32) -> Result<()> {
+    use base64::Engine;
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let quote = |p: &Path| p.to_string_lossy().replace('\'', "''");
+    let script = format!(
+        "Wait-Process -Id {pid} -Timeout 20 -ErrorAction SilentlyContinue\n\
+         for ($i = 0; $i -lt 30; $i++) {{ try {{ Move-Item -Force -LiteralPath '{new}' -Destination '{exe}' -ErrorAction Stop; break }} catch {{ Start-Sleep -Milliseconds 500 }} }}\n\
+         Start-Process -FilePath '{exe}'\n",
+        new = quote(new),
+        exe = quote(exe),
+    );
+    let utf16: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let encoded = base64::engine::general_purpose::STANDARD.encode(utf16);
+    std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", &encoded])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .context("could not start the updater")?;
+    Ok(())
+}
+
+/// Apunta en launcher-update.log (en la carpeta del launcher) cómo fue la comprobación al abrirlo. Se guardan las
+/// últimas 200 líneas.
+pub fn log(dir: &Path, line: &str) {
+    let path = dir.join("launcher-update.log");
+    let mut lines: Vec<String> = std::fs::read_to_string(&path).unwrap_or_default().lines().map(str::to_string).collect();
+    let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    lines.push(format!("[{seconds}] {line}"));
+    let start = lines.len().saturating_sub(200);
+    let _ = std::fs::write(&path, lines[start..].join("\n") + "\n");
 }
 
 /// Borra lo que quede de una actualización anterior (el .exe viejo y descargas a medias).
@@ -141,7 +204,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&exe).unwrap(), "new");
         assert_eq!(std::fs::read_to_string(sibling(&exe, ".old")).unwrap(), "old");
         assert!(!new.exists());
-        // Si falta el nuevo, el actual se queda donde estaba.
+        // Si falta el nuevo, el actual se queda donde estaba (después de reintentarlo un rato).
         assert!(apply(&new, &exe).is_err());
         assert_eq!(std::fs::read_to_string(&exe).unwrap(), "new");
         cleanup(&exe);

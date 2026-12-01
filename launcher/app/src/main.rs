@@ -407,6 +407,14 @@ impl UpdateView {
 /// la pone en el sitio de esta y abre la nueva. Nunca impide usar el launcher si algo sale mal.
 #[tauri::command]
 async fn launcher_update(app: AppHandle, state: State<'_, AppState>) -> CmdResult<UpdateView> {
+    let view = check_for_update(&app, &state).await?;
+    let current = &BUILD_COMMIT[..7.min(BUILD_COMMIT.len())];
+    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default();
+    selfupdate::log(&state.paths.root, &format!("{current} at {exe}: {} {}", view.status, view.message));
+    Ok(view)
+}
+
+async fn check_for_update(app: &AppHandle, state: &AppState) -> CmdResult<UpdateView> {
     let exe = std::env::current_exe().map_err(err)?;
     selfupdate::cleanup(&exe);
     if !cfg!(windows) || BUILD_COMMIT.is_empty() || std::env::var_os("FC_NO_SELF_UPDATE").is_some() {
@@ -414,17 +422,31 @@ async fn launcher_update(app: AppHandle, state: State<'_, AppState>) -> CmdResul
     }
     let release = match selfupdate::latest(&state.http).await {
         Ok(release) => release,
-        Err(e) => return Ok(UpdateView::new("offline", e)),
+        Err(e) => return Ok(UpdateView::new("offline", format!("{e:#}"))),
     };
     if !selfupdate::is_newer(BUILD_COMMIT, &release) {
         return Ok(UpdateView::new("latest", &BUILD_COMMIT[..7.min(BUILD_COMMIT.len())]));
     }
-    let progress = progress_emitter(&app);
+    let progress = progress_emitter(app);
     let new = match selfupdate::download(&state.http, &release, &exe, &progress).await {
         Ok(new) => new,
         Err(e) => return Ok(UpdateView::new("failed", format!("{e:#}"))),
     };
-    if let Err(e) = selfupdate::apply(&new, &exe) {
+    let swap = {
+        let (new, exe) = (new.clone(), exe.clone());
+        tauri::async_runtime::spawn_blocking(move || selfupdate::apply(&new, &exe)).await.map_err(err)?
+    };
+    if let Err(e) = swap {
+        // No se dejó cambiar ahora (casi siempre el antivirus mirando el .exe nuevo): se cambia al cerrarse este.
+        #[cfg(windows)]
+        if selfupdate::swap_after_exit(&new, &exe, std::process::id()).is_ok() {
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+                handle.exit(0);
+            });
+            return Ok(UpdateView::new("restarting", format!("{} (after closing: {e:#})", &release.commit[..7.min(release.commit.len())])));
+        }
         let _ = std::fs::remove_file(&new);
         return Ok(UpdateView::new("failed", format!("{e:#}")));
     }
