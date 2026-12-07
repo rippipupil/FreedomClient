@@ -75,6 +75,62 @@ public class Smoke262Test implements FabricClientGameTest {
 		context.takeScreenshot("262_fusion");
 		context.runOnClient(client -> client.gui.setScreen(null));
 
+		// Merge: el "CI Pack" con Programmer Art en un paquete nuevo (el pico sale solo del CI Pack, la espada a mano de
+		// Programmer Art), y queda puesto.
+		com.freedomclient.ui.menu.PackMergePage[] merge = new com.freedomclient.ui.menu.PackMergePage[1];
+		context.runOnClient(client -> {
+			FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			client.gui.setScreen(menu);
+			client.getResourcePackRepository().reload();
+			merge[0] = menu.packsPage().openMerge();
+			merge[0].addPack("file/CI Pack");
+			merge[0].addPack("programmer_art");
+			int count = merge[0].next();
+			FreedomClient.LOGGER.info("[merge] {} things between both packs", count);
+			if (count <= 0) throw new IllegalStateException("Merge found nothing in the packs");
+			merge[0].choose(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png"), "programmer_art");
+			merge[0].show("diamond", net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png"));
+		});
+		context.waitTicks(8);
+		context.takeScreenshot("262_merge_grid");
+		context.runOnClient(client -> merge[0].openWindow(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_pickaxe.png")));
+		context.waitTicks(6);
+		context.takeScreenshot("262_merge_window");
+		context.runOnClient(client -> {
+			merge[0].closeWindow();
+			merge[0].setName("CI Merged");
+			merge[0].merge();
+		});
+		context.waitFor(client -> !merge[0].isMerging(), 20 * 60);
+		context.waitTicks(5);
+		context.waitFor(client -> client.gui.overlay() == null, 20 * 120);
+		context.waitTicks(10);
+		context.takeScreenshot("262_merge_done");
+		context.runOnClient(client -> {
+			java.nio.file.Path out = merge[0].output();
+			if (out == null) throw new IllegalStateException("Merge did not write the pack");
+			for (String[] check : new String[][] {{"diamond_pickaxe", "32"}, {"diamond_sword", "16"}}) {
+				java.nio.file.Path file = out.resolve("assets/minecraft/textures/item/" + check[0] + ".png");
+				try (var input = java.nio.file.Files.newInputStream(file)) {
+					int[] size = com.freedomclient.pack.PackFiles.pngSize(input);
+					FreedomClient.LOGGER.info("[merge] {} {}px", check[0], size[0]);
+					if (size[0] != Integer.parseInt(check[1])) throw new IllegalStateException(check[0] + " is " + size[0] + "px instead of " + check[1]);
+				} catch (java.io.IOException e) {
+					throw new RuntimeException(check[0] + " is not in the merged pack", e);
+				}
+			}
+			String id = com.freedomclient.pack.PackFiles.packId(out);
+			if (!client.getResourcePackRepository().getSelectedIds().contains(id)) throw new IllegalStateException("the merged pack was not turned on");
+			// Se quita para que lo que viene después se vea con las texturas de siempre.
+			java.util.List<String> ids = new java.util.ArrayList<>(client.getResourcePackRepository().getSelectedIds());
+			ids.remove(id);
+			client.getResourcePackRepository().setSelected(ids);
+			client.options.updateResourcePacks(client.getResourcePackRepository());
+		});
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.waitTicks(5);
+		context.waitFor(client -> client.gui.overlay() == null, 20 * 120);
+
 		// Efectos de encantamiento sin mundo: la espada y la armadura en grande con el efecto probado.
 		context.runOnClient(client -> {
 			FreedomMenuScreen menu = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);

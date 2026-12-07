@@ -282,6 +282,92 @@ public class MenuScreenshotTest implements FabricClientGameTest {
 		});
 		context.setScreen(() -> null);
 		fusion(context, folder[0]);
+		merge(context);
+	}
+
+	/**
+	 * Merge: junta el "CI Pack" (32x) con Programmer Art en un paquete nuevo. Lo que no se elige sale del de arriba que
+	 * lo tenga (el pico del CI Pack, a 32), la espada se coge a mano de Programmer Art (16) y la manzana dorada se deja
+	 * en Vanilla (no se copia). El paquete nuevo tiene que quedar puesto.
+	 */
+	private static void merge(ClientGameTestContext context) {
+		FreedomMenuScreen[] menu = new FreedomMenuScreen[1];
+		com.freedomclient.ui.menu.PackMergePage[] merge = new com.freedomclient.ui.menu.PackMergePage[1];
+		net.minecraft.resources.Identifier sword = net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_sword.png");
+		net.minecraft.resources.Identifier pickaxe = net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/diamond_pickaxe.png");
+		net.minecraft.resources.Identifier apple = net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/golden_apple.png");
+		context.setScreen(() -> {
+			menu[0] = FreedomMenuScreen.forTab(FreedomMenuScreen.Tab.PACKS);
+			return menu[0];
+		});
+		context.waitTicks(3);
+		context.runOnClient(client -> {
+			client.getResourcePackRepository().reload();
+			merge[0] = menu[0].packsPage().openMerge();
+		});
+		context.waitTicks(4);
+		context.takeScreenshot("merge_pick");
+		context.runOnClient(client -> {
+			merge[0].addPack("file/CI Pack");
+			merge[0].addPack("programmer_art");
+		});
+		context.waitTicks(4);
+		context.takeScreenshot("merge_order");
+		context.runOnClient(client -> {
+			int count = merge[0].next();
+			FreedomClient.LOGGER.info("[merge] {} things between both packs", count);
+			if (count <= 0) throw new IllegalStateException("Merge found nothing in the packs");
+			merge[0].choose(sword, "programmer_art");
+			merge[0].choose(apple, com.freedomclient.ui.menu.PackMergePage.VANILLA);
+			merge[0].show("diamond", sword);
+		});
+		context.waitTicks(8);
+		context.takeScreenshot("merge_grid");
+		context.runOnClient(client -> merge[0].openWindow(pickaxe));
+		context.waitTicks(6);
+		context.takeScreenshot("merge_window");
+		context.runOnClient(client -> {
+			merge[0].closeWindow();
+			merge[0].setName("CI Merged");
+			merge[0].merge();
+		});
+		context.waitFor(client -> !merge[0].isMerging(), 20 * 60);
+		context.waitTicks(5);
+		context.waitFor(client -> client.getOverlay() == null, 20 * 120);
+		context.waitTicks(10);
+		context.takeScreenshot("merge_done");
+		context.runOnClient(client -> {
+			java.nio.file.Path out = merge[0].output();
+			if (out == null) throw new IllegalStateException("Merge did not write the pack");
+			java.nio.file.Path items = out.resolve("assets/minecraft/textures/item");
+			int pickaxeSize = pngWidth(items.resolve("diamond_pickaxe.png"));
+			int swordSize = pngWidth(items.resolve("diamond_sword.png"));
+			FreedomClient.LOGGER.info("[merge] {}: pickaxe {}px (auto, CI Pack), sword {}px (Programmer Art), golden apple {}", out.getFileName(),
+					pickaxeSize, swordSize, java.nio.file.Files.exists(items.resolve("golden_apple.png")) ? "copied" : "left vanilla");
+			if (pickaxeSize != 32) throw new IllegalStateException("the pickaxe should come from the CI Pack at 32px, not " + pickaxeSize);
+			if (swordSize != 16) throw new IllegalStateException("the sword should come from Programmer Art at 16px, not " + swordSize);
+			if (java.nio.file.Files.exists(items.resolve("golden_apple.png"))) throw new IllegalStateException("the golden apple was left vanilla but got copied");
+			if (!java.nio.file.Files.exists(out.resolve("pack.mcmeta"))) throw new IllegalStateException("the merged pack has no pack.mcmeta");
+			String id = com.freedomclient.pack.PackFiles.packId(out);
+			if (!client.getResourcePackRepository().getSelectedIds().contains(id)) throw new IllegalStateException("the merged pack was not turned on");
+			// Se quita para que lo que viene después se vea con las texturas de siempre.
+			java.util.List<String> ids = new java.util.ArrayList<>(client.getResourcePackRepository().getSelectedIds());
+			ids.remove(id);
+			client.getResourcePackRepository().setSelected(ids);
+			client.options.updateResourcePacks(client.getResourcePackRepository());
+		});
+		context.setScreen(() -> null);
+		context.waitTicks(5);
+		context.waitFor(client -> client.getOverlay() == null, 20 * 120);
+	}
+
+	private static int pngWidth(java.nio.file.Path file) {
+		try (var input = java.nio.file.Files.newInputStream(file)) {
+			int[] size = com.freedomclient.pack.PackFiles.pngSize(input);
+			return size == null ? -1 : size[0];
+		} catch (java.io.IOException e) {
+			return -1;
+		}
 	}
 
 	/** Fusión: del paquete de Minecraft (16x) al "CI Pack" (32x), con la espada pintada a la vista y un pico pasado. */

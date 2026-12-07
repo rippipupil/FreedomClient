@@ -44,7 +44,7 @@ public class PackFusionPage implements MenuPage {
 	private enum Step { TARGET, SOURCE, BROWSE }
 
 	/** Categorías por carpeta dentro de assets/&lt;mod&gt;/. */
-	private static final String[][] CATEGORIES = {
+	static final String[][] CATEGORIES = {
 			{"Items", "textures/item/"},
 			{"Blocks", "textures/block/"},
 			{"Armor & mobs", "textures/entity/", "textures/models/armor/"},
@@ -79,7 +79,7 @@ public class PackFusionPage implements MenuPage {
 	private boolean needsReload;
 	private final Set<Identifier> copied = new HashSet<>();
 
-	private record Thumb(Identifier texture, int width, int height) {
+	record Thumb(Identifier texture, int width, int height) {
 	}
 
 	private final Map<String, Thumb> thumbs = new LinkedHashMap<>(64, 0.75F, true) {
@@ -172,12 +172,12 @@ public class PackFusionPage implements MenuPage {
 		packScroll.end(ui, x, listY, w, listH, packs.size() * (cardH + 3));
 	}
 
-	private static int group(Pack pack) {
+	static int group(Pack pack) {
 		if (PackFiles.location(pack.getId()) != null) return 0;
 		return pack.getId().equals("vanilla") ? 1 : 2;
 	}
 
-	private static String kind(Pack pack) {
+	static String kind(Pack pack) {
 		Path location = PackFiles.location(pack.getId());
 		if (location == null) return pack.getId().equals("vanilla") ? "Minecraft" : "Built in";
 		return PackFiles.isZip(location) ? ".zip" : "Folder";
@@ -329,7 +329,7 @@ public class PackFusionPage implements MenuPage {
 	// ------------------------------------------------------------------ miniaturas
 
 	/** Dibuja una miniatura dentro de un cuadrado: las animadas (tiras de cuadros) con su primer cuadro y las demás enteras. */
-	private void drawThumb(Ui ui, Thumb thumb, int x, int y, int size) {
+	static void drawThumb(Ui ui, Thumb thumb, int x, int y, int size) {
 		if (thumb == null) return;
 		int tw = thumb.width();
 		int th = thumb.height();
@@ -343,7 +343,7 @@ public class PackFusionPage implements MenuPage {
 	}
 
 	/** Hueco de "aún no está en tu paquete": un cuadro tenue con un +. */
-	private static void emptySlot(Ui ui, int x, int y, int size) {
+	static void emptySlot(Ui ui, int x, int y, int size) {
 		int line = ThemeManager.withAlpha(ThemeManager.textMuted(), 0.45F);
 		for (int i = 0; i < size; i += 3) {
 			ui.g.fill(x + i, y, x + Math.min(size, i + 2), y + 1, line);
@@ -470,7 +470,7 @@ public class PackFusionPage implements MenuPage {
 	}
 
 	/** Categoría de un archivo: la primera cuya carpeta encaja ("Other" se queda con el resto de texturas). */
-	private static int categoryOf(Identifier id) {
+	static int categoryOf(Identifier id) {
 		String path = id.getPath();
 		for (int i = 0; i < CATEGORIES.length; i++) {
 			if (CATEGORIES[i][0].equals("Other")) continue;
@@ -489,7 +489,7 @@ public class PackFusionPage implements MenuPage {
 	}
 
 	/** "textures/item/diamond_sword.png" → "Diamond sword" (y la carpeta si está más adentro). */
-	private static String displayName(Identifier id) {
+	static String displayName(Identifier id) {
 		String path = id.getPath();
 		String relative = path;
 		for (String[] cat : CATEGORIES) {
@@ -626,7 +626,7 @@ public class PackFusionPage implements MenuPage {
 
 	// ------------------------------------------------------------------ botones
 
-	private static int button(Ui ui, String label, int x, int y, boolean primary, boolean enabled, Runnable action) {
+	static int button(Ui ui, String label, int x, int y, boolean primary, boolean enabled, Runnable action) {
 		int width = ui.font.width(label) + 12;
 		boolean hovered = enabled && ui.hovered(x, y, width, BAR);
 		int fill = primary ? (hovered ? ThemeManager.highlight() : ThemeManager.accent()) : hovered ? ThemeManager.cardHover() : ThemeManager.card();
@@ -643,11 +643,11 @@ public class PackFusionPage implements MenuPage {
 		return x + width;
 	}
 
-	private static void rightButton(Ui ui, String label, int right, int y, boolean primary, boolean enabled, Runnable action) {
+	static void rightButton(Ui ui, String label, int right, int y, boolean primary, boolean enabled, Runnable action) {
 		button(ui, label, right - ui.font.width(label) - 12, y, primary, enabled, action);
 	}
 
-	private static void chip(Ui ui, String label, int x, int y, int w, boolean selected, Runnable action) {
+	static void chip(Ui ui, String label, int x, int y, int w, boolean selected, Runnable action) {
 		boolean hovered = ui.hovered(x, y, w, 13);
 		int fill = selected ? ThemeManager.accent() : hovered ? ThemeManager.cardHover() : ThemeManager.card();
 		Draw.panel(ui.g, x, y, w, 13, fill, selected ? ThemeManager.highlight() : ThemeManager.mix(ThemeManager.border(), ThemeManager.card(), 0.4F));
@@ -661,7 +661,7 @@ public class PackFusionPage implements MenuPage {
 		});
 	}
 
-	private static List<String> wrap(Ui ui, String text, int width) {
+	static List<String> wrap(Ui ui, String text, int width) {
 		List<String> lines = new ArrayList<>();
 		String rest = text;
 		while (!rest.isEmpty() && lines.size() < 4) {

@@ -52,6 +52,8 @@ public class PacksPage implements MenuPage {
 	private PackFusionPage fusion;
 	/** Efectos de encantamiento abiertos. */
 	private EnchantEffectsPage effects;
+	/** Merge abierto (juntar varios paquetes en uno nuevo). */
+	private PackMergePage merge;
 	/** Qué hacer con la carpeta al descomprimir el .zip de pendingZip (abrir el editor o seguir con la fusión). */
 	private java.util.function.Consumer<Path> afterUnzip;
 	/** Paquete .zip que hay que descomprimir para poder editarlo (se pregunta antes). */
@@ -108,6 +110,10 @@ public class PacksPage implements MenuPage {
 		}
 		if (effects != null) {
 			effects.render(ui, x, y, w, h);
+			return;
+		}
+		if (merge != null) {
+			merge.render(ui, x, y, w, h);
 			return;
 		}
 		if (creating) {
@@ -220,6 +226,7 @@ public class PacksPage implements MenuPage {
 		});
 		right = button(ui, "Folder", right - 3, y, false, true,
 				() -> Util.getPlatform().openPath(ui.minecraft.getResourcePackDirectory()));
+		right = button(ui, "Merge", right - 3, y, false, true, this::openMerge);
 		right = button(ui, "Fusion", right - 3, y, false, true, this::openFusion);
 		right = button(ui, "+ New", right - 3, y, false, true, () -> {
 			creating = true;
@@ -381,6 +388,18 @@ public class PacksPage implements MenuPage {
 		return fusion;
 	}
 
+	/**
+	 * Abre Merge: eliges dos o más paquetes y, en cada cosa, de cuál coger su versión; se juntan en un paquete nuevo
+	 * (también lo usan las pruebas). Al cerrarlo se vuelve a leer qué paquetes están puestos (Merge pone el suyo).
+	 */
+	public PackMergePage openMerge() {
+		merge = new PackMergePage(() -> {
+			merge = null;
+			loaded = false;
+		});
+		return merge;
+	}
+
 	@Override
 	public boolean keyPressed(int key, boolean control) {
 		if (editor != null) return editor.keyPressed(key, control);
@@ -390,6 +409,7 @@ public class PacksPage implements MenuPage {
 		}
 		if (fusion != null) return fusion.keyPressed(key, control);
 		if (effects != null) return effects.keyPressed(key, control);
+		if (merge != null) return merge.keyPressed(key, control);
 		if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && creating) {
 			pendingZip = null;
 			creating = false;
@@ -410,11 +430,17 @@ public class PacksPage implements MenuPage {
 			effects.closed();
 			effects = null;
 		}
+		if (merge != null) {
+			// Lo elegido queda guardado: al volver a abrir Merge sigue como estaba.
+			merge.closed();
+			merge = null;
+			loaded = false;
+		}
 	}
 
 	@Override
 	public boolean fullScreen() {
-		return editor != null || fusion != null || effects != null;
+		return editor != null || fusion != null || effects != null || merge != null;
 	}
 
 	/** Un .zip no se puede editar tal cual: se pregunta si se descomprime en una carpeta (el .zip se queda). */

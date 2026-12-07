@@ -47,7 +47,7 @@ public final class PackFiles {
 	}
 
 	/** Carpeta nueva junto a {@code base} con ese nombre o, si ya existe, con " (2)", " (3)"... */
-	private static Path freeFolder(Path parent, String name) {
+	static Path freeFolder(Path parent, String name) {
 		String clean = name.replaceAll("[\\\\/:*?\"<>|]", "").trim();
 		if (clean.isEmpty()) clean = "My Pack";
 		Path path = parent.resolve(clean);
@@ -110,7 +110,7 @@ public final class PackFiles {
 	private static final String RESOLUTION_FILE = "freedomclient-resolution.txt";
 
 	/** Las líneas de formato del pack.mcmeta para esta versión de Minecraft (mayor.menor desde 1.21.9). */
-	private static String packFormatJson() {
+	static String packFormatJson() {
 		int major = net.minecraft.SharedConstants.RESOURCE_PACK_FORMAT_MAJOR;
 		int minor = net.minecraft.SharedConstants.RESOURCE_PACK_FORMAT_MINOR;
 		return "\t\t\"pack_format\": " + major + ",\n\t\t\"min_format\": [" + major + ", " + minor + "],\n\t\t\"max_format\": ["
