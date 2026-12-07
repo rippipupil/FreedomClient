@@ -386,7 +386,7 @@ public class PackMergePage implements MenuPage {
 
 		int top = y + BAR + 6;
 		int gridW = w - PANEL_W - 10;
-		// Categorías y el filtro de "solo donde hay que elegir".
+		// Fila 1: categorías (pueden pasar por encima de la columna de la derecha, que empieza más abajo).
 		int cx = x;
 		for (int i = 0; i < PackFusionPage.CATEGORIES.length; i++) {
 			String label = PackFusionPage.CATEGORIES[i][0];
@@ -398,27 +398,32 @@ public class PackMergePage implements MenuPage {
 			});
 			cx += cw + 3;
 		}
+
+		// Fila 2: buscador y el filtro de "solo donde hay que elegir".
+		int row = top + 16;
+		int searchW = Math.min(120, gridW / 3);
+		search.render(ui, x, row, searchW, 13, "Search...");
 		String diff = "Only differences";
 		int dw = ui.font.width(diff) + 10;
-		if (cx + dw <= x + gridW) {
-			PackFusionPage.chip(ui, diff, x + gridW - dw, top, dw, onlyDifferences, () -> {
-				onlyDifferences = !onlyDifferences;
-				scroll.reset();
-			});
-		}
-
-		// Buscador y "todo de un paquete" (en lo que se ve ahora).
-		int row = top + 16;
-		int searchW = Math.min(110, gridW / 4);
-		search.render(ui, x, row, searchW, 13, "Search...");
+		PackFusionPage.chip(ui, diff, x + searchW + 6, row, dw, onlyDifferences, () -> {
+			onlyDifferences = !onlyDifferences;
+			scroll.reset();
+		});
 		List<Identifier> shown = filtered();
-		int ax = x + searchW + 6;
+		String count = shown.size() + " shown";
+		ui.g.drawString(ui.font, count, x + gridW - ui.font.width(count), row + 3, ThemeManager.textMuted(), false);
+
+		// Fila 3: "todo de un paquete" (en lo que se ve ahora), de Vanilla, o volver a automático.
+		row += 16;
+		int ax = x;
 		ui.g.drawString(ui.font, "All from:", ax, row + 3, ThemeManager.textMuted(), false);
 		ax += ui.font.width("All from:") + 4;
-		for (int i = 0; i <= packIds.size() + 1 && ax < x + gridW; i++) {
+		int chips = packIds.size() + 2;
+		int chipMax = Math.max(40, (x + gridW - ax) / chips - 3);
+		for (int i = 0; i < chips; i++) {
 			String source = i < packIds.size() ? packIds.get(i) : i == packIds.size() ? VANILLA : null;
 			String label = source == null ? "Auto" : source.equals(VANILLA) ? "Vanilla" : titleOf(source);
-			int cw = Math.min(ui.font.width(label) + 14, 90);
+			int cw = Math.min(ui.font.width(label) + 14, chipMax);
 			if (ax + cw > x + gridW) break;
 			PackFusionPage.chip(ui, label, ax, row, cw, false, () -> takeAll(shown, source));
 			if (source != null) ui.g.fill(ax + 2, row + 3, ax + 5, row + 10, colorOf(source));
@@ -443,7 +448,7 @@ public class PackMergePage implements MenuPage {
 		if (shown.isEmpty()) ui.g.drawString(ui.font, onlyDifferences ? "No differences here." : "Nothing here.", x + 4, gridY + 4, ThemeManager.textMuted(), false);
 		scroll.end(ui, x, gridY, gridW, gridH, rows * (CELL + 2) + 6);
 
-		renderSide(ui, x + w - PANEL_W, top, PANEL_W, y + h - top);
+		renderSide(ui, x + w - PANEL_W, top + 16, PANEL_W, y + h - top - 16);
 	}
 
 	private void renderCell(Ui ui, Identifier id, int x, int y, int clipY, int clipH) {
@@ -494,6 +499,7 @@ public class PackMergePage implements MenuPage {
 		ui.g.fill(x, cursor, x + size, cursor + size, 0xFF3A3A40);
 		PackFusionPage.Thumb icon = iconThumb();
 		if (icon != null) PackFusionPage.drawThumb(ui, icon, x, cursor, size);
+		else ui.g.drawString(ui.font, "?", x + (size - ui.font.width("?")) / 2, cursor + size / 2 - 4, ThemeManager.textMuted(), false);
 		ui.g.drawString(ui.font, "Icon", x + size + 6, cursor + 2, ThemeManager.textMuted(), false);
 		String from = iconTexture != null ? PackFusionPage.displayName(iconTexture) : iconPack != null ? titleOf(iconPack) : "None";
 		ui.g.drawString(ui.font, ui.font.plainSubstrByWidth(from, w - size - 6), x + size + 6, cursor + 12, ThemeManager.text(), false);
