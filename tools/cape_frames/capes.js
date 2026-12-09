@@ -328,7 +328,7 @@ const CHESS = {
 // tejados curvados, a contraluz de una luna rosa enorme, entre dos cerezos grandes. Solo alumbra la luna: sus rayos
 // bajan entre la neblina, los bordes que la miran se encienden y lo de lejos se ve más rosado; abajo todo se hunde
 // en la oscuridad, donde brilla en rosa 東京の夜 ("noche de Tokio"), con un destello que lo recorre despacio. Las
-// nubes cruzan la luna, la neblina respira, un banco de niebla pasa por la escalera y caen pétalos.
+// nubes cruzan la luna, la neblina respira, un banco de niebla pasa por la escalera y suben pétalos despacio.
 const MOON = [40, 30, 24];
 const TOP = 66;
 /** Bordes de la escalera en la fila y: estrecha arriba, ancha (más que la capa) abajo. */
@@ -362,7 +362,7 @@ const TOKYO = {
 	prep() {
 		const r = rng(2024);
 		const petals = [];
-		for (let i = 0; i < 16; i++) petals.push({ x: r() * W, y: r() * H, speed: 1 + Math.floor(r() * 2), drift: r(), near: r() < .3 });
+		for (let i = 0; i < 16; i++) petals.push({ x: r() * W, y: r() * H, drift: r(), sway: 2 + r() * 3, near: r() < .3 });
 		const stars = [];
 		for (let i = 0; i < 18; i++) stars.push({ x: Math.floor(r() * W), y: Math.floor(r() * 30) + 2, phase: r(), freq: 1 + Math.floor(r() * 3) });
 		// Dos cerezos: la copa es un montón de bolas de flores; el tronco sube desde la esquina de abajo.
@@ -538,11 +538,11 @@ const TOKYO = {
 				p.set(x, y, tone(petalsTone, v, x, y));
 			}
 		}
-		// Pétalos que caen en diagonal; los cercanos más grandes y más rápidos.
+		// Pétalos que suben despacio meciéndose de lado (una vuelta por ciclo; los cercanos, más grandes, dos).
 		for (const pt of d.petals) {
-			const speed = pt.speed * (pt.near ? 2 : 1);
-			const y = fract(pt.y / H + t * speed) * H;
-			const x = ((pt.x + t * speed * 20 + Math.sin(TAU * (t * pt.speed + pt.drift)) * 2) % W + W) % W;
+			const speed = pt.near ? 2 : 1;
+			const y = fract(pt.y / H - t * speed) * H;
+			const x = ((pt.x + Math.sin(TAU * (t * speed + pt.drift)) * pt.sway) % W + W) % W;
 			p.set(x, y, [255, 200, 226]);
 			if (pt.near) { p.set(x + 1, y, [246, 150, 196]); p.set(x, y + 1, [230, 120, 176]); }
 		}
