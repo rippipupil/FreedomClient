@@ -324,181 +324,220 @@ const CHESS = {
 };
 
 // ---------------------------------------------------------------- Tokyo: las escaleras del templo bajo la luna rosa
-// Vista desde abajo: unas escaleras de piedra oscuras que suben en perspectiva hasta un templo de tejados curvados,
-// recortado contra una luna rosa enorme. A media subida un torii; a los lados linternas de piedra con su luz cálida
-// que tiembla y cerezos en flor. Las nubes cruzan la luna, caen pétalos, la neblina rosa respira a los pies del templo
-// y unas luciérnagas flotan junto a las linternas.
-const VP = [40, 60];
-/** Bordes de la escalera en la fila y (de abajo, ancha, a arriba, estrecha). */
+// Vista desde abajo, de cerca: unas escaleras de piedra suben en perspectiva bajo un gran torii hasta un templo de
+// tejados curvados, a contraluz de una luna rosa enorme. Dos cerezos grandes lo enmarcan desde los lados; abajo todo
+// es sombra salvo dos linternas de piedra, cuya luz cálida cae sobre los peldaños. Lo de lejos se ve más rosado por
+// la neblina y lo de cerca más oscuro; los bordes que miran a la luna se encienden. Las nubes cruzan la luna, las
+// linternas tiemblan, la neblina respira, flotan luciérnagas y caen pétalos (los cercanos, más grandes).
+const MOON = [40, 30, 24];
+const TOP = 66;
+/** Bordes de la escalera en la fila y: estrecha arriba, ancha (más que la capa) abajo. */
 const stairEdges = y => {
-	const t = clamp((y - VP[1]) / (H - 1 - VP[1]));
-	return [lerp(34, 4, t), lerp(46, 76, t)];
+	const t = clamp((y - TOP) / (H - 1 - TOP));
+	return [lerp(30, -14, Math.pow(t, .9)), lerp(50, 94, Math.pow(t, .9))];
 };
+/** Número fijo de 0 a 1 para un píxel. */
+const hashXY = (x, y) => (((Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663)) >>> 0) % 1000) / 1000;
 const TOKYO = {
 	frames: 32,
 	ms: 100,
 	prep() {
 		const r = rng(2024);
 		const petals = [];
-		for (let i = 0; i < 14; i++) petals.push({ x: r() * W, y: r() * H, speed: 1 + Math.floor(r() * 2), drift: r(), size: r() < .35 ? 2 : 1 });
+		for (let i = 0; i < 16; i++) petals.push({ x: r() * W, y: r() * H, speed: 1 + Math.floor(r() * 2), drift: r(), near: r() < .3 });
 		const flies = [];
-		for (let i = 0; i < 7; i++) flies.push({ x: 8 + r() * 64, y: 72 + r() * 46, phase: r(), freq: 1 + Math.floor(r() * 2), r: 2 + r() * 3 });
+		for (let i = 0; i < 6; i++) flies.push({ x: 10 + r() * 60, y: 80 + r() * 36, phase: r(), freq: 1 + Math.floor(r() * 2), r: 2 + r() * 3 });
 		const stars = [];
-		for (let i = 0; i < 22; i++) stars.push({ x: Math.floor(r() * W), y: Math.floor(r() * 34) + 2, phase: r(), freq: 1 + Math.floor(r() * 3) });
-		const blossoms = [];
-		for (let i = 0; i < 70; i++) {
-			const left = i % 2 === 0;
-			const a = r() * Math.PI * .9, rad = 4 + r() * 14;
-			blossoms.push({ x: (left ? 2 : W - 3) + (left ? 1 : -1) * Math.cos(a) * rad * 1.3, y: 6 + Math.sin(a) * rad, tone: r() });
-		}
-		return { petals, flies, stars, blossoms };
+		for (let i = 0; i < 18; i++) stars.push({ x: Math.floor(r() * W), y: Math.floor(r() * 30) + 2, phase: r(), freq: 1 + Math.floor(r() * 3) });
+		// Dos cerezos: la copa es un montón de bolas de flores; el tronco sube desde la esquina de abajo.
+		const trees = [-1, 1].map(side => {
+			const blobs = [];
+			for (let i = 0; i < 8; i++) {
+				const a = r(), b = r();
+				blobs.push({ x: side < 0 ? -6 + a * 17 : W + 5 - a * 17, y: -4 + b * 34 + a * 4, r: 6 + r() * 6 });
+			}
+			return { side, blobs };
+		});
+		return { petals, flies, stars, trees };
 	},
 	draw(p, k, N, d) {
 		const t = k / N;
+		const [mx, my, mr] = MOON;
+		const rim = [244, 150, 196];
 		// Cielo: noche morada que se vuelve rosa alrededor de la luna.
-		const sky = [[14, 6, 28], [28, 10, 46], [52, 16, 70], [90, 26, 96], [150, 48, 124], [214, 96, 150]];
-		const mx = 40, my = 34, mr = 19;
-		p.fill((x, y) => {
-			const glow = clamp(1 - Math.hypot(x - mx, (y - my) * 1.1) / 58);
-			return tone(sky, glow * .95 + y / H * .1, x, y);
-		});
+		const sky = [[12, 5, 24], [24, 8, 40], [44, 14, 62], [78, 24, 90], [128, 42, 118], [188, 78, 146], [232, 128, 176]];
+		p.fill((x, y) => tone(sky, clamp(1 - Math.hypot(x - mx, (y - my) * 1.05) / 64) * .97, x, y));
 		for (const s of d.stars) {
 			const v = .5 + .5 * Math.sin(TAU * (t * s.freq + s.phase));
-			if (Math.hypot(s.x - mx, s.y - my) > mr + 8 && v > .3) p.set(s.x, s.y, v > .75 ? [255, 230, 246] : [190, 140, 200]);
+			if (Math.hypot(s.x - mx, s.y - my) > mr + 10 && v > .35) p.set(s.x, s.y, v > .8 ? [255, 230, 246] : [180, 130, 196]);
 		}
-		// Halo y luna rosa con cráteres suaves.
-		for (let y = my - mr - 12; y <= my + mr + 12; y++) for (let x = 0; x < W; x++) {
+		// Halo y la luna: cráteres suaves y luz algo más fuerte por arriba a la izquierda.
+		for (let y = 0; y <= my + mr + 16; y++) for (let x = 0; x < W; x++) {
 			const dist = Math.hypot(x - mx, y - my);
-			if (dist > mr && dist < mr + 12) {
-				const a = (1 - (dist - mr) / 12) * (.62 + .1 * Math.sin(TAU * t));
-				if (a > dither(x, y) * .95) p.mix(x, y, [255, 160, 204], .38);
+			if (dist > mr && dist < mr + 16) {
+				const a = Math.pow(1 - (dist - mr) / 16, 1.6) * (.7 + .08 * Math.sin(TAU * t));
+				if (a > dither(x, y) * .9) p.mix(x, y, [255, 168, 210], .32);
 			}
 		}
-		const moon = [[222, 104, 158], [240, 140, 184], [252, 182, 212], [255, 220, 236]];
+		const moon = [[214, 98, 150], [232, 128, 174], [246, 160, 198], [252, 194, 220], [255, 224, 238]];
 		for (let y = my - mr; y <= my + mr; y++) for (let x = mx - mr; x <= mx + mr; x++) {
 			const dx = x - mx, dy = y - my;
 			if (dx * dx + dy * dy > mr * mr) continue;
-			let v = .8 - (dx + dy) / (mr * 3.4);
-			for (const [cx, cy, cr] of [[-7, -6, 3.5], [6, 4, 4.5], [-3, 9, 2.5], [9, -8, 2.5], [-10, 4, 2]]) if (Math.hypot(dx - cx, dy - cy) < cr) v -= .28;
+			let v = .78 - (dx + dy) / (mr * 4) - Math.pow(Math.hypot(dx, dy) / mr, 3) * .18;
+			for (const [cx, cy, cr] of [[-9, -8, 4.5], [8, 5, 6], [-4, 12, 3], [12, -10, 3], [-13, 5, 2.5], [2, -14, 2.5]]) {
+				const c = Math.hypot(dx - cx, dy - cy);
+				if (c < cr) v -= .16 + (c > cr - 1 ? .08 : 0);
+			}
+			v += (hashXY(x, y) - .5) * .06;
 			p.set(x, y, tone(moon, v, x, y));
 		}
-		// Nubes finas que cruzan la luna.
-		for (const [cy, len, dir, off] of [[22, 34, 1, 0], [40, 26, -1, .45], [30, 20, 1, .7]]) {
+		// Nubes finas a contraluz que cruzan la luna.
+		for (const [cy, len, dir, off] of [[18, 40, 1, 0], [38, 30, -1, .45], [28, 22, 1, .72]]) {
 			const cx = fract(off + dir * t) * (W + len) - len;
 			for (let i = 0; i < len; i++) {
-				const thick = Math.round(1 + Math.sin(Math.PI * i / len) * 1.7);
-				for (let j = 0; j < thick; j++) p.mix(cx + i, cy + j, [70, 24, 80], .75);
-				p.mix(cx + i, cy - 1, [200, 110, 170], .35);
+				const thick = Math.round(1 + Math.sin(Math.PI * i / len) * 2);
+				for (let j = 0; j < thick; j++) p.mix(cx + i, cy + j, [58, 20, 70], .72);
+				p.mix(cx + i, cy - 1, [222, 130, 180], .42);
 			}
 		}
-		// El templo: dos tejados con los aleros levantados, recortados contra la luna y con su borde rosa de luz.
-		const shadow = [20, 8, 30], rim = [236, 140, 186], under = [12, 4, 18];
-		/** Tejado: cumbrera recta arriba, faldones que caen hasta los aleros y las puntas levantadas. */
+		// El templo, a contraluz: casi negro con un poco de neblina rosa, y los bordes de arriba encendidos.
+		const hall = [34, 12, 44], under = [14, 5, 20];
 		const roof = (top, bottom, ridge, eave, lift) => {
-			for (let x = Math.floor(mx - eave - 2); x <= Math.ceil(mx + eave + 2); x++) {
+			for (let x = Math.floor(mx - eave - 3); x <= Math.ceil(mx + eave + 3); x++) {
 				const dx = Math.abs(x + .5 - mx);
-				if (dx > eave + 2) continue;
-				const slope = dx <= ridge ? top : top + (bottom - top) * Math.pow((dx - ridge) / (eave - ridge), .75);
-				const curl = Math.pow(Math.min(1, dx / eave), 4) * lift + (dx > eave ? (dx - eave) * 1.5 : 0);
+				if (dx > eave + 2.5) continue;
+				const slope = dx <= ridge ? top : top + (bottom - top) * Math.pow((dx - ridge) / (eave - ridge), .72);
+				const curl = Math.pow(Math.min(1, dx / eave), 4) * lift + (dx > eave ? (dx - eave) * 1.6 : 0);
 				const yTop = Math.round(Math.min(slope, bottom) - curl), yBottom = Math.round(bottom - curl * .9);
-				for (let y = yTop; y <= yBottom; y++) p.set(x, y, y === yTop ? rim : y === yBottom ? under : y === yTop + 1 ? [96, 40, 96] : shadow);
+				for (let y = yTop; y <= yBottom; y++) {
+					// Tejas: líneas verticales tenues en el faldón.
+					const tile = (x % 3 === 0 && y > yTop + 1 && y < yBottom - 1) ? -6 : 0;
+					p.set(x, y, y === yTop ? rim : y === yBottom ? under : y === yTop + 1 ? [120, 50, 112] : [hall[0] + tile, hall[1], hall[2] + tile]);
+				}
 			}
 		};
-		// Remate, tejado de arriba, cuerpo de arriba, tejado grande y el cuerpo de abajo con la puerta iluminada.
-		p.set(mx, 29, rim); p.rect(mx - 1, 30, 3, 2, shadow);
-		p.rect(mx - 7, 40, 15, 6, shadow);
-		roof(32, 39, 3, 14, 3);
-		p.rect(mx - 11, 51, 23, 10, shadow);
-		roof(43, 51, 4, 21, 4);
-		const door = .75 + .25 * Math.sin(TAU * t * 2);
-		for (let y = 53; y < 61; y++) for (let x = mx - 3; x <= mx + 3; x++) p.set(x, y, mixc([170, 70, 40], [255, 196, 110], door * (1 - (y - 53) / 10)));
-		for (const x of [mx - 9, mx - 6, mx + 6, mx + 9]) for (let y = 52; y < 61; y++) p.set(x, y, [36, 14, 44]);
-		for (let x = mx - 5; x <= mx + 5; x++) p.set(x, 46, [255, 190, 120]);
-		// Árboles oscuros a los lados del templo, con flores de cerezo.
-		for (const side of [-1, 1]) for (let y = 40; y < 66; y++) for (let x = 0; x < 26; x++) {
-			const px = side < 0 ? x : W - 1 - x;
-			const crown = Math.hypot((x - 6) / 16, (y - 52) / 12) + Math.sin(x * 1.3 + y * .7) * .08;
-			if (crown < 1) p.set(px, y, crown > .9 ? [44, 18, 52] : [20, 8, 28]);
-			// Flores sueltas al azar (un número fijo por píxel), más juntas por arriba de la copa.
-			const h = (Math.imul(px, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
-			if (crown < .92 && h % 100 < 22 - (y - 40) * .4) p.set(px, y, h % 3 ? [236, 120, 172] : [255, 190, 222]);
+		p.set(mx, 21, rim); p.rect(mx - 1, 22, 3, 3, hall);
+		p.rect(mx - 10, 33, 21, 7, hall);
+		roof(24, 34, 4, 19, 3);
+		for (let x = mx - 7; x <= mx + 7; x++) p.set(x, 39, [255, 186, 120]);
+		p.rect(mx - 22, 48, 45, 18, hall);
+		roof(36, 49, 6, 31, 5);
+		// La puerta y las ventanas encendidas, y los pilares delante.
+		const door = .8 + .2 * Math.sin(TAU * t * 2);
+		for (let y = 52; y < 66; y++) for (let x = mx - 7; x <= mx + 7; x++) {
+			const v = door * (1 - (y - 52) / 18) * (1 - Math.abs(x - mx) / 14);
+			p.set(x, y, mixc([150, 60, 40], [255, 204, 120], v));
+		}
+		for (const wx of [mx - 17, mx + 12]) for (let y = 53; y < 59; y++) for (let x = wx; x < wx + 6; x++) p.set(x, y, (x + y) % 2 ? [150, 72, 54] : [96, 40, 40]);
+		for (const x of [mx - 20, mx - 9, mx + 9, mx + 20]) for (let y = 49; y < 66; y++) { p.set(x, y, [22, 8, 30]); p.set(x + 1, y, [26, 10, 34]); }
+		// Farolillos colgados de los aleros, que se mecen un poco.
+		for (const [lx, ly] of [[mx - 26, 50], [mx + 26, 50]]) {
+			const sway = Math.round(Math.sin(TAU * t + lx) * .6);
+			p.set(lx, ly - 1, [40, 16, 30]);
+			for (let j = 0; j < 5; j++) for (let i = -1; i <= 1; i++) p.set(lx + i + sway, ly + j, j === 0 || j === 4 ? [80, 20, 24] : [255, 120 + j * 20, 70]);
+			for (let j = -3; j <= 7; j++) for (let i = -4; i <= 4; i++) p.mix(lx + i + sway, ly + j, [255, 150, 80], Math.max(0, .22 - Math.hypot(i, j - 2) * .04));
 		}
 		// Neblina rosa a los pies del templo, que respira.
-		for (let y = 56; y < 70; y++) for (let x = 0; x < W; x++) {
-			const a = (1 - Math.abs(y - 62) / 8) * (.35 + .12 * Math.sin(TAU * t + x * .08));
-			if (a > 0) p.mix(x, y, [236, 140, 186], a * .55);
+		for (let y = 58; y < 78; y++) for (let x = 0; x < W; x++) {
+			const a = (1 - Math.abs(y - 67) / 10) * (.32 + .1 * Math.sin(TAU * t + x * .07 + y * .1));
+			if (a > 0) p.mix(x, y, [230, 136, 182], a * .55);
 		}
-		// Los lados: muros de piedra y arbustos oscuros que suben con la escalera.
-		for (let y = VP[1]; y < H; y++) {
-			const [l, r] = stairEdges(y);
-			for (let x = 0; x < W; x++) {
-				if (x >= l - .5 && x <= r + .5) continue;
-				const bush = Math.sin(x * .7 + y * .3) * .5 + Math.sin(x * .23 - y * .41) * .5;
-				p.set(x, y, bush > .35 ? [24, 12, 34] : [16, 8, 24]);
-			}
-		}
-		// La escalera: peldaños en perspectiva (más juntos arriba), con el canto de cada uno tocado por la luna.
-		const steps = 15;
+		// La escalera: peldaños de piedra en perspectiva, más juntos arriba; el canto de cada uno, tocado por la luna.
+		const steps = 13;
 		for (let i = 0; i < steps; i++) {
-			const t0 = Math.pow(i / steps, 1.7), t1 = Math.pow((i + 1) / steps, 1.7);
-			const y0 = Math.round(lerp(VP[1], H - 1, t0)), y1 = Math.round(lerp(VP[1], H - 1, t1));
-			for (let y = y0; y <= y1; y++) {
+			const t0 = Math.pow(i / steps, 1.8), t1 = Math.pow((i + 1) / steps, 1.8);
+			const y0 = Math.round(lerp(TOP, H, t0)), y1 = Math.round(lerp(TOP, H, t1));
+			for (let y = y0; y < y1; y++) {
 				const [l, r] = stairEdges(y);
-				for (let x = Math.ceil(l); x <= Math.floor(r); x++) {
-					const light = clamp(1 - Math.abs(x - 40) / (r - l + 1) * 1.4) * (1 - t0 * .6);
+				for (let x = Math.max(0, Math.ceil(l)); x <= Math.min(W - 1, Math.floor(r)); x++) {
+					const across = (x - (l + r) / 2) / ((r - l) / 2);
+					const moonLight = clamp(1 - Math.abs(across) * .8) * (1 - t0 * .75);
+					const grain = (hashXY(x, y) - .5) * .18 + (hashXY(x >> 1, y0) - .5) * .1;
 					let c;
-					if (y === y0) c = mixc([70, 34, 80], rim, .25 + light * .35);
-					else if (y === y0 + 1 && y1 - y0 > 2) c = [44, 22, 54];
-					else c = tone([[18, 10, 26], [26, 14, 36], [36, 20, 48]], light * .8 + (y - y0) / Math.max(1, y1 - y0) * .2, x, y);
+					if (y === y0) c = tone([[44, 22, 56], [96, 48, 104], [176, 96, 150]], moonLight * .9 + .1 + grain, x, y);
+					else if (y === y0 + 1 && y1 - y0 > 3) c = [20, 9, 28];
+					else c = tone([[10, 5, 16], [18, 9, 26], [28, 15, 40], [40, 22, 54]], moonLight * .7 + grain + (y - y0) / Math.max(1, y1 - y0) * .1, x, y);
 					p.set(x, y, c);
 				}
 			}
 		}
-		// El torii a media subida: dos pilares y las vigas, la de arriba con las puntas levantadas.
-		const ty = 72, tw = 15;
-		const red = [96, 22, 36], redRim = [220, 90, 120];
-		for (const sx of [-1, 1]) for (let y = ty - 2; y < ty + 22; y++) {
-			const x = Math.round(40 + sx * (tw - 3 + (y - ty) * .12));
-			p.set(x, y, red); p.set(x + 1, y, red); p.set(x - sx, y, sx < 0 ? redRim : red);
+		// El torii grande, a contraluz: pilares que bajan hasta la escalera y las dos vigas, la de arriba con las puntas
+		// levantadas; el borde de arriba y el lado de dentro, encendidos por la luna.
+		const ty = 62, red = [70, 14, 26], redDark = [40, 8, 18], redRim = [232, 104, 132];
+		for (const sx of [-1, 1]) for (let y = ty; y < 104; y++) {
+			const x = Math.round(40 + sx * (23 + (y - ty) * .28));
+			for (let i = -1; i <= 2; i++) p.set(x + i * sx, y, i === -1 ? redRim : i === 2 ? redDark : red);
 		}
-		for (let x = 40 - tw - 4; x <= 40 + tw + 4; x++) {
-			const e = Math.abs(x - 40) / (tw + 4), up = Math.round(Math.pow(e, 4) * 3);
-			p.set(x, ty - 6 - up, redRim); p.set(x, ty - 5 - up, red); p.set(x, ty - 4 - up, [60, 14, 26]);
+		for (let x = 2; x <= W - 3; x++) {
+			const e = Math.abs(x - 40) / 38, up = Math.round(Math.pow(e, 4) * 4);
+			p.set(x, ty - 8 - up, redRim); p.set(x, ty - 7 - up, red); p.set(x, ty - 6 - up, red); p.set(x, ty - 5 - up, redDark);
 		}
-		for (let x = 40 - tw; x <= 40 + tw; x++) { p.set(x, ty + 1, red); p.set(x, ty, [130, 40, 60]); }
-		p.set(40, ty - 3, red); p.set(40, ty - 2, red); p.set(40, ty - 1, red);
-		// Linternas de piedra a los lados (más grandes cuanto más cerca), con su luz que tiembla.
-		for (const [fy, size, seed] of [[78, 1, .1], [96, 1.5, .5], [118, 2, .8]]) {
-			for (const side of [-1, 1]) {
-				const [l, r] = stairEdges(fy);
-				const lx = side < 0 ? l - 3 * size : r + 3 * size;
-				const flick = .7 + .3 * Math.sin(TAU * (t * 3 + seed + (side > 0 ? .37 : 0))) * Math.sin(TAU * (t * 5 + seed));
-				const s = Math.round(size * 2);
-				for (let j = -s * 3; j <= s * 3; j++) for (let i = -s * 3; i <= s * 3; i++) {
-					const dist = Math.hypot(i, j) / (s * 3);
-					if (dist < 1) p.mix(lx + i, fy - s + j, [255, 170, 90], (1 - dist) * .35 * flick);
+		for (let x = 12; x <= W - 13; x++) { p.set(x, ty - 1, redRim); p.set(x, ty, red); p.set(x, ty + 1, redDark); }
+		for (let y = ty - 5; y < ty - 1; y++) { p.set(39, y, red); p.set(40, y, red); p.set(41, y, redDark); }
+		// Oscuridad de abajo: todo lo cercano en sombra.
+		for (let y = 84; y < H; y++) for (let x = 0; x < W; x++) {
+			const a = Math.pow((y - 84) / (H - 84), 1.3) * .82;
+			p.mix(x, y, [4, 2, 8], a);
+		}
+		// Los dos cerezos: tronco grueso desde abajo y la copa de flores, con la luz de la luna en el lado de dentro.
+		const petalsTone = [[40, 10, 34], [78, 22, 62], [126, 44, 96], [184, 82, 138], [232, 136, 182], [255, 198, 226]];
+		for (const tree of d.trees) {
+			const s = tree.side;
+			for (let y = 30; y < H; y++) {
+				const cx = s < 0 ? 1 + Math.pow((H - y) / 98, 1.6) * 7 : W - 2 - Math.pow((H - y) / 98, 1.6) * 7;
+				const half = 1.5 + (y - 30) / 26;
+				for (let x = Math.floor(cx - half); x <= Math.ceil(cx + half); x++) {
+					const inner = s < 0 ? x > cx + half - 1.2 : x < cx - half + 1.2;
+					p.set(x, y, inner && y < 96 ? [92, 40, 90] : (x + y) % 5 === 0 ? [24, 10, 26] : [14, 6, 18]);
 				}
-				p.rect(lx - s - 1, fy - 3 * s - 1, 2 * s + 3, s + 1, [40, 26, 44]);
-				p.rect(lx - s, fy - 2 * s, 2 * s + 1, 2 * s, mixc([200, 90, 40], [255, 210, 130], flick));
-				p.rect(lx - Math.max(1, s - 1), fy, 2 * Math.max(1, s - 1) + 1, 3 * s, [34, 22, 40]);
+			}
+			for (let y = 0; y < 70; y++) for (let x = 0; x < W; x++) {
+				let best = 99, which = null;
+				for (const b of tree.blobs) {
+					const dist = Math.hypot(x - b.x, (y - b.y) * 1.15) / b.r + (hashXY(x >> 1, y >> 1) - .5) * .16;
+					if (dist < best) { best = dist; which = b; }
+				}
+				if (best > 1) continue;
+				// Sombreado de cada bola: luz desde la luna (hacia el centro) y por arriba.
+				const towardMoon = clamp(((mx - which.x) * (x - which.x) + (my - which.y) * (y - which.y)) / (which.r * 30) + .5);
+				const v = .2 + towardMoon * .55 + (1 - best) * .15 + (hashXY(x + 7, y) - .5) * .08 - y / 70 * .15;
+				p.set(x, y, tone(petalsTone, v, x, y));
 			}
 		}
-		// Ramas de cerezo en las esquinas de arriba.
-		for (const b of d.blossoms) p.set(b.x, b.y, b.tone < .5 ? [255, 176, 214] : b.tone < .8 ? [236, 120, 172] : [255, 226, 240]);
-		for (let i = 0; i < 18; i++) { p.set(i, 3 + i * .3, [40, 16, 30]); p.set(W - 1 - i, 4 + i * .35, [40, 16, 30]); }
-		// Luciérnagas que flotan junto a las linternas.
+		// Dos linternas de piedra grandes en primer plano, con su luz cálida que cae sobre los peldaños.
+		for (const side of [-1, 1]) {
+			const lx = side < 0 ? 9 : W - 10, top = 92;
+			const flick = .75 + .25 * Math.sin(TAU * (t * 3 + (side > 0 ? .37 : 0))) * Math.sin(TAU * (t * 5 + (side > 0 ? .2 : .6)));
+			for (let j = -26; j <= 30; j++) for (let i = -26; i <= 26; i++) {
+				const dist = Math.hypot(i * 1.1, j) / 30;
+				if (dist < 1) p.mix(lx + i, top + 8 + j, [255, 150, 70], Math.pow(1 - dist, 2) * .55 * flick);
+			}
+			const stone = [[16, 10, 20], [30, 20, 34], [52, 36, 52]];
+			const shape = [[0, 4, 1], [1, 8, 0], [2, 9, 0], [3, 6, 2], [9, 7, 1], [10, 4, 2], [24, 5, 1], [25, 7, 0], [27, 8, 0]];
+			for (let j = 0; j < 36; j++) {
+				let half = 4;
+				for (const [row, w] of shape) if (j >= row) half = w;
+				for (let i = -half; i <= half; i++) {
+					const lit = side < 0 ? (i > 0 ? .7 : .2) : (i < 0 ? .7 : .2);
+					p.set(lx + i, top + j, tone(stone, lit * (1 - j / 50), lx + i, top + j));
+				}
+			}
+			for (let j = 4; j < 9; j++) for (let i = -4; i <= 4; i++) p.set(lx + i, top + j, (i === 0 || j === 6) ? [60, 30, 30] : mixc([220, 110, 50], [255, 222, 150], flick * (1 - Math.abs(i) / 8)));
+		}
+		// Luciérnagas junto a las linternas.
 		for (const f of d.flies) {
 			const a = TAU * (t * f.freq + f.phase);
 			const x = f.x + Math.cos(a) * f.r, y = f.y + Math.sin(a * 2) * f.r * .5;
 			const on = .5 + .5 * Math.sin(a * 3);
-			if (on > .3) { p.set(x, y, [230, 255, 150]); p.mix(x + 1, y, [200, 240, 120], on * .5); }
+			if (on > .3) { p.set(x, y, [236, 255, 160]); p.mix(x + 1, y, [200, 240, 120], on * .5); p.mix(x, y + 1, [200, 240, 120], on * .3); }
 		}
-		// Pétalos que caen en diagonal.
+		// Pétalos que caen en diagonal; los cercanos más grandes y más rápidos.
 		for (const pt of d.petals) {
-			const y = fract(pt.y / H + t * pt.speed) * H;
-			const x = ((pt.x + t * pt.speed * 22 + Math.sin(TAU * (t * pt.speed + pt.drift)) * 2) % W + W) % W;
-			p.set(x, y, [255, 196, 222]);
-			if (pt.size > 1) p.mix(x + 1, y, [255, 150, 196], .8);
+			const speed = pt.speed * (pt.near ? 2 : 1);
+			const y = fract(pt.y / H + t * speed) * H;
+			const x = ((pt.x + t * speed * 20 + Math.sin(TAU * (t * pt.speed + pt.drift)) * 2) % W + W) % W;
+			p.set(x, y, [255, 200, 226]);
+			if (pt.near) { p.set(x + 1, y, [246, 150, 196]); p.set(x, y + 1, [230, 120, 176]); }
 		}
 	},
 };
