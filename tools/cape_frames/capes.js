@@ -1,4 +1,5 @@
-// Capas animadas de FreedomClient (Cosmetics → Capes): Chess, Tokyo y Stars. Diseños propios en píxeles: cada
+// Capas animadas de FreedomClient (Cosmetics → Capes): Chess y Tokyo (Stars sale de una imagen, ver
+// stars_from_image.py). Diseños propios en píxeles: cada
 // fotograma es la cara de la capa (W × H, la de una capa de Minecraft de 10 × 16 multiplicada por 8) y se repite sin
 // cortes. Lo usa render.js para guardar los fotogramas en assets/freedomclient/textures/cosmetic/ con la distribución
 // de una capa de Minecraft (cara de fuera y de dentro, cantos y élitros); y la vista previa usa este mismo código.
@@ -338,87 +339,8 @@ const TOKYO = {
 	},
 };
 
-// ---------------------------------------------------------------- Stars: el cielo profundo
-// Azul de noche que se oscurece hacia arriba, una nebulosa morada y azul que respira, cientos de estrellas que titilan
-// a su ritmo, algunas grandes en cruz con sus rayos, una constelación que se enciende estrella a estrella y una
-// estrella fugaz con su estela.
-const STARS = {
-	frames: 40,
-	ms: 90,
-	prep() {
-		const r = rng(31415);
-		const small = [], big = [];
-		for (let i = 0; i < 150; i++) small.push({ x: Math.floor(r() * W), y: Math.floor(r() * H), phase: r(), freq: 1 + Math.floor(r() * 3), base: r() });
-		for (const [x, y] of [[18, 22], [60, 14], [44, 58], [14, 92], [66, 104], [36, 116]]) big.push({ x, y, phase: r() });
-		const lattice = new Float32Array(32 * 32);
-		for (let i = 0; i < lattice.length; i++) lattice[i] = r();
-		return { small, big, lattice, constellation: [[24, 40], [32, 34], [42, 38], [50, 30], [56, 42], [48, 50]] };
-	},
-	draw(p, k, N, d) {
-		const t = k / N;
-		const noise = (x, y) => {
-			const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-			const g = (i, j) => d.lattice[(((j % 32) + 32) % 32) * 32 + (((i % 32) + 32) % 32)];
-			const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-			return lerp(lerp(g(xi, yi), g(xi + 1, yi), u), lerp(g(xi, yi + 1), g(xi + 1, yi + 1), u), v);
-		};
-		const deep = [[4, 4, 16], [8, 8, 28], [14, 12, 44], [22, 18, 62]];
-		const nebula = [[26, 16, 64], [44, 24, 96], [58, 46, 132], [86, 92, 184]];
-		const breathe = .5 + .5 * Math.sin(TAU * t);
-		p.fill((x, y) => {
-			const base = tone(deep, .2 + y / H * .6, x, y);
-			const n = noise(x / 14 + 3, y / 14) * .65 + noise(x / 6, y / 6 + 9) * .35;
-			const band = Math.exp(-Math.pow((x - 40 - (y - 64) * .45) / 13, 2));
-			const v = (n - .45) * 1.7 * band * (.8 + .3 * breathe);
-			return v > .16 ? tone(nebula, v, x, y) : base;
-		});
-		for (const s of d.small) {
-			const tw = .5 + .5 * Math.sin(TAU * (t * s.freq + s.phase));
-			const v = s.base * .6 + tw * .4;
-			if (v < .3) continue;
-			p.set(s.x, s.y, v > .8 ? [255, 255, 255] : v > .55 ? [196, 206, 255] : [120, 126, 190]);
-		}
-		// Constelación: sus estrellas y las líneas que las unen se encienden una a una y luego se apagan juntas.
-		const lines = d.constellation;
-		const lit = clamp(t * 1.6) * lines.length;
-		for (let i = 0; i < lines.length - 1; i++) {
-			const a = clamp(lit - i - 1) * (1 - clamp((t - .78) / .2));
-			if (a <= 0) continue;
-			const [x0, y0] = lines[i], [x1, y1] = lines[i + 1], steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
-			for (let sIdx = 1; sIdx < steps; sIdx += 2) p.mix(lerp(x0, x1, sIdx / steps), lerp(y0, y1, sIdx / steps), [150, 170, 255], a * .7);
-		}
-		lines.forEach(([x, y], i) => {
-			const on = clamp(lit - i) * (1 - clamp((t - .78) / .2));
-			p.set(x, y, on > .5 ? [255, 255, 255] : [150, 160, 220]);
-			if (on > .5) { p.mix(x - 1, y, [190, 200, 255], .6); p.mix(x + 1, y, [190, 200, 255], .6); p.mix(x, y - 1, [190, 200, 255], .6); p.mix(x, y + 1, [190, 200, 255], .6); }
-		});
-		// Estrellas grandes en cruz: los rayos crecen y menguan.
-		for (const b of d.big) {
-			const v = .5 + .5 * Math.sin(TAU * (t * 2 + b.phase));
-			const ray = 1 + Math.round(v * 4);
-			p.set(b.x, b.y, [255, 255, 255]);
-			for (let i = 1; i <= ray; i++) {
-				const a = 1 - i / (ray + 1);
-				for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.mix(b.x + dx * i, b.y + dy * i, i === 1 ? [255, 255, 255] : [170, 190, 255], a);
-			}
-			if (v > .6) for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) p.mix(b.x + dx, b.y + dy, [170, 190, 255], .5);
-		}
-		// Estrella fugaz: baja en diagonal durante la primera mitad del ciclo con una estela de 14 píxeles.
-		const st = t / .45;
-		if (st < 1) {
-			const hx = lerp(84, 6, st), hy = lerp(8, 70, st);
-			for (let i = 0; i < 16; i++) {
-				const a = (1 - i / 16) * (st < .85 ? 1 : (1 - st) / .15);
-				p.mix(hx + i * 1.25, hy - i, i < 2 ? [255, 255, 255] : [180, 200, 255], a);
-			}
-		}
-		// Borde fino plateado.
-		for (let x = 0; x < W; x++) { p.set(x, 0, [120, 130, 190]); p.set(x, H - 1, [120, 130, 190]); }
-		for (let y = 0; y < H; y++) { p.set(0, y, [120, 130, 190]); p.set(W - 1, y, [120, 130, 190]); }
-	},
-};
-
-const CAPES = { chess: CHESS, tokyo: TOKYO, stars: STARS };
+// Stars no se dibuja aquí: sale de una imagen (stars_from_image.py).
+const CAPES = { chess: CHESS, tokyo: TOKYO };
 
 /**
  * La textura entera de la capa (64 × 32 por S): la cara por fuera y por dentro, los cantos del color del borde y los
@@ -436,6 +358,6 @@ function capeTexture(face, edge) {
 	}
 	return out;
 }
-const EDGES = { chess: [184, 140, 58], tokyo: [40, 14, 58], stars: [14, 12, 44] };
+const EDGES = { chess: [184, 140, 58], tokyo: [40, 14, 58], stars: [22, 10, 38] };
 
 if (typeof module !== 'undefined') module.exports = { CAPES, EDGES, Face, capeTexture, W, H, S };
