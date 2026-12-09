@@ -186,6 +186,9 @@ public class ModuleManager {
 		add(new com.freedomclient.cosmetic.CardCapeCosmetic());
 		add(new com.freedomclient.cosmetic.AngelSkyCapeCosmetic());
 		add(new com.freedomclient.cosmetic.NeonCardCapeCosmetic());
+		add(new com.freedomclient.cosmetic.ChessCapeCosmetic());
+		add(new com.freedomclient.cosmetic.TokyoCapeCosmetic());
+		add(new com.freedomclient.cosmetic.StarsCapeCosmetic());
 		add(new PetCosmetic());
 		add(new CloudPetCosmetic());
 		add(new AuraCosmetic());
