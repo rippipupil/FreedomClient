@@ -325,10 +325,10 @@ const CHESS = {
 
 // ---------------------------------------------------------------- Tokyo: las escaleras del templo bajo la luna rosa
 // Vista desde abajo, de cerca: unas escaleras de piedra suben en perspectiva bajo un gran torii hasta un templo de
-// tejados curvados, a contraluz de una luna rosa enorme. Dos cerezos grandes lo enmarcan desde los lados; abajo todo
-// es sombra salvo dos linternas de piedra, cuya luz cálida cae sobre los peldaños. Lo de lejos se ve más rosado por
-// la neblina y lo de cerca más oscuro; los bordes que miran a la luna se encienden. Las nubes cruzan la luna, las
-// linternas tiemblan, la neblina respira, flotan luciérnagas y caen pétalos (los cercanos, más grandes).
+// tejados curvados, a contraluz de una luna rosa enorme, entre dos cerezos grandes. Solo alumbra la luna: sus rayos
+// bajan entre la neblina, los bordes que la miran se encienden y lo de lejos se ve más rosado; abajo todo se hunde
+// en la oscuridad, donde brilla en rosa 東京の夜 ("noche de Tokio"), con un destello que lo recorre despacio. Las
+// nubes cruzan la luna, la neblina respira, un banco de niebla pasa por la escalera y caen pétalos.
 const MOON = [40, 30, 24];
 const TOP = 66;
 /** Bordes de la escalera en la fila y: estrecha arriba, ancha (más que la capa) abajo. */
@@ -338,6 +338,24 @@ const stairEdges = y => {
 };
 /** Número fijo de 0 a 1 para un píxel. */
 const hashXY = (x, y) => (((Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663)) >>> 0) % 1000) / 1000;
+/** 東京の夜 ("noche de Tokio") en píxeles, sacado de Unifont (fuente de píxeles libre, 16 px). */
+const KANJI = [
+	'........#...............#...............................#.......',
+	'........#...............#...............................#.......',
+	'.###############..#############..................###############',
+	'........#..............................####...........#...#.....',
+	'...###########......#########........##.#..##........#....#.....',
+	'...#....#....#......#.......#.......#...#....#.......#...######.',
+	'...###########......#.......#......#....#....#......#....#....#.',
+	'...#....#....#......#.......#......#....#.....#....##...###...#.',
+	'...#....#....#......#########.....#....#......#...#.#..##..#.#..',
+	'...###########..........#.........#....#......#..#..#.#..#..##..',
+	'......#.#.#.............#.........#...#......#......#.....#.#...',
+	'.....#..#..#........#...#...#......#..#......#......#......#....',
+	'...##...#...##.....#....#....#......##.....##.......#.....#.#...',
+	'.##.....#.....##..#.....#.....#..........##.........#...##...#..',
+	'........#.............###...........................#.##......##',
+];
 const TOKYO = {
 	frames: 32,
 	ms: 100,
@@ -345,8 +363,6 @@ const TOKYO = {
 		const r = rng(2024);
 		const petals = [];
 		for (let i = 0; i < 16; i++) petals.push({ x: r() * W, y: r() * H, speed: 1 + Math.floor(r() * 2), drift: r(), near: r() < .3 });
-		const flies = [];
-		for (let i = 0; i < 6; i++) flies.push({ x: 10 + r() * 60, y: 80 + r() * 36, phase: r(), freq: 1 + Math.floor(r() * 2), r: 2 + r() * 3 });
 		const stars = [];
 		for (let i = 0; i < 18; i++) stars.push({ x: Math.floor(r() * W), y: Math.floor(r() * 30) + 2, phase: r(), freq: 1 + Math.floor(r() * 3) });
 		// Dos cerezos: la copa es un montón de bolas de flores; el tronco sube desde la esquina de abajo.
@@ -358,7 +374,7 @@ const TOKYO = {
 			}
 			return { side, blobs };
 		});
-		return { petals, flies, stars, trees };
+		return { petals, stars, trees };
 	},
 	draw(p, k, N, d) {
 		const t = k / N;
@@ -419,24 +435,13 @@ const TOKYO = {
 		p.set(mx, 21, rim); p.rect(mx - 1, 22, 3, 3, hall);
 		p.rect(mx - 10, 33, 21, 7, hall);
 		roof(24, 34, 4, 19, 3);
-		for (let x = mx - 7; x <= mx + 7; x++) p.set(x, 39, [255, 186, 120]);
+		for (let x = mx - 7; x <= mx + 7; x++) p.set(x, 39, [120, 50, 104]);
 		p.rect(mx - 22, 48, 45, 18, hall);
 		roof(36, 49, 6, 31, 5);
-		// La puerta y las ventanas encendidas, y los pilares delante.
-		const door = .8 + .2 * Math.sin(TAU * t * 2);
-		for (let y = 52; y < 66; y++) for (let x = mx - 7; x <= mx + 7; x++) {
-			const v = door * (1 - (y - 52) / 18) * (1 - Math.abs(x - mx) / 14);
-			p.set(x, y, mixc([150, 60, 40], [255, 204, 120], v));
-		}
-		for (const wx of [mx - 17, mx + 12]) for (let y = 53; y < 59; y++) for (let x = wx; x < wx + 6; x++) p.set(x, y, (x + y) % 2 ? [150, 72, 54] : [96, 40, 40]);
+		// La puerta en sombra (con un poco de luna en el suelo) y las celosías de las ventanas, y los pilares delante.
+		for (let y = 52; y < 66; y++) for (let x = mx - 7; x <= mx + 7; x++) p.set(x, y, mixc([10, 4, 16], [60, 24, 66], (y - 52) / 14 * .6));
+		for (const wx of [mx - 17, mx + 12]) for (let y = 53; y < 59; y++) for (let x = wx; x < wx + 6; x++) p.set(x, y, (x + y) % 2 ? [56, 22, 60] : [26, 10, 32]);
 		for (const x of [mx - 20, mx - 9, mx + 9, mx + 20]) for (let y = 49; y < 66; y++) { p.set(x, y, [22, 8, 30]); p.set(x + 1, y, [26, 10, 34]); }
-		// Farolillos colgados de los aleros, que se mecen un poco.
-		for (const [lx, ly] of [[mx - 26, 50], [mx + 26, 50]]) {
-			const sway = Math.round(Math.sin(TAU * t + lx) * .6);
-			p.set(lx, ly - 1, [40, 16, 30]);
-			for (let j = 0; j < 5; j++) for (let i = -1; i <= 1; i++) p.set(lx + i + sway, ly + j, j === 0 || j === 4 ? [80, 20, 24] : [255, 120 + j * 20, 70]);
-			for (let j = -3; j <= 7; j++) for (let i = -4; i <= 4; i++) p.mix(lx + i + sway, ly + j, [255, 150, 80], Math.max(0, .22 - Math.hypot(i, j - 2) * .04));
-		}
 		// Neblina rosa a los pies del templo, que respira.
 		for (let y = 58; y < 78; y++) for (let x = 0; x < W; x++) {
 			const a = (1 - Math.abs(y - 67) / 10) * (.32 + .1 * Math.sin(TAU * t + x * .07 + y * .1));
@@ -474,10 +479,39 @@ const TOKYO = {
 		}
 		for (let x = 12; x <= W - 13; x++) { p.set(x, ty - 1, redRim); p.set(x, ty, red); p.set(x, ty + 1, redDark); }
 		for (let y = ty - 5; y < ty - 1; y++) { p.set(39, y, red); p.set(40, y, red); p.set(41, y, redDark); }
-		// Oscuridad de abajo: todo lo cercano en sombra.
-		for (let y = 84; y < H; y++) for (let x = 0; x < W; x++) {
-			const a = Math.pow((y - 84) / (H - 84), 1.3) * .82;
-			p.mix(x, y, [4, 2, 8], a);
+		// Un banco de niebla que pasa despacio por la escalera.
+		for (let y = 70; y < 92; y++) for (let x = 0; x < W; x++) {
+			const band = 1 - Math.abs(y - 80) / 11;
+			const n = Math.sin((x + t * W) * .16 + y * .3) * .5 + Math.sin((x - t * W * 2) * .07 - y * .2) * .5;
+			const a = band * (.18 + .12 * n);
+			if (a > 0) p.mix(x, y, [170, 96, 150], a);
+		}
+		// Rayos de luna que bajan en diagonal entre la neblina, temblando un poco.
+		for (let y = 20; y < 96; y++) for (let x = 0; x < W; x++) {
+			const ray = Math.sin((x - mx) * .55 - (y - my) * .12) * Math.sin((x - mx) * .21 + 1.3);
+			const fall = clamp(1 - (y - 40) / 56) * clamp((y - 20) / 20);
+			const a = Math.max(0, ray) * fall * (.07 + .03 * Math.sin(TAU * t + x * .1));
+			if (a > .01) p.mix(x, y, [255, 190, 220], a);
+		}
+		// Oscuridad de abajo: lo cercano se hunde en la sombra, casi negro al final.
+		for (let y = 76; y < H; y++) for (let x = 0; x < W; x++) {
+			const a = clamp(Math.pow((y - 76) / 30, 1.15)) * .94;
+			p.mix(x, y, [3, 1, 6], a);
+		}
+		// 東京の夜 en rosa, con un resplandor tenue alrededor y un destello que lo recorre despacio.
+		const kx = Math.round((W - KANJI[0].length) / 2), ky = 106;
+		const lit = (i, j) => j >= 0 && j < KANJI.length && i >= 0 && i < KANJI[0].length && KANJI[j][i] === '#';
+		for (let j = -2; j < KANJI.length + 2; j++) for (let i = -2; i < KANJI[0].length + 2; i++) {
+			if (lit(i, j)) continue;
+			let near = 0;
+			for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) if (lit(i + di, j + dj)) near += 1 / (1 + Math.abs(di) + Math.abs(dj));
+			if (near) p.mix(kx + i, ky + j, [200, 80, 150], Math.min(.4, near * .1) * (.8 + .2 * Math.sin(TAU * t)));
+		}
+		const sweep = fract(t) * (KANJI[0].length + 30) - 15;
+		for (let j = 0; j < KANJI.length; j++) for (let i = 0; i < KANJI[0].length; i++) {
+			if (!lit(i, j)) continue;
+			const shine = Math.exp(-Math.pow((i + j * .5 - sweep) / 4, 2));
+			p.set(kx + i, ky + j, mixc(mixc([255, 196, 224], [210, 104, 160], j / KANJI.length), [255, 240, 248], shine * .8));
 		}
 		// Los dos cerezos: tronco grueso desde abajo y la copa de flores, con la luz de la luna en el lado de dentro.
 		const petalsTone = [[40, 10, 34], [78, 22, 62], [126, 44, 96], [184, 82, 138], [232, 136, 182], [255, 198, 226]];
@@ -488,7 +522,7 @@ const TOKYO = {
 				const half = 1.5 + (y - 30) / 26;
 				for (let x = Math.floor(cx - half); x <= Math.ceil(cx + half); x++) {
 					const inner = s < 0 ? x > cx + half - 1.2 : x < cx - half + 1.2;
-					p.set(x, y, inner && y < 96 ? [92, 40, 90] : (x + y) % 5 === 0 ? [24, 10, 26] : [14, 6, 18]);
+					p.set(x, y, inner && y < 80 ? [92, 40, 90] : hashXY(x, y >> 1) < .2 ? [22, 9, 26] : [14, 6, 18]);
 				}
 			}
 			for (let y = 0; y < 70; y++) for (let x = 0; x < W; x++) {
@@ -503,33 +537,6 @@ const TOKYO = {
 				const v = .2 + towardMoon * .55 + (1 - best) * .15 + (hashXY(x + 7, y) - .5) * .08 - y / 70 * .15;
 				p.set(x, y, tone(petalsTone, v, x, y));
 			}
-		}
-		// Dos linternas de piedra grandes en primer plano, con su luz cálida que cae sobre los peldaños.
-		for (const side of [-1, 1]) {
-			const lx = side < 0 ? 9 : W - 10, top = 92;
-			const flick = .75 + .25 * Math.sin(TAU * (t * 3 + (side > 0 ? .37 : 0))) * Math.sin(TAU * (t * 5 + (side > 0 ? .2 : .6)));
-			for (let j = -26; j <= 30; j++) for (let i = -26; i <= 26; i++) {
-				const dist = Math.hypot(i * 1.1, j) / 30;
-				if (dist < 1) p.mix(lx + i, top + 8 + j, [255, 150, 70], Math.pow(1 - dist, 2) * .55 * flick);
-			}
-			const stone = [[16, 10, 20], [30, 20, 34], [52, 36, 52]];
-			const shape = [[0, 4, 1], [1, 8, 0], [2, 9, 0], [3, 6, 2], [9, 7, 1], [10, 4, 2], [24, 5, 1], [25, 7, 0], [27, 8, 0]];
-			for (let j = 0; j < 36; j++) {
-				let half = 4;
-				for (const [row, w] of shape) if (j >= row) half = w;
-				for (let i = -half; i <= half; i++) {
-					const lit = side < 0 ? (i > 0 ? .7 : .2) : (i < 0 ? .7 : .2);
-					p.set(lx + i, top + j, tone(stone, lit * (1 - j / 50), lx + i, top + j));
-				}
-			}
-			for (let j = 4; j < 9; j++) for (let i = -4; i <= 4; i++) p.set(lx + i, top + j, (i === 0 || j === 6) ? [60, 30, 30] : mixc([220, 110, 50], [255, 222, 150], flick * (1 - Math.abs(i) / 8)));
-		}
-		// Luciérnagas junto a las linternas.
-		for (const f of d.flies) {
-			const a = TAU * (t * f.freq + f.phase);
-			const x = f.x + Math.cos(a) * f.r, y = f.y + Math.sin(a * 2) * f.r * .5;
-			const on = .5 + .5 * Math.sin(a * 3);
-			if (on > .3) { p.set(x, y, [236, 255, 160]); p.mix(x + 1, y, [200, 240, 120], on * .5); p.mix(x, y + 1, [200, 240, 120], on * .3); }
 		}
 		// Pétalos que caen en diagonal; los cercanos más grandes y más rápidos.
 		for (const pt of d.petals) {
