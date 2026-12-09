@@ -1,0 +1,400 @@
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.DensityFunctions$Ap2
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.gui.PanoramaRenderState
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.data.models.ModelProvider$BlockStateGeneratorCollector
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.SectionStorage
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.PathNavigationRegion
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.block.MovingBlockRenderState
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.CreateWorldScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.DeltaTracker$DefaultValue
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.commands.execution.tasks.BuildContexts
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementWidget
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.HashCache
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.LocateCommand
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.ComposterBlock$OutputContainer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.UpgradeData
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.network.PlayerChunkSender
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.npc.CatSpawner
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.network.ServerGamePacketListenerImpl
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.EntityTickList
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.status.ChunkStatusTasks
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.DataProvider
+[00:51:46] [Render thread/INFO]: Force-loading class net.caffeinemc.mods.sodium.client.render.chunk.tree.TraversableTree
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.loot.EntityLootSubProvider
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.resources.sounds.GuardianAttackSoundInstance
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.util.SimpleBitStorage
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.blending.BlendingData
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.item.enchantment.Enchantment$Builder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.RecreatingSimpleRegionStorage
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientAdvancements
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.network.config.SynchronizeRegistriesTask
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.core.MappedRegistry$3
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.PalettedContainer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.core.MappedRegistry$2
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.tags.BlockItemTagAppender
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.XoroshiroRandomSource$XoroshiroPositionalRandomFactory
+[00:51:46] [Render thread/INFO]: Force-loading class com.ishland.c2me.rewrites.chunksystem.common.statuses.ServerBlockTicking
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.level.BlockBreakingRenderState
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.item.alchemy.PotionBrewing$Builder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.Beardifier
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.village.poi.PoiSection
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.ServerAdvancementManager
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.Xoroshiro128PlusPlus
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.commands.execution.CommandQueueEntry
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.Strategy
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.SpriteCoordinateExpander
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.gametest.framework.GameTestServer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.XoroshiroRandomSource
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.core.RegistrySynchronization
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen$RuleList
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.ConnectScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.SubmitNodeCollection
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.feature.TextFeatureRenderer$GlyphRenderer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.telemetry.TelemetryEventWidget
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.SpecialRecipeBuilder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.GameRuleCommand$1
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.feature.NameTagFeatureRenderer$GlyphRenderer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.ReloadableServerRegistries
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkHolder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientSuggestionProvider
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkMap
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.DistanceManager$FixedPlayerDistanceChunkTracker
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.util.ClassInstanceMultiMap
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$NoiseInterpolator
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree$SubTree
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.network.PacketDecoder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.util.ZeroBitStorage
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.storage.ValueInput
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.ShapelessRecipeBuilder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.ManageServerScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.EntitySection
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.tags.TagFile
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.OceanMonumentPieces$RoomDefinition
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.HangingSignEditScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.DensityFunctions$Marker
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientRecipeContainer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.debug.DebugOptionsScreen$OptionList
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkMap$TrackedEntity
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior$RunningPolicy$2
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior$RunningPolicy$1
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.components.CommandSuggestions
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.block.piston.PistonStructureResolver
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.ticks.LevelChunkTicks
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.pathfinder.PathfindingContext
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.PersistentEntitySectionManager
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.IOWorker
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.village.poi.PoiManager
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.LevelLoadTracker$WaitingForPlayerChunk
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.DirectJoinServerScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.SingleItemRecipeBuilder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.saveddata.maps.MapItemSavedData
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.GenerationChunkHolder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.data.EntityDataAccessor
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.network.ServerHandshakePacketListenerImpl
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.VillagerGoalPackages
+[00:51:46] [Render thread/INFO]: Force-loading class com.mojang.blaze3d.vulkan.VulkanRenderPass
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.pathfinder.WalkNodeEvaluator
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.data.recipes.TransmuteRecipeBuilder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.ImposterProtoChunk
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.RegionFile
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.attributes.AttributeMap
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.block.ModelBlockRenderer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.portal.PortalForcer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.Behavior
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.commands.Commands
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.entity.PersistentEntitySectionManager$Callback
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.debug.DebugOptionsScreen$OptionEntry
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$FlatCache
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.NoiseChunk$CacheAllInCell
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.util.ParticleUtils
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.lighting.LevelLightEngine
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.RandomState
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree$Leaf
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.state.level.BlockOutlineRenderState
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.SignEditScreen
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen$RuleList$1
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.ReloadableServerResources
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ChunkMap$DistanceManager
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.chunk.SectionCompiler
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ServerChunkCache
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.tags.TagBuilder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.material.FlowingFluid$BlockStatePairKey
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.data.models.ModelProvider$ItemInfoCollector
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.inventory.ContainerScreen
+[00:51:46] [Render thread/INFO]: Force-loading class me.fallenbreath.fastipping.utils.DummyClass
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.gui.screens.worldselection.WorldSelectionList$WorldListEntry
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.multiplayer.ClientDebugSubscriber
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.dedicated.ServerWatchdog
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.LocateHidingPlace
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.ClipContext
+[00:51:46] [Render thread/INFO]: Force-loading class net.sourceforge.jaad.aac.syntax.ICStream
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.Strategy$2
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.border.WorldBorder
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.Strategy$1
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.EntityBasedExplosionDamageCalculator
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces$PieceWeight
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.SimpleRegionStorage
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.ai.behavior.WorkAtComposter
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.client.resources.MapTextureManager$MapInstance
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.biome.Climate$RTree
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.resources.RegistryLoadTask$PendingRegistration
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.commands.EnchantCommand
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.dedicated.DedicatedServerProperties
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.ServerPlayerGameMode
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.WorldLoader
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.levelgen.LegacyRandomSource$LegacyPositionalRandomFactory
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.InsideBlockEffectApplier$StepBasedCollector
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.level.chunk.storage.EntityStorage
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.server.level.SimulationChunkTracker
+[00:51:46] [Render thread/INFO]: Force-loading class com.mojang.brigadier.context.ContextChain
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.world.entity.EntitySelector
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.network.codec.IdDispatchCodec
+[00:51:46] [Render thread/INFO]: Force-loading class net.minecraft.network.protocol.login.ClientboundCustomQueryPacket
+[00:51:46] [Render thread/INFO]: [smoke] mixin audit done
+[00:51:50] [Render thread/INFO]: [fusion] vanilla: 8741 files at 16x
+[00:51:50] [Render thread/INFO]: [fusion] added diamond_pickaxe.png 32x32
+[00:51:50] [Render thread/INFO]: [merge] 1068 things between both packs
+[00:51:51] [Render thread/INFO]: Reloading ResourceManager: vanilla, c2me, cloth-config, conditional-mixin, continuity, debugify, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, freedomclient, immediatelyfast, krypton, lithium, moreculling, sodium, sodium-extra, yet_another_config_lib_v3, freedomclient_pack, file/CI Merged
+[00:51:51] [Render thread/INFO]: Merged 2 packs into /home/runner/work/FreedomClient/FreedomClient/versions/26.2/run/resourcepacks/CI Merged (1075 files)
+[00:51:51] [Worker-Main-1/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[00:51:51] [Worker-Main-3/INFO]: Found unifont_pua-17.0.01.hex, loading
+[00:51:51] [Worker-Main-1/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[00:51:52] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$294(Minecraft.java:959)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$294$295(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zpd000$fabric-client-gametest-api-v1$onRun(Minecraft.java:5179)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[00:51:52] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/particles.png-atlas
+[00:51:52] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:51:52] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[00:51:52] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:51:52] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:51:52] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:51:53] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:51:53] [Render thread/INFO]: 32370 cache(s) were cleared!
+[00:51:55] [Render thread/INFO]: [merge] diamond_pickaxe 32px
+[00:51:55] [Render thread/INFO]: [merge] diamond_sword 16px
+[00:51:55] [Render thread/INFO]: Reloading ResourceManager: vanilla, c2me, cloth-config, conditional-mixin, continuity, debugify, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, freedomclient, immediatelyfast, krypton, lithium, moreculling, sodium, sodium-extra, yet_another_config_lib_v3, freedomclient_pack
+[00:51:56] [Worker-Main-2/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[00:51:56] [Worker-Main-1/INFO]: Found unifont_pua-17.0.01.hex, loading
+[00:51:56] [Worker-Main-2/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[00:51:57] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$294(Minecraft.java:959)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$294$295(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zpd000$fabric-client-gametest-api-v1$onRun(Minecraft.java:5179)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[00:51:57] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/particles.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 4096x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:51:57] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:51:57] [Render thread/INFO]: 32370 cache(s) were cleared!
+[00:52:01] [Render thread/INFO]: Loaded 1585 recipes
+[00:52:01] [Render thread/INFO]: Loaded 1688 advancements
+[00:52:01] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@521e9ff8
+[00:52:01] [Render thread/INFO]: Applied 0 biome modifications to 0 of 66 new biomes in 880.9 μs
+[00:52:01] [Server thread/INFO]: Starting integrated minecraft server version 26.2
+[00:52:01] [Server thread/INFO]: Generating keypair
+[00:52:01] [Server thread/INFO]: Enforcing safe world random access
+[00:52:01] [Server thread/INFO]: [STDOUT]: Density function compilation finished in 37.44 ms
+[00:52:01] [Server thread/INFO]: Using TheSpeedyObjectFactory without Unsafe
+[00:52:01] [Server thread/INFO]: Selecting global world spawn...
+[00:52:02] [Server thread/INFO]: [STDOUT]: Density function compilation finished in 15.66 ms
+[00:52:02] [Server thread/INFO]: [STDOUT]: Density function compilation finished in 7.785 ms
+[00:52:02] [Server thread/INFO]: Loading 0 persistent chunks...
+[00:52:02] [Server thread/INFO]: Preparing spawn area: 16%
+[00:52:02] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:52:02] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:52:02] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:52:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:52:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:52:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:52:02] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:02] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Server thread/INFO]: Loading 0 chunks for player spawn...
+[00:52:03] [Server thread/INFO]: Preparing spawn area: 16%
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Server thread/INFO]: Preparing spawn area: 16%
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Server thread/INFO]: Preparing spawn area: 16%
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:03] [Server thread/INFO]: Time elapsed: 1941 ms
+[00:52:04] [Render thread/INFO]: Joined server with c2me:ext_render_distance_v1 support
+[00:52:04] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:04] [Server thread/INFO]: Player144[local:E:6e3400a2] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[00:52:04] [Server thread/INFO]: Player144 joined the game
+[00:52:04] [Render thread/INFO]: Started 1 worker threads
+[00:52:04] [Server thread/INFO]: Changing view distance to 5, from 10
+[00:52:04] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[00:52:04] [Render thread/INFO]: Loaded 2 advancements
+[00:52:04] [Render thread/INFO]: Joined server with c2me:ext_render_distance_v1 support
+[00:52:04] [Render thread/INFO]: Changing view distance to 5 (play stage)
+[00:52:04] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@69c1b90d
+[00:52:04] [Download-2/ERROR]: Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+[00:52:04] [Render thread/INFO]: Stopping worker threads
+[00:52:04] [Render thread/INFO]: Started 1 worker threads
+[00:52:04] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:52:04] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[00:52:04] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:52:04] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:52:10] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:52:11] [Server thread/INFO]: Saving and pausing game...
+[00:52:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:52:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:52:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:52:13] [Server thread/INFO]: Replaced a slot on Player144 with [Diamond Sword]
+[00:52:13] [Server thread/INFO]: Player144 has made the advancement [Cover Me with Diamonds]
+[00:52:13] [Server thread/INFO]: Replaced a slot on Player144 with [Diamond Chestplate]
+[00:52:13] [Server thread/INFO]: Replaced a slot on Player144 with [Netherite Helmet]
+[00:52:13] [Server thread/INFO]: Replaced a slot on Player144 with [Netherite Leggings]
+[00:52:13] [Server thread/INFO]: Replaced a slot on Player144 with [Netherite Boots]
+[00:52:13] [Render thread/INFO]: [System] [CHAT] [Player144 head] Player144 has made the advancement [Cover Me with Diamonds]
+[00:52:13] [Render thread/INFO]: Loaded 9 advancements
+[00:52:14] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:52:14] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2053ms or 41 ticks behind
+[00:52:47] [Render thread/INFO]: Glint item map: 1024x1024, 1248 items in 66 ms
+[00:53:26] [Server thread/INFO]: Player144 lost connection: Disconnected
+[00:53:26] [Server thread/INFO]: Player144 left the game
+[00:53:26] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[00:53:26] [Server thread/INFO]: Stopping server
+[00:53:26] [Server thread/INFO]: Saving players
+[00:53:26] [Server thread/INFO]: Saving worlds
+[00:53:26] [Server thread/INFO]: ServerLevel[New World]/minecraft:overworld: waiting for 2601 chunks to unload
+[00:53:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:53:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:53:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:53:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:53:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:53:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:53:26] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[00:53:26] [C2ME Storage #3/INFO]: Storage thread Thread[#70,C2ME Storage #3,5,main] stopped
+[00:53:26] [C2ME Storage #2/INFO]: Storage thread Thread[#69,C2ME Storage #2,5,main] stopped
+[00:53:26] [C2ME Storage #1/INFO]: Storage thread Thread[#68,C2ME Storage #1,5,main] stopped
+[00:53:26] [C2ME Storage #6/INFO]: Storage thread Thread[#76,C2ME Storage #6,5,main] stopped
+[00:53:26] [C2ME Storage #4/INFO]: Storage thread Thread[#74,C2ME Storage #4,5,main] stopped
+[00:53:26] [C2ME Storage #5/INFO]: Storage thread Thread[#75,C2ME Storage #5,5,main] stopped
+[00:53:26] [C2ME Storage #9/INFO]: Storage thread Thread[#79,C2ME Storage #9,5,main] stopped
+[00:53:26] [C2ME Storage #8/INFO]: Storage thread Thread[#78,C2ME Storage #8,5,main] stopped
+[00:53:26] [C2ME Storage #7/INFO]: Storage thread Thread[#77,C2ME Storage #7,5,main] stopped
+[00:53:26] [Render thread/INFO]: Stopping worker threads
+[00:53:26] [Test thread/INFO]: [smoke] done
+[00:53:26] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796777425790.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/FreedomClient/FreedomClient/versions/26.2/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 11s
+12 actionable tasks: 12 executed
