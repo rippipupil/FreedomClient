@@ -68,36 +68,43 @@ class Face {
 // Las piezas son de revolución (se sombrean como un cilindro con la luz arriba a la izquierda, con sombra bajo cada
 // anillo y luz reflejada en el borde) menos el caballo, una silueta de perfil sombreada fila a fila.
 const ORDER = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
-const HOLD = 3, MORPH = 4, PER = HOLD + MORPH;
+const HOLD = 2, FADE = 6, PER = HOLD + FADE;
 const CX = 40, BASE = 110, FRAME = 9;
-/** Perfil de cada pieza: [y, medio ancho] de arriba abajo (se une en línea recta); la base es la misma en todas. */
-const FOOT = [[92, 13], [95, 14], [96, 17], [100, 17], [101, 19], [104, 19], [105, 21], [109, 21]];
-const PROFILES = {
-	pawn: [[42, 0], [43, 5], [45, 8], [49, 10], [54, 10], [58, 8], [60, 6], [61, 10], [64, 10], [65, 6], [70, 6], [78, 8], [86, 11], [91, 13], ...FOOT],
-	bishop: [[27, 0], [28, 2], [30, 3], [32, 2], [33, 4], [37, 8], [42, 10], [48, 10], [53, 8], [57, 5], [58, 10], [61, 10], [62, 5], [74, 6], [84, 9], [91, 13], ...FOOT],
-	rook: [[38, 15], [45, 15], [46, 12], [49, 11], [51, 9], [72, 9], [80, 11], [87, 13], [91, 14], ...FOOT],
-	queen: [[39, 14], [41, 14], [45, 13], [49, 10], [51, 8], [53, 11], [56, 11], [57, 6], [74, 7], [84, 10], [91, 13], ...FOOT],
-	king: [[36, 3], [38, 9], [42, 12], [47, 11], [50, 8], [52, 11], [55, 11], [56, 6], [74, 7], [84, 10], [91, 13], ...FOOT],
-};
-/** Filas de oro de cada pieza: la franja de la base y lo suyo (anillo del cuello, corona, cruz...). */
-const GOLD_ROWS = {
-	pawn: [[61, 64]], bishop: [[58, 61], [27, 29]], rook: [[46, 47]], queen: [[41, 44], [53, 56]], king: [[52, 55], [20, 35]], knight: [[86, 91]],
-};
-/** El caballo: silueta de perfil (mirando a la izquierda) por puntos, de la oreja a la base y vuelta por el hocico. */
-const KNIGHT = [[47, 25], [50, 31], [54, 36], [58, 46], [59, 58], [57, 72], [56, 82], [55, 91], [25, 91], [26, 84], [29, 76], [35, 67], [39, 61],
-	[31, 61], [25, 59], [21, 55], [21, 51], [24, 48], [31, 40], [37, 33], [42, 30]];
-const IVORY = [[118, 108, 128], [158, 150, 170], [192, 186, 202], [220, 215, 228], [238, 235, 244], [250, 249, 253], [255, 255, 255]];
-const GOLD = [[92, 60, 18], [146, 102, 34], [196, 150, 56], [232, 192, 92], [252, 228, 150]];
-const OUTLINE = [44, 38, 56];
 
-function halfWidth(profile, y) {
-	if (y < profile[0][0] || y > profile[profile.length - 1][0]) return -1;
-	for (let i = 0; i < profile.length - 1; i++) {
-		const [y0, w0] = profile[i], [y1, w1] = profile[i + 1];
-		if (y >= y0 && y <= y1) return y1 === y0 ? Math.max(w0, w1) : Math.round(lerp(w0, w1, (y - y0) / (y1 - y0)));
-	}
-	return -1;
-}
+// Perfiles de revolución al estilo Staunton (el ajedrez de torneo de siempre): cada pieza es una lista de partes
+// (esferas, discos, tramos rectos o curvos) y su medio ancho en una fila es el mayor de las partes que la cubren.
+const sphere = (cy, r) => y => Math.abs(y + .5 - cy) <= r ? Math.sqrt(r * r - Math.pow(y + .5 - cy, 2)) : -1;
+const disc = (y0, y1, w, round = 1) => y => {
+	if (y < y0 || y > y1) return -1;
+	const edge = Math.min(y - y0, y1 - y);
+	return w - (edge < round ? (round - edge) * .9 : 0);
+};
+/** Tramo de y0 a y1 que pasa de w0 a w1 con una curva (k > 1 se abre al final, k < 1 al principio). */
+const flare = (y0, y1, w0, w1, k = 1) => y => y < y0 || y > y1 ? -1 : w0 + (w1 - w0) * Math.pow((y - y0) / Math.max(1, y1 - y0), k);
+const egg = (y0, y1, w) => y => {
+	if (y < y0 || y > y1) return -1;
+	const t = (y + .5 - y0) / (y1 - y0);
+	return w * Math.sqrt(Math.max(0, 1 - Math.pow(2 * Math.pow(t, .8) - 1, 2)));
+};
+const BASE_PARTS = [flare(84, 92, 9.5, 13, 1.6), disc(92, 95, 14.5), flare(95, 99, 15, 17.5), disc(99, 103, 19, 1.5), disc(103, 109, 21, 1.4)];
+const PARTS = {
+	pawn: [sphere(51, 9.5), disc(61, 64, 11.5, 1.2), flare(64, 70, 5.5, 6), flare(70, 86, 6, 10, 1.7), ...BASE_PARTS],
+	bishop: [sphere(23, 2.6), flare(25, 27, 1.5, 3), egg(26, 52, 10.5), disc(52, 55, 11.5, 1.2), disc(56, 58, 9, 1), flare(58, 62, 5, 5.5), flare(62, 86, 5.5, 10, 1.8), ...BASE_PARTS],
+	rook: [disc(32, 46, 15, 1), flare(46, 50, 13, 10, .6), flare(50, 80, 10, 11, 1), flare(80, 86, 11, 10.5), ...BASE_PARTS],
+	queen: [flare(30, 41, 14.5, 9, .7), disc(41, 44, 12, 1.2), flare(44, 50, 7, 6), disc(50, 53, 10.5, 1.2), flare(53, 58, 6, 6), flare(58, 86, 6, 10, 1.8), ...BASE_PARTS],
+	king: [flare(28, 40, 12.5, 8.5, .8), disc(26, 28, 11, .8), disc(40, 43, 11.5, 1.2), flare(43, 50, 7, 6.2), disc(50, 53, 10.5, 1.2), flare(53, 58, 6.2, 6.2), flare(58, 86, 6.2, 10, 1.8), ...BASE_PARTS],
+};
+/** Filas de oro de cada pieza: la franja de la base y lo suyo (collar, corona, cruz...). */
+const GOLD_ROWS = {
+	pawn: [[61, 64]], bishop: [[52, 55], [20, 26]], rook: [[46, 48]], queen: [[41, 44], [50, 53]], king: [[40, 43], [10, 27]], knight: [[84, 87]],
+};
+/** El caballo: silueta de perfil (mirando a la izquierda) por puntos, de la oreja a la crin, el cuello y el hocico. */
+const KNIGHT = [[45, 21], [48, 23], [51, 29], [56, 35], [60, 43], [62, 53], [62, 63], [60, 73], [58, 81], [56, 86], [24, 86], [25, 80], [28, 74],
+	[32, 69], [36, 66], [38, 63], [33, 62], [27, 61], [22, 59], [19, 56], [18, 52], [19, 48], [23, 44], [29, 38], [35, 31], [40, 27], [43, 25]];
+const IVORY = [[112, 102, 124], [150, 142, 164], [184, 178, 196], [212, 207, 222], [232, 229, 240], [246, 245, 251], [255, 255, 255]];
+const GOLD = [[92, 60, 18], [146, 102, 34], [196, 150, 56], [232, 192, 92], [252, 228, 150]];
+const OUTLINE = [40, 34, 52];
+
 function insidePolygon(points, x, y) {
 	let inside = false;
 	for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
@@ -106,22 +113,34 @@ function insidePolygon(points, x, y) {
 	}
 	return inside;
 }
+/** Medio ancho de una pieza de revolución en la fila y (-1 si ahí no hay nada). */
+function width(name, y) {
+	const parts = name === 'knight' ? BASE_PARTS : PARTS[name];
+	let best = -1;
+	for (const part of parts) best = Math.max(best, part(y));
+	return best;
+}
+const WIDTHS = {};
+for (const name of ORDER) WIDTHS[name] = Array.from({ length: H + 2 }, (_, y) => width(name, y - 1));
+const widthAt = (name, y) => y < -1 || y > H ? -1 : WIDTHS[name][y + 1];
+
 /** Dentro de la pieza (sin contorno). */
 function inPiece(name, px, py) {
 	const dx = px + .5 - CX;
-	if (name === 'knight') return (py >= 91 && halfWidth(FOOT, py) >= Math.abs(dx)) || insidePolygon(KNIGHT, px + .5, py + .5);
-	if (name === 'king' && py >= 20 && py < 36) return Math.abs(dx) <= 1.6 || (py >= 24 && py < 28 && Math.abs(dx) <= 5.6);
-	if (name === 'queen') {
-		// Corona: cinco puntas que se ensanchan hacia abajo hasta la banda, cada una con su bola.
-		if ([-12, -6, 0, 6, 12].some(c => Math.hypot(dx - c, py + .5 - (c === 0 ? 30 : 32)) < (c === 0 ? 2.3 : 1.9))) return true;
-		if (py >= 32 && py < 39) return Math.abs(dx) <= 14 && [-12, -6, 0, 6, 12].some(c => Math.abs(dx - c) <= (py - 32) * .55 + .6);
+	if (name === 'knight') return (py >= 84 && widthAt(name, py) >= Math.abs(dx)) || insidePolygon(KNIGHT, px + .5, py + .5);
+	// Cruz del rey (patada: más ancha en las puntas) encima de la corona.
+	if (name === 'king' && py >= 9 && py < 26) {
+		const arm = py >= 13 && py < 18;
+		return Math.abs(dx) <= (arm ? 1.6 + Math.abs(dx) * .12 : 1.7 + (py < 11 ? .8 : 0)) || (arm && Math.abs(dx) <= 6);
 	}
-	const hw = halfWidth(PROFILES[name], py);
-	if (hw < 0) return false;
-	if (name === 'rook' && py >= 38 && py < 42 && Math.abs(dx) > 3 && Math.abs(dx) < 8.5) return false;
-	return Math.abs(dx) <= hw;
+	if (name === 'queen') {
+		// Corona: puntas que suben de la copa, cada una con su bola (la del centro más grande).
+		if ([-12, -6, 0, 6, 12].some(c => Math.hypot(dx - c, py + .5 - (c === 0 ? 24 : Math.abs(c) === 6 ? 25.5 : 27.5)) < (c === 0 ? 2.6 : 1.9))) return true;
+		if (py >= 26 && py < 33) return [-12, -6, 0, 6, 12].some(c => Math.abs(dx - c) <= (py - (Math.abs(c) === 12 ? 29 : 26)) * .5 + .7) && Math.abs(dx) <= 14.5;
+	}
+	if (name === 'rook' && py >= 32 && py < 37 && Math.abs(dx) > 3 && Math.abs(dx) < 8.5) return false;
+	return Math.abs(dx) <= widthAt(name, py);
 }
-/** Dónde acaba el caballo por la izquierda y por la derecha en esa fila (para sombrearlo como algo redondo). */
 const KNIGHT_ROWS = [];
 for (let y = 0; y < H; y++) {
 	let lo = -1, hi = -1;
@@ -129,46 +148,49 @@ for (let y = 0; y < H; y++) {
 	KNIGHT_ROWS.push([lo, hi]);
 }
 /**
- * Color del píxel de la pieza, o null si no hay pieza. Marfil de 7 tonos con tramado; oro en sus filas; el contorno
- * oscuro alrededor.
+ * Color del píxel de la pieza, o null si no hay. La luz viene de arriba a la izquierda: lo que mira a la izquierda
+ * y hacia arriba (las caras de arriba de bolas y anillos) se aclara; con un brillo, luz reflejada en el borde de la
+ * sombra y el contorno oscuro alrededor.
  */
 function pieceColor(name, x, y) {
-	const on = inPiece(name, x, y);
-	if (!on) return inPiece(name, x - 1, y) || inPiece(name, x + 1, y) || inPiece(name, x, y - 1) || inPiece(name, x, y + 1) ? OUTLINE : null;
-	let n;
-	if (name === 'knight') {
+	if (!inPiece(name, x, y)) return inPiece(name, x - 1, y) || inPiece(name, x + 1, y) || inPiece(name, x, y - 1) || inPiece(name, x, y + 1) ? OUTLINE : null;
+	let n, up = 0;
+	const hw = widthAt(name, y);
+	if (name === 'knight' && y < 84) {
 		const [lo, hi] = KNIGHT_ROWS[y];
 		n = hi > lo ? (x - lo) / (hi - lo) * 2 - 1 : 0;
+		up = !inPiece(name, x, y - 2) ? .5 : 0;
+	} else if (hw > 0 && Math.abs(x + .5 - CX) <= hw + .5) {
+		n = clamp((x + .5 - CX) / (hw + .5), -1, 1);
+		// La pendiente del perfil dice si la superficie mira hacia arriba (se ensancha al bajar) o hacia abajo.
+		const below = widthAt(name, y + 1), above = widthAt(name, y - 1);
+		up = clamp(((below < 0 ? 0 : below) - (above < 0 ? 0 : above)) / 2.2, -1, 1) * Math.sqrt(Math.max(0, 1 - n * n));
 	} else {
-		const hw = halfWidth(PROFILES[name], y);
-		// Lo que va por encima del perfil (puntas y bolas de la corona, la cruz) se sombrea como la parte de arriba.
-		n = hw > 0 ? clamp((x + .5 - CX) / (hw + .5), -1, 1) : clamp((x + .5 - CX) / 14, -1, 1);
+		n = clamp((x + .5 - CX) / 13, -1, 1);
 	}
-	// Luz arriba a la izquierda: difusa, un brillo, luz reflejada en el borde de la sombra.
-	let v = .6 - .45 * n + .3 * Math.exp(-Math.pow((n + .42) / .16, 2)) + (n > .8 ? .1 : 0);
-	v += (60 - y) * .002;
-	if (name !== 'knight') {
-		const here = halfWidth(PROFILES[name], y);
-		// Debajo de un anillo más ancho queda en sombra; la cara de arriba de un anillo, a la luz.
-		if (halfWidth(PROFILES[name], y - 1) > here + 1 || halfWidth(PROFILES[name], y - 2) > here + 1) v -= .3;
-		if (halfWidth(PROFILES[name], y - 1) >= 0 && halfWidth(PROFILES[name], y - 1) + 1 < here) v += .22;
-	}
-	if (!inPiece(name, x, y + 1)) v -= .2;
-	// Detalles: la raja de la mitra del alfil; el ojo, el ollar, la boca, la oreja y la crin del caballo.
-	if (name === 'bishop' && y >= 36 && y < 47 && Math.abs((x - CX) - (y - 36) * .5 + 1) < .8) return IVORY[0];
-	if (name === 'knight') {
-		if (Math.hypot(x - 34.5, y - 42.5) < 1.6) return x === 34 && y === 42 ? [255, 255, 255] : [30, 26, 40];
-		if ((x === 23 && y === 53) || (x === 24 && y === 53)) return IVORY[1];
-		if (y === 58 && x >= 23 && x <= 29) v -= .25;
-		if (x >= 44 && x <= 47 && y >= 28 && y <= 33 && x - 44 < (y - 28)) v -= .25;
+	let v = .56 - .42 * n + .34 * up + .32 * Math.exp(-Math.pow((n + .45) / .15, 2)) * (up >= -.2 ? 1 : .4) + (n > .82 ? .1 : 0);
+	v += (60 - y) * .0015;
+	// Detalles: la raja de la mitra del alfil; ojo, ollar, boca, oreja y crin del caballo.
+	if (name === 'bishop' && y >= 33 && y < 45 && Math.abs((x + .5 - CX) - (y - 33) * .55 + 2) < .7) return IVORY[0];
+	if (name === 'knight' && y < 84) {
+		if (Math.hypot(x - 32.5, y - 40.5) < 1.7) return x === 32 && y === 40 ? [255, 255, 255] : [28, 24, 38];
+		if (Math.hypot(x - 32.5, y - 40.5) < 2.6 && y < 40) v -= .25;
+		if ((x === 21 || x === 22) && y === 51) return IVORY[1];
+		if (y === 57 && x >= 20 && x <= 26) v -= .3;
+		if (y > 44 && y < 60 && Math.abs(x - (22 + (y - 44) * .9)) < .6) v -= .14;
+		if (x >= 44 && x <= 48 && y >= 24 && y <= 31 && x - 44 < (y - 24) * .7) v -= .3;
 		const back = KNIGHT_ROWS[y][1];
-		if (y > 34 && y < 84 && back - x <= 6) v = (x + Math.floor(y / 2)) % 3 === 0 ? v - .32 : v - .1 + ((x + y) % 3 === 1 ? .12 : 0);
+		if (y > 30 && y < 82 && back - x <= 7) {
+			const strand = (x + Math.floor(y * .7)) % 4;
+			v += strand === 0 ? -.34 : strand === 1 ? .14 : -.06;
+		}
 	}
-	for (const [a, b] of GOLD_ROWS[name]) if (y >= a && y <= b) return tone(GOLD, v * .9, x, y);
-	if (y >= 101 && y <= 103) return tone(GOLD, v * .9, x, y);
-	// Joyas en la corona de la reina y en la base de la cruz del rey.
-	if (name === 'queen' && y === 42 && (x - CX) % 6 === 0) return [196, 40, 92];
-	if (name === 'king' && y === 53 && x === CX) return [196, 40, 92];
+	for (const [a, b] of GOLD_ROWS[name]) if (y >= a && y <= b) return tone(GOLD, v * .92, x, y);
+	if (y >= 99 && y <= 102) return tone(GOLD, v * .92, x, y);
+	// Joyas en la corona de la reina y la del rey.
+	if (name === 'queen' && y === 42 && Math.abs(x + .5 - CX) < 9 && (x - CX) % 4 === 0) return [196, 40, 92];
+	if (name === 'king' && y === 41 && x === CX) return [196, 40, 92];
+	if (name === 'king' && y === 15 && x === CX) return [196, 40, 92];
 	return tone(IVORY, v, x, y);
 }
 
@@ -245,14 +267,13 @@ function royalFrame(p, k, sparkle) {
 
 const CHESS = {
 	frames: ORDER.length * PER,
-	// Cada pieza se queda 1,2 s (tres fotogramas) y se convierte en la siguiente en 0,36 s (cuatro).
-	durations: ORDER.flatMap(() => [400, 400, 400, 90, 90, 90, 90]),
+	// Cada pieza se queda 1,2 s (dos fotogramas) y se funde con la siguiente en 0,48 s (seis).
+	durations: ORDER.flatMap(() => [600, 600, 80, 80, 80, 80, 80, 80]),
 	ms: 100,
 	prep() {
-		const r = rng(77), sparks = [], twinkle = [];
-		for (let i = 0; i < 60; i++) sparks.push([r(), r(), r()]);
+		const r = rng(77), twinkle = [];
 		for (let i = 0; i < 128; i++) twinkle.push(r());
-		return { sparks, twinkle };
+		return { twinkle };
 	},
 	draw(p, k, N, d) {
 		const index = Math.floor(k / PER), step = k % PER;
@@ -264,39 +285,38 @@ const CHESS = {
 			const spot = clamp(1 - Math.hypot((x - CX) / 40, (y - 62) / 58));
 			return tone(tiles[dark ? 0 : 1], spot * .95 + .05, x, y);
 		});
-		// Sombra en el suelo.
 		for (let y = BASE - 2; y <= BASE + 4; y++) for (let x = CX - 27; x <= CX + 27; x++) {
 			const e = Math.hypot((x - CX) / 27, (y - BASE - 1) / 4);
 			if (e < 1) p.mix(x, y, [10, 8, 16], .6 * (1 - e));
 		}
-		const morph = step >= HOLD ? (step - HOLD + 1) / (MORPH + 1) : 0;
-		const lineY = Math.round(lerp(BASE + 1, 18, morph));
-		for (let y = 16; y <= BASE; y++) for (let x = FRAME; x < W - FRAME; x++) {
-			const c = pieceColor(morph > 0 && y >= lineY ? next : piece, x, y);
-			if (c) p.set(x, y, c);
+		// Fundido: la pieza se va y la siguiente aparece a la vez, con un resplandor dorado suave alrededor a mitad.
+		const f = step >= HOLD ? (step - HOLD + 1) / (FADE + 1) : 0;
+		const a = f * f * (3 - 2 * f);
+		const aura = Math.sin(Math.PI * f);
+		for (let y = 6; y <= BASE; y++) for (let x = FRAME; x < W - FRAME; x++) {
+			const bg = p.get(x, y);
+			const from = pieceColor(piece, x, y) || bg;
+			const to = f > 0 ? pieceColor(next, x, y) || bg : from;
+			let c = f > 0 ? mixc(from, to, a) : from;
+			if (aura > 0 && from === bg && to === bg) {
+				let near = 0;
+				for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+					if (inPiece(piece, x + dx, y + dy) || inPiece(next, x + dx, y + dy)) near++;
+				}
+				if (near) c = mixc(c, [255, 214, 120], Math.min(.45, near * .09) * aura);
+			}
+			p.set(x, y, c);
 		}
-		if (morph === 0) {
+		if (f === 0) {
 			// Destello en cruz que salta por el brillo de la pieza en cada fotograma quieto.
-			const spots = [[0, 34], [-2, 70], [1, 52]];
-			const [sx, sy] = spots[(step + index) % spots.length];
-			let x = CX - 6 + sx, y = sy;
-			if (pieceColor(piece, x, y) && pieceColor(piece, x, y) !== OUTLINE) {
+			const spots = [[-5, 46], [-4, 74], [-2, 36]];
+			const [sx, sy] = spots[(step * 2 + index) % spots.length];
+			const x = CX + sx, y = sy;
+			const c = pieceColor(piece, x, y);
+			if (c && c !== OUTLINE) {
 				p.set(x, y, [255, 255, 255]);
 				for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.mix(x + dx, y + dy, [255, 255, 255], .8);
 				for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) p.mix(x + dx, y + dy, [255, 250, 230], .4);
-			}
-		} else {
-			// La línea dorada que la va convirtiendo, con su resplandor y chispas.
-			for (let x = FRAME; x < W - FRAME; x++) {
-				const onPiece = !!(pieceColor(next, x, lineY) || pieceColor(piece, x, lineY));
-				p.mix(x, lineY, [255, 214, 92], onPiece ? 1 : .3);
-				p.mix(x, lineY - 1, [255, 236, 170], onPiece ? .6 : .12);
-				p.mix(x, lineY + 1, [255, 190, 70], onPiece ? .45 : .08);
-			}
-			for (const [a, b, c] of d.sparks) {
-				const sx = FRAME + a * (W - 2 * FRAME), sy = lineY - 2 - b * 14 * morph - c * 4;
-				if (c < .5 && !pieceColor(piece, Math.round(sx), lineY - 1) && !pieceColor(next, Math.round(sx), lineY)) continue;
-				p.mix(sx, sy, b > .6 ? [255, 255, 255] : [255, 214, 92], .9 - b * .5);
 			}
 		}
 		royalFrame(p, k, i => d.twinkle[(i * 7 + k * 13) % d.twinkle.length] < .22);
